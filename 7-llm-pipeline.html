@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7. Full LLM Pipeline - AI Simulator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; }
+        nav { background: rgba(15,15,30,0.95); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+        nav a { color: #888; text-decoration: none; font-size: 0.9em; transition: color 0.3s; }
+        nav a:hover { color: #7b2ff7; }
+        nav .brand { color: #fff; font-weight: bold; font-size: 1.1em; }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links .active { color: #ffd93d; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; font-size: 2.2em; margin: 30px 0 10px; background: linear-gradient(135deg, #ff6b6b, #ffd93d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .page-desc { text-align: center; color: #888; margin-bottom: 30px; font-size: 1.05em; }
+        .section { background: rgba(20,20,40,0.8); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 25px; margin-bottom: 25px; }
+        .section h2 { font-size: 1.4em; margin-bottom: 15px; color: #ffd93d; }
+        .section h3 { font-size: 1.1em; margin: 15px 0 10px; color: #ffe082; }
+        .section p, .section li { color: #aaa; line-height: 1.7; font-size: 0.95em; }
+        .section ul { padding-left: 20px; margin: 10px 0; }
+        canvas { display: block; margin: 0 auto; border-radius: 12px; background: rgba(5,5,15,0.8); }
+        .controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 20px 0; align-items: center; }
+        button { background: linear-gradient(135deg, #ffd93d, #ff6b6b); color: #000; border: none; padding: 10px 24px; border-radius: 8px; font-size: 0.95em; cursor: pointer; transition: transform 0.2s; font-weight: 600; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(255,217,61,0.3); }
+        button.alt { background: linear-gradient(135deg, #7b2ff7, #b535f6); color: #fff; }
+        .status-bar { text-align: center; padding: 10px; font-size: 0.9em; color: #ffe082; min-height: 40px; }
+        .info-box { background: rgba(255,217,61,0.06); border-left: 3px solid #ffd93d; padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 15px 0; font-size: 0.9em; color: #ffe8a8; line-height: 1.6; }
+        .formula { background: rgba(30,30,60,0.6); padding: 12px 20px; border-radius: 8px; font-family: 'Courier New', monospace; color: #ffd93d; text-align: center; margin: 10px 0; font-size: 1em; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+        @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+        .next-page { display: flex; justify-content: space-between; margin-top: 40px; padding: 20px 0; }
+        .next-page a { display: inline-flex; align-items: center; gap: 8px; color: #7b2ff7; text-decoration: none; font-size: 1.05em; padding: 12px 24px; border: 1px solid rgba(123,47,247,0.3); border-radius: 12px; transition: all 0.3s; }
+        .next-page a:hover { background: rgba(123,47,247,0.1); }
+        .ref-box { background: rgba(40,40,70,0.4); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 12px 16px; margin-top: 20px; font-size: 0.82em; color: #777; line-height: 1.6; }
+        .ref-box strong { color: #999; }
+        .ref-box a { color: #ffd93d; }
+        .timeline { position: relative; padding: 20px 0; }
+        .timeline::before { content: ''; position: absolute; left: 30px; top: 0; bottom: 0; width: 3px; background: linear-gradient(to bottom, #ffd93d, #ff6b6b, #7b2ff7); }
+        .timeline-item { position: relative; margin-left: 60px; margin-bottom: 20px; }
+        .timeline-item::before { content: ''; position: absolute; left: -38px; top: 5px; width: 14px; height: 14px; border-radius: 50%; border: 3px solid; }
+        .timeline-item:nth-child(1)::before { border-color: #ffd93d; background: #ffd93d44; }
+        .timeline-item:nth-child(2)::before { border-color: #ff9800; background: #ff980044; }
+        .timeline-item:nth-child(3)::before { border-color: #ff6b6b; background: #ff6b6b44; }
+        .timeline-item:nth-child(4)::before { border-color: #e040fb; background: #e040fb44; }
+        .timeline-item:nth-child(5)::before { border-color: #7b2ff7; background: #7b2ff744; }
+        .timeline-item:nth-child(6)::before { border-color: #4caf50; background: #4caf5044; }
+        .timeline-item h3 { color: #fff; font-size: 1.1em; margin-bottom: 5px; }
+        .timeline-item p { color: #999; font-size: 0.9em; line-height: 1.5; }
+        input[type="text"] { background: rgba(30,30,60,0.8); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 0.9em; width: 350px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="brand">AI Simulator</a>
+        <div class="nav-links">
+            <a href="1-neural-network.html">1. NN</a>
+            <a href="2-rnn.html">2. RNN</a>
+            <a href="3-autoencoder.html">3. AE</a>
+            <a href="4-transformer.html">4. Transformer</a>
+            <a href="5-bert.html">5. BERT</a>
+            <a href="6-gpt.html">6. GPT</a>
+            <a href="7-llm-pipeline.html" class="active">7. LLM</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Full Pipeline: Training hingga LLM</h1>
+        <p class="page-desc">Dari data mentah hingga model bahasa siap pakai - proses lengkap membangun LLM/SLM</p>
+
+        <!-- Overview Pipeline -->
+        <div class="section">
+            <h2>Pipeline Lengkap Membangun LLM</h2>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <h3>1. Data Collection & Cleaning</h3>
+                    <p>Mengumpulkan miliaran teks dari internet, buku, paper. Membersihkan duplikat, konten berbahaya, data berkualitas rendah.</p>
+                </div>
+                <div class="timeline-item">
+                    <h3>2. Tokenization</h3>
+                    <p>Mengubah teks menjadi token menggunakan BPE (Byte-Pair Encoding) atau SentencePiece. Membangun vocabulary dari data.</p>
+                </div>
+                <div class="timeline-item">
+                    <h3>3. Pre-training</h3>
+                    <p>Melatih model transformer besar pada seluruh data dengan next-token prediction. Membutuhkan ribuan GPU selama berminggu-minggu.</p>
+                </div>
+                <div class="timeline-item">
+                    <h3>4. Supervised Fine-Tuning (SFT)</h3>
+                    <p>Melatih model pada data instruksi-respons berkualitas tinggi agar model bisa mengikuti instruksi manusia.</p>
+                </div>
+                <div class="timeline-item">
+                    <h3>5. RLHF / Alignment</h3>
+                    <p>Reinforcement Learning from Human Feedback - mengajarkan model untuk menghasilkan respons yang aman, helpful, dan honest.</p>
+                </div>
+                <div class="timeline-item">
+                    <h3>6. Deployment & Inference</h3>
+                    <p>Optimasi model (quantization, distillation), deploy ke server, dan melayani pengguna secara real-time.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full Pipeline Animation -->
+        <div class="section">
+            <h2>1. Animasi Pipeline Lengkap</h2>
+
+            <canvas id="pipelineCanvas" width="900" height="500"></canvas>
+            <div class="controls">
+                <button onclick="animatePipeline()">Jalankan Full Pipeline</button>
+            </div>
+            <div class="status-bar" id="pipelineStatus"></div>
+        </div>
+
+        <!-- Tokenization Detail -->
+        <div class="section">
+            <h2>2. Tokenization: BPE (Byte-Pair Encoding)</h2>
+            <p>Tokenizer tidak memecah per kata seperti yang kita kira. BPE memecah kata menjadi subword yang optimal - kata umum tetap utuh, kata langka dipecah.</p>
+
+            <canvas id="tokenCanvas" width="900" height="350"></canvas>
+            <div class="controls">
+                <label>Kalimat:</label>
+                <input type="text" id="tokenInput" value="pembelajaran mesin sangat menyenangkan">
+                <button onclick="animateTokenization()">Simulasi BPE Tokenization</button>
+            </div>
+            <div class="status-bar" id="tokenStatus"></div>
+
+            <div class="info-box">
+                <strong>Mengapa BPE?</strong><br>
+                - "belajar" mungkin satu token, tapi "pembelajaran" menjadi ["pembel", "ajaran"]<br>
+                - Kata langka dipecah jadi subword yang lebih umum<br>
+                - Vocabulary terbatas (misal 50,000 token) bisa merepresentasikan jutaan kata<br>
+                - GPT-2 menggunakan ~50,257 token, GPT-4 menggunakan ~100,000 token
+            </div>
+        </div>
+
+        <!-- Training Loop -->
+        <div class="section">
+            <h2>3. Training Loop: Bagaimana Model Belajar</h2>
+
+            <canvas id="trainCanvas" width="900" height="400"></canvas>
+            <div class="controls">
+                <button onclick="animateTraining()">Simulasi Training Loop</button>
+            </div>
+            <div class="status-bar" id="trainStatus"></div>
+
+            <div class="formula">
+                for each batch in dataset:<br>
+                &nbsp;&nbsp;logits = model(input_tokens)<br>
+                &nbsp;&nbsp;loss = cross_entropy(logits, target_tokens)<br>
+                &nbsp;&nbsp;loss.backward()&nbsp;&nbsp;# compute gradients<br>
+                &nbsp;&nbsp;optimizer.step()&nbsp;# update weights
+            </div>
+
+            <div class="grid-2">
+                <div class="info-box">
+                    <strong>Pre-training (mahal!):</strong><br>
+                    - Data: triliunan token dari internet<br>
+                    - Compute: ribuan GPU A100/H100<br>
+                    - Waktu: berminggu-minggu sampai berbulan-bulan<br>
+                    - Biaya: jutaan hingga ratusan juta dollar<br>
+                    - Objective: next-token prediction
+                </div>
+                <div class="info-box">
+                    <strong>Fine-tuning (lebih murah):</strong><br>
+                    - Data: ribuan-jutaan contoh instruksi-respons<br>
+                    - Compute: beberapa GPU saja<br>
+                    - Waktu: berjam-jam sampai berhari-hari<br>
+                    - Biaya: ratusan-ribuan dollar<br>
+                    - Objective: mengikuti instruksi dengan baik
+                </div>
+            </div>
+        </div>
+
+        <!-- SLM -->
+        <div class="section">
+            <h2>4. Small Language Model (SLM): LLM untuk Semua</h2>
+            <p>Tidak semua orang butuh model raksasa. SLM (Small Language Model) adalah versi lebih kecil yang tetap powerful untuk tugas spesifik.</p>
+
+            <canvas id="slmCanvas" width="900" height="400"></canvas>
+            <div class="controls">
+                <button onclick="animateSLM()">Bandingkan LLM vs SLM</button>
+            </div>
+            <div class="status-bar" id="slmStatus"></div>
+
+            <div class="info-box">
+                <strong>Teknik membuat SLM:</strong><br>
+                1. <strong>Knowledge Distillation:</strong> Model besar (teacher) mengajarkan model kecil (student)<br>
+                2. <strong>Quantization:</strong> Mengurangi presisi angka (float32 → int8) untuk memperkecil ukuran<br>
+                3. <strong>Pruning:</strong> Membuang koneksi/neuron yang tidak penting<br>
+                4. <strong>Architecture Search:</strong> Menemukan arsitektur optimal yang lebih kecil<br><br>
+                <strong>Contoh SLM:</strong> Phi-3 Mini (3.8B), Gemma 2B, LLaMA 7B, Mistral 7B
+            </div>
+        </div>
+
+        <!-- Interactive Full Demo -->
+        <div class="section">
+            <h2>5. Demo Interaktif: Dari Input ke Output</h2>
+            <p>Lihat seluruh proses dari kalimat input hingga output yang dihasilkan model.</p>
+
+            <canvas id="demoCanvas" width="900" height="450"></canvas>
+            <div class="controls">
+                <label>Prompt:</label>
+                <input type="text" id="demoInput" value="apa itu kecerdasan buatan">
+                <button onclick="animateDemo()">Jalankan Inferensi Lengkap</button>
+            </div>
+            <div class="status-bar" id="demoStatus"></div>
+        </div>
+
+        <div class="ref-box">
+            <strong>Referensi:</strong><br>
+            [1] T. Brown et al., "Language models are few-shot learners," in <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, vol. 33, 2020, pp. 1877-1901.<br>
+            [2] L. Ouyang et al., "Training language models to follow instructions with human feedback," in <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, vol. 35, 2022, pp. 27730-27744.<br>
+            [3] R. Sennrich, B. Haddow, and A. Birch, "Neural machine translation of rare words with subword units," in <em>Proc. 54th Annual Meeting of the Association for Computational Linguistics (ACL)</em>, 2016, pp. 1715-1725.<br>
+            [4] G. Hinton, O. Vinyals, and J. Dean, "Distilling the knowledge in a neural network," <em>arXiv preprint arXiv:1503.02531</em>, 2015.<br>
+            [5] H. Touvron et al., "LLaMA: Open and efficient foundation language models," <em>arXiv preprint arXiv:2302.13971</em>, 2023.<br>
+            <a href="references.html">Lihat semua referensi →</a>
+        </div>
+
+        <div class="next-page">
+            <a href="6-gpt.html">&#8592; GPT</a>
+            <a href="references.html">Referensi Lengkap &#8594;</a>
+        </div>
+    </div>
+
+    <script>
+    // ==================== Full Pipeline Animation ====================
+    const pipCanvas = document.getElementById('pipelineCanvas');
+    const pipCtx = pipCanvas.getContext('2d');
+
+    function animatePipeline() {
+        const w = pipCanvas.width, h = pipCanvas.height;
+        let frame = 0;
+
+        const stages = [
+            { name: 'Data\nCollection', icon: '1', color: '#ffd93d', desc: 'Web crawl, books, papers', x: 0 },
+            { name: 'Cleaning &\nFiltering', icon: '2', color: '#ff9800', desc: 'Remove duplicates, toxic', x: 0 },
+            { name: 'Tokenization\n(BPE)', icon: '3', color: '#ff6b6b', desc: 'Text → token IDs', x: 0 },
+            { name: 'Pre-training\n(Next Token)', icon: '4', color: '#e040fb', desc: 'Massive GPU training', x: 0 },
+            { name: 'SFT\n(Fine-tune)', icon: '5', color: '#7b2ff7', desc: 'Instruction following', x: 0 },
+            { name: 'RLHF\n(Alignment)', icon: '6', color: '#2196f3', desc: 'Human feedback', x: 0 },
+            { name: 'Deploy\n(Inference)', icon: '7', color: '#4caf50', desc: 'Quantize & serve', x: 0 }
+        ];
+
+        // Calculate positions
+        const stageW = 105;
+        const totalW = stages.length * stageW;
+        const startX = (w - totalW) / 2;
+        stages.forEach((s, i) => s.x = startX + i * stageW + stageW / 2);
+
+        function draw() {
+            pipCtx.clearRect(0, 0, w, h);
+            const progress = frame / 250;
+
+            // Title
+            pipCtx.fillStyle = '#555';
+            pipCtx.font = '12px sans-serif';
+            pipCtx.textAlign = 'center';
+            pipCtx.fillText('Full LLM Training Pipeline', w / 2, 20);
+
+            const boxY = 80;
+            const boxH = 80;
+
+            // Connections
+            for (let i = 0; i < stages.length - 1; i++) {
+                const stageProgress = Math.min(1, (progress - i * 0.12) * 4);
+                if (stageProgress <= 0) continue;
+
+                pipCtx.strokeStyle = stages[i].color + Math.floor(stageProgress * 100).toString(16).padStart(2, '0');
+                pipCtx.lineWidth = 2;
+                pipCtx.beginPath();
+                pipCtx.moveTo(stages[i].x + 40, boxY + boxH / 2);
+                pipCtx.lineTo(stages[i + 1].x - 40, boxY + boxH / 2);
+                pipCtx.stroke();
+
+                // Arrow
+                pipCtx.fillStyle = stages[i].color + Math.floor(stageProgress * 100).toString(16).padStart(2, '0');
+                pipCtx.beginPath();
+                const ax = stages[i + 1].x - 40;
+                pipCtx.moveTo(ax, boxY + boxH / 2 - 5);
+                pipCtx.lineTo(ax, boxY + boxH / 2 + 5);
+                pipCtx.lineTo(ax + 8, boxY + boxH / 2);
+                pipCtx.fill();
+            }
+
+            // Stage boxes
+            stages.forEach((stage, i) => {
+                const stageAlpha = Math.min(1, (progress - i * 0.1) * 4);
+                if (stageAlpha <= 0) return;
+
+                const isActive = progress > i * 0.12 && progress < (i + 1) * 0.12 + 0.1;
+
+                // Box
+                pipCtx.fillStyle = stage.color + Math.floor(stageAlpha * (isActive ? 40 : 25)).toString(16).padStart(2, '0');
+                pipCtx.strokeStyle = stage.color + Math.floor(stageAlpha * (isActive ? 220 : 150)).toString(16).padStart(2, '0');
+                pipCtx.lineWidth = isActive ? 2.5 : 1.5;
+                pipCtx.beginPath();
+                pipCtx.roundRect(stage.x - 42, boxY, 84, boxH, 10);
+                pipCtx.fill();
+                pipCtx.stroke();
+
+                // Pulse effect when active
+                if (isActive) {
+                    const pulse = Math.sin(frame * 0.15) * 0.3 + 0.7;
+                    pipCtx.strokeStyle = stage.color + Math.floor(pulse * 80).toString(16).padStart(2, '0');
+                    pipCtx.lineWidth = 1;
+                    pipCtx.beginPath();
+                    pipCtx.roundRect(stage.x - 48, boxY - 6, 96, boxH + 12, 13);
+                    pipCtx.stroke();
+                }
+
+                // Icon
+                pipCtx.fillStyle = stage.color + Math.floor(stageAlpha * 255).toString(16).padStart(2, '0');
+                pipCtx.font = 'bold 16px sans-serif';
+                pipCtx.textAlign = 'center';
+                pipCtx.fillText(stage.icon, stage.x, boxY + 25);
+
+                // Name
+                pipCtx.fillStyle = `rgba(255, 255, 255, ${stageAlpha * 0.9})`;
+                pipCtx.font = '9px sans-serif';
+                const nameLines = stage.name.split('\n');
+                nameLines.forEach((line, li) => {
+                    pipCtx.fillText(line, stage.x, boxY + 42 + li * 13);
+                });
+
+                // Description below
+                pipCtx.fillStyle = `rgba(150, 150, 150, ${stageAlpha * 0.6})`;
+                pipCtx.font = '8px sans-serif';
+                pipCtx.fillText(stage.desc, stage.x, boxY + boxH + 18);
+            });
+
+            // Detail section below
+            const detailY = 210;
+
+            // Data flow visualization
+            if (progress > 0.1) {
+                const dataAlpha = Math.min(1, (progress - 0.1) * 3);
+                pipCtx.fillStyle = `rgba(255, 217, 61, ${dataAlpha * 0.7})`;
+                pipCtx.font = 'bold 11px sans-serif';
+                pipCtx.textAlign = 'left';
+                pipCtx.fillText('Data Flow:', 30, detailY);
+
+                const dataStages = [
+                    '📝 "Kucing hitam tidur..."',
+                    '🧹 "Kucing hitam tidur..." (cleaned)',
+                    '🔢 [523, 891, 12, 445, ...]',
+                    '🧠 Loss: 2.34 → 1.82 → 0.95',
+                    '📋 Q: "Apa itu?" A: "Kucing adalah..."',
+                    '👍 Score: helpful=0.9, safe=0.95',
+                    '🚀 Response: "Kucing adalah hewan..."'
+                ];
+
+                dataStages.forEach((text, i) => {
+                    const stageAlpha = Math.min(1, (progress - i * 0.12) * 4);
+                    if (stageAlpha <= 0) return;
+                    pipCtx.fillStyle = stages[i].color + Math.floor(stageAlpha * 180).toString(16).padStart(2, '0');
+                    pipCtx.font = '10px sans-serif';
+                    pipCtx.fillText(text, stages[i].x - 42, detailY + 20);
+                });
+            }
+
+            // Resources visualization
+            if (progress > 0.3) {
+                const resAlpha = Math.min(1, (progress - 0.3) * 2);
+                const resY = detailY + 60;
+
+                pipCtx.fillStyle = `rgba(200, 200, 200, ${resAlpha * 0.5})`;
+                pipCtx.font = 'bold 11px sans-serif';
+                pipCtx.textAlign = 'left';
+                pipCtx.fillText('Resources Required:', 30, resY);
+
+                const resources = [
+                    { label: 'Data', values: ['~13T tokens', '', '', '', '', '', ''], color: '#ffd93d' },
+                    { label: 'Compute', values: ['', '', '', '~$100M+', '~$10K', '~$50K', '~$1K/day'], color: '#ff6b6b' },
+                    { label: 'Time', values: ['weeks', 'days', 'hours', 'months', 'days', 'weeks', 'real-time'], color: '#4caf50' }
+                ];
+
+                resources.forEach((res, ri) => {
+                    const ry = resY + 18 + ri * 22;
+                    pipCtx.fillStyle = res.color + '88';
+                    pipCtx.font = '10px sans-serif';
+                    pipCtx.textAlign = 'right';
+                    pipCtx.fillText(res.label, 90, ry + 3);
+
+                    res.values.forEach((val, vi) => {
+                        if (!val) return;
+                        const vAlpha = Math.min(1, (progress - vi * 0.12) * 4);
+                        if (vAlpha <= 0) return;
+                        pipCtx.fillStyle = res.color + Math.floor(vAlpha * 150).toString(16).padStart(2, '0');
+                        pipCtx.font = '8px monospace';
+                        pipCtx.textAlign = 'center';
+                        pipCtx.fillText(val, stages[vi].x, ry + 3);
+                    });
+                });
+            }
+
+            // Summary at bottom
+            if (progress > 0.85) {
+                const sumAlpha = (progress - 0.85) * 6;
+                pipCtx.fillStyle = `rgba(255, 217, 61, ${Math.min(1, sumAlpha)})`;
+                pipCtx.font = 'bold 14px sans-serif';
+                pipCtx.textAlign = 'center';
+                pipCtx.fillText('Dari data mentah → model yang bisa menjawab pertanyaan dan mengikuti instruksi!', w / 2, h - 50);
+                pipCtx.fillStyle = `rgba(200, 200, 200, ${Math.min(1, sumAlpha) * 0.6})`;
+                pipCtx.font = '11px sans-serif';
+                pipCtx.fillText('Proses ini membutuhkan data masif, komputasi mahal, dan iterasi berbulan-bulan', w / 2, h - 30);
+            }
+
+            // Animated data particle
+            if (frame % 3 === 0) {
+                const pipelineProgress = (frame % 120) / 120;
+                const stageIdx = Math.floor(pipelineProgress * stages.length);
+                const stageLocalProgress = (pipelineProgress * stages.length) % 1;
+
+                if (stageIdx < stages.length - 1) {
+                    const px = stages[stageIdx].x + (stages[stageIdx + 1].x - stages[stageIdx].x) * stageLocalProgress;
+                    pipCtx.beginPath();
+                    pipCtx.arc(px, boxY + boxH / 2, 4, 0, Math.PI * 2);
+                    const g = pipCtx.createRadialGradient(px, boxY + boxH / 2, 0, px, boxY + boxH / 2, 6);
+                    g.addColorStop(0, stages[stageIdx].color);
+                    g.addColorStop(1, stages[stageIdx].color + '00');
+                    pipCtx.fillStyle = g;
+                    pipCtx.fill();
+                }
+            }
+
+            frame++;
+            if (frame < 280) requestAnimationFrame(draw);
+            else {
+                document.getElementById('pipelineStatus').textContent =
+                    'Pipeline lengkap! Dari data collection hingga deployment - inilah cara LLM modern dibangun.';
+            }
+        }
+        draw();
+    }
+
+    // ==================== Tokenization Animation ====================
+    const tokCanvas = document.getElementById('tokenCanvas');
+    const tokCtx = tokCanvas.getContext('2d');
+
+    function animateTokenization() {
+        const text = document.getElementById('tokenInput').value.trim();
+        if (!text) return;
+        const w = tokCanvas.width, h = tokCanvas.height;
+        let frame = 0;
+
+        // Simulate BPE: split into characters first, then merge common pairs
+        const words = text.split(/\s+/);
+        const chars = words.map(word => word.split(''));
+
+        // Simulated BPE merges
+        const bpeTokens = words.map(word => {
+            if (word.length <= 3) return [word];
+            // Simulate splitting longer words
+            const tokens = [];
+            let remaining = word;
+            while (remaining.length > 0) {
+                const len = Math.min(remaining.length, 3 + Math.floor(Math.random() * 3));
+                tokens.push(remaining.substring(0, len));
+                remaining = remaining.substring(len);
+            }
+            return tokens;
+        });
+
+        function draw() {
+            tokCtx.clearRect(0, 0, w, h);
+            const progress = frame / 180;
+
+            // Phase 1: Original text
+            tokCtx.fillStyle = '#888';
+            tokCtx.font = 'bold 11px sans-serif';
+            tokCtx.textAlign = 'left';
+            tokCtx.fillText('Original Text:', 20, 30);
+            tokCtx.fillStyle = '#fff';
+            tokCtx.font = '14px sans-serif';
+            tokCtx.fillText(`"${text}"`, 130, 30);
+
+            // Phase 2: Character split
+            if (progress > 0.1) {
+                const charAlpha = Math.min(1, (progress - 0.1) * 4);
+                tokCtx.fillStyle = `rgba(136,136,136, ${charAlpha})`;
+                tokCtx.font = 'bold 11px sans-serif';
+                tokCtx.fillText('Step 1 - Characters:', 20, 70);
+
+                let cx = 130;
+                words.forEach((word, wi) => {
+                    word.split('').forEach((char, ci) => {
+                        const cAlpha = Math.min(1, (progress - 0.1 - (wi * 5 + ci) * 0.01) * 5);
+                        if (cAlpha <= 0) return;
+
+                        tokCtx.fillStyle = `rgba(0, 144, 255, ${cAlpha * 0.2})`;
+                        tokCtx.strokeStyle = `rgba(0, 144, 255, ${cAlpha * 0.5})`;
+                        tokCtx.lineWidth = 1;
+                        tokCtx.beginPath();
+                        tokCtx.roundRect(cx, 55, 20, 24, 3);
+                        tokCtx.fill();
+                        tokCtx.stroke();
+                        tokCtx.fillStyle = `rgba(255, 255, 255, ${cAlpha})`;
+                        tokCtx.font = '11px monospace';
+                        tokCtx.textAlign = 'center';
+                        tokCtx.fillText(char, cx + 10, 71);
+                        tokCtx.textAlign = 'left';
+                        cx += 22;
+                    });
+                    cx += 12;
+                });
+            }
+
+            // Phase 3: BPE merges
+            if (progress > 0.35) {
+                const mergeAlpha = Math.min(1, (progress - 0.35) * 3);
+                tokCtx.fillStyle = `rgba(136,136,136, ${mergeAlpha})`;
+                tokCtx.font = 'bold 11px sans-serif';
+                tokCtx.textAlign = 'left';
+                tokCtx.fillText('Step 2 - BPE Merge:', 20, 115);
+
+                let mx = 130;
+                bpeTokens.forEach((wordTokens, wi) => {
+                    wordTokens.forEach((token, ti) => {
+                        const tAlpha = Math.min(1, (progress - 0.35 - (wi * 3 + ti) * 0.03) * 4);
+                        if (tAlpha <= 0) return;
+
+                        const tw = token.length * 12 + 16;
+                        tokCtx.fillStyle = `rgba(123, 47, 247, ${tAlpha * 0.2})`;
+                        tokCtx.strokeStyle = `rgba(123, 47, 247, ${tAlpha * 0.6})`;
+                        tokCtx.lineWidth = 1;
+                        tokCtx.beginPath();
+                        tokCtx.roundRect(mx, 100, tw, 24, 4);
+                        tokCtx.fill();
+                        tokCtx.stroke();
+                        tokCtx.fillStyle = `rgba(255, 255, 255, ${tAlpha})`;
+                        tokCtx.font = '11px monospace';
+                        tokCtx.textAlign = 'center';
+                        tokCtx.fillText(token, mx + tw / 2, 116);
+                        tokCtx.textAlign = 'left';
+                        mx += tw + 4;
+                    });
+                    mx += 10;
+                });
+            }
+
+            // Phase 4: Token IDs
+            if (progress > 0.6) {
+                const idAlpha = Math.min(1, (progress - 0.6) * 3);
+                tokCtx.fillStyle = `rgba(136,136,136, ${idAlpha})`;
+                tokCtx.font = 'bold 11px sans-serif';
+                tokCtx.textAlign = 'left';
+                tokCtx.fillText('Step 3 - Token IDs:', 20, 160);
+
+                let ix = 130;
+                const allTokens = bpeTokens.flat();
+                allTokens.forEach((token, ti) => {
+                    const tAlpha = Math.min(1, (progress - 0.6 - ti * 0.02) * 4);
+                    if (tAlpha <= 0) return;
+
+                    const id = (token.charCodeAt(0) * 137 + token.length * 53) % 50000;
+                    const tw = 50;
+
+                    tokCtx.fillStyle = `rgba(76, 175, 80, ${tAlpha * 0.2})`;
+                    tokCtx.strokeStyle = `rgba(76, 175, 80, ${tAlpha * 0.5})`;
+                    tokCtx.lineWidth = 1;
+                    tokCtx.beginPath();
+                    tokCtx.roundRect(ix, 145, tw, 24, 4);
+                    tokCtx.fill();
+                    tokCtx.stroke();
+                    tokCtx.fillStyle = `rgba(76, 175, 80, ${tAlpha})`;
+                    tokCtx.font = '10px monospace';
+                    tokCtx.textAlign = 'center';
+                    tokCtx.fillText(id.toString(), ix + tw / 2, 161);
+                    tokCtx.textAlign = 'left';
+                    ix += tw + 4;
+                });
+            }
+
+            // Phase 5: Embeddings
+            if (progress > 0.8) {
+                const embAlpha = Math.min(1, (progress - 0.8) * 4);
+                tokCtx.fillStyle = `rgba(136,136,136, ${embAlpha})`;
+                tokCtx.font = 'bold 11px sans-serif';
+                tokCtx.textAlign = 'left';
+                tokCtx.fillText('Step 4 - Embeddings:', 20, 210);
+                tokCtx.fillStyle = `rgba(100,100,100, ${embAlpha * 0.7})`;
+                tokCtx.font = '10px sans-serif';
+                tokCtx.fillText('(lookup table: Token ID → dense vector)', 140, 210);
+
+                let ex = 130;
+                const allTokens = bpeTokens.flat();
+                allTokens.forEach((token, ti) => {
+                    const tAlpha = Math.min(1, (progress - 0.8 - ti * 0.02) * 5);
+                    if (tAlpha <= 0) return;
+
+                    const tw = 50;
+                    // Draw mini heatmap
+                    for (let d = 0; d < 8; d++) {
+                        const val = Math.sin(ti * 2.1 + d * 1.3) * 0.5 + 0.5;
+                        tokCtx.fillStyle = `rgba(255, 107, 107, ${tAlpha * val})`;
+                        tokCtx.fillRect(ex + d * (tw / 8), 220, tw / 8 - 1, 30);
+                    }
+                    tokCtx.strokeStyle = `rgba(255, 107, 107, ${tAlpha * 0.3})`;
+                    tokCtx.strokeRect(ex, 218, tw, 34);
+
+                    tokCtx.fillStyle = `rgba(200, 200, 200, ${tAlpha * 0.6})`;
+                    tokCtx.font = '8px monospace';
+                    tokCtx.textAlign = 'center';
+                    tokCtx.fillText(token.length > 5 ? token.slice(0, 5) + '..' : token, ex + tw / 2, 265);
+                    tokCtx.textAlign = 'left';
+                    ex += tw + 4;
+                });
+            }
+
+            // Summary
+            if (progress > 0.95) {
+                tokCtx.fillStyle = '#ffd93d';
+                tokCtx.font = 'bold 12px sans-serif';
+                tokCtx.textAlign = 'center';
+                const totalTokens = bpeTokens.flat().length;
+                tokCtx.fillText(`"${text}" → ${totalTokens} BPE tokens → ${totalTokens} embedding vectors → siap masuk Transformer!`, w / 2, h - 20);
+            }
+
+            frame++;
+            if (frame < 200) requestAnimationFrame(draw);
+            else {
+                const totalTokens = bpeTokens.flat().length;
+                document.getElementById('tokenStatus').textContent =
+                    `Tokenization selesai: "${text}" → ${totalTokens} BPE tokens`;
+            }
+        }
+        draw();
+    }
+
+    // ==================== Training Loop Animation ====================
+    const trainCanvas = document.getElementById('trainCanvas');
+    const trainCtx = trainCanvas.getContext('2d');
+
+    function animateTraining() {
+        const w = trainCanvas.width, h = trainCanvas.height;
+        let frame = 0;
+        let loss = 4.5;
+        const lossHistory = [loss];
+
+        function draw() {
+            trainCtx.clearRect(0, 0, w, h);
+            const progress = frame / 200;
+
+            // Training loop steps
+            const steps = [
+                { label: '1. Sample\nBatch', color: '#ffd93d', x: 80 },
+                { label: '2. Forward\nPass', color: '#ff6b6b', x: 230 },
+                { label: '3. Compute\nLoss', color: '#e040fb', x: 380 },
+                { label: '4. Backward\nPass', color: '#2196f3', x: 530 },
+                { label: '5. Update\nWeights', color: '#4caf50', x: 680 }
+            ];
+
+            const stepY = 50;
+            const stepSize = 60;
+            const currentStep = Math.floor((frame % 80) / 16);
+
+            // Draw loop arrow
+            trainCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            trainCtx.lineWidth = 2;
+            trainCtx.beginPath();
+            trainCtx.moveTo(steps[4].x + stepSize / 2 + 10, stepY + stepSize / 2);
+            trainCtx.lineTo(w - 30, stepY + stepSize / 2);
+            trainCtx.lineTo(w - 30, stepY + stepSize + 30);
+            trainCtx.lineTo(30, stepY + stepSize + 30);
+            trainCtx.lineTo(30, stepY + stepSize / 2);
+            trainCtx.lineTo(steps[0].x - stepSize / 2 - 10, stepY + stepSize / 2);
+            trainCtx.stroke();
+            trainCtx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+            trainCtx.font = '10px sans-serif';
+            trainCtx.textAlign = 'center';
+            trainCtx.fillText('Repeat for millions of batches', w / 2, stepY + stepSize + 45);
+
+            // Draw steps
+            steps.forEach((step, i) => {
+                const isActive = i === currentStep && progress > 0.05;
+
+                trainCtx.fillStyle = step.color + (isActive ? '44' : '22');
+                trainCtx.strokeStyle = step.color + (isActive ? 'cc' : '66');
+                trainCtx.lineWidth = isActive ? 2.5 : 1.5;
+                trainCtx.beginPath();
+                trainCtx.roundRect(step.x - stepSize / 2, stepY, stepSize, stepSize, 10);
+                trainCtx.fill();
+                trainCtx.stroke();
+
+                trainCtx.fillStyle = `rgba(255, 255, 255, ${isActive ? 1 : 0.7})`;
+                trainCtx.font = isActive ? 'bold 9px sans-serif' : '9px sans-serif';
+                trainCtx.textAlign = 'center';
+                const nameLines = step.label.split('\n');
+                nameLines.forEach((line, li) => {
+                    trainCtx.fillText(line, step.x, stepY + 25 + li * 14);
+                });
+
+                // Connection arrow
+                if (i < steps.length - 1) {
+                    trainCtx.strokeStyle = step.color + '44';
+                    trainCtx.lineWidth = 1;
+                    trainCtx.beginPath();
+                    trainCtx.moveTo(step.x + stepSize / 2, stepY + stepSize / 2);
+                    trainCtx.lineTo(steps[i + 1].x - stepSize / 2, stepY + stepSize / 2);
+                    trainCtx.stroke();
+                }
+            });
+
+            // Loss chart
+            const chartX = 50, chartY = 160, chartW = w - 100, chartH = 180;
+
+            trainCtx.fillStyle = 'rgba(20, 20, 40, 0.5)';
+            trainCtx.fillRect(chartX, chartY, chartW, chartH);
+            trainCtx.strokeStyle = 'rgba(255,255,255,0.1)';
+            trainCtx.strokeRect(chartX, chartY, chartW, chartH);
+
+            // Grid
+            for (let i = 0; i <= 5; i++) {
+                const y = chartY + i * chartH / 5;
+                trainCtx.strokeStyle = 'rgba(255,255,255,0.03)';
+                trainCtx.beginPath();
+                trainCtx.moveTo(chartX, y);
+                trainCtx.lineTo(chartX + chartW, y);
+                trainCtx.stroke();
+
+                trainCtx.fillStyle = '#555';
+                trainCtx.font = '9px monospace';
+                trainCtx.textAlign = 'right';
+                trainCtx.fillText((5 - i).toFixed(1), chartX - 5, y + 3);
+            }
+
+            // Labels
+            trainCtx.fillStyle = '#888';
+            trainCtx.font = 'bold 11px sans-serif';
+            trainCtx.textAlign = 'center';
+            trainCtx.fillText('Training Loss over Time', chartX + chartW / 2, chartY - 8);
+            trainCtx.fillText('Training Steps →', chartX + chartW / 2, chartY + chartH + 20);
+            trainCtx.save();
+            trainCtx.translate(chartX - 30, chartY + chartH / 2);
+            trainCtx.rotate(-Math.PI / 2);
+            trainCtx.fillText('Loss ↓', 0, 0);
+            trainCtx.restore();
+
+            // Update loss
+            if (frame % 4 === 0 && progress > 0.05) {
+                loss = loss * 0.985 + Math.random() * 0.1 - 0.03;
+                loss = Math.max(0.3, loss);
+                lossHistory.push(loss);
+            }
+
+            // Draw loss curve
+            if (lossHistory.length > 1) {
+                trainCtx.beginPath();
+                lossHistory.forEach((l, i) => {
+                    const px = chartX + (i / (lossHistory.length - 1)) * chartW;
+                    const py = chartY + chartH - (l / 5) * chartH;
+                    if (i === 0) trainCtx.moveTo(px, py);
+                    else trainCtx.lineTo(px, py);
+                });
+                trainCtx.strokeStyle = '#ff6b6b';
+                trainCtx.lineWidth = 2;
+                trainCtx.stroke();
+
+                // Current loss indicator
+                const lastX = chartX + chartW;
+                const lastY = chartY + chartH - (loss / 5) * chartH;
+                trainCtx.beginPath();
+                trainCtx.arc(lastX, lastY, 5, 0, Math.PI * 2);
+                trainCtx.fillStyle = '#ff6b6b';
+                trainCtx.fill();
+
+                trainCtx.fillStyle = '#ff6b6b';
+                trainCtx.font = 'bold 12px monospace';
+                trainCtx.textAlign = 'left';
+                trainCtx.fillText(`Loss: ${loss.toFixed(3)}`, lastX + 10, lastY + 4);
+            }
+
+            // Epoch counter
+            const epoch = Math.floor(frame / 80);
+            trainCtx.fillStyle = '#ffd93d';
+            trainCtx.font = 'bold 12px sans-serif';
+            trainCtx.textAlign = 'right';
+            trainCtx.fillText(`Epoch: ${epoch} | Step: ${frame}`, w - 30, chartY + chartH + 20);
+
+            frame++;
+            if (frame < 300) requestAnimationFrame(draw);
+            else {
+                document.getElementById('trainStatus').textContent =
+                    `Training selesai! Loss turun dari 4.5 ke ${loss.toFixed(3)} setelah ${frame} steps.`;
+            }
+        }
+        draw();
+    }
+
+    // ==================== SLM Comparison ====================
+    const slmCanvas = document.getElementById('slmCanvas');
+    const slmCtx = slmCanvas.getContext('2d');
+
+    function animateSLM() {
+        const w = slmCanvas.width, h = slmCanvas.height;
+        let frame = 0;
+
+        const models = [
+            { name: 'GPT-4', params: '~1.8T', size: '~900GB', speed: 'Slow', quality: 0.95, cost: '$$$$$', color: '#ff6b6b', scale: 1 },
+            { name: 'LLaMA 70B', params: '70B', size: '~35GB', speed: 'Medium', quality: 0.85, cost: '$$', color: '#e040fb', scale: 0.4 },
+            { name: 'Mistral 7B', params: '7B', size: '~4GB', speed: 'Fast', quality: 0.75, cost: '$', color: '#2196f3', scale: 0.15 },
+            { name: 'Phi-3 Mini', params: '3.8B', size: '~2GB', speed: 'Very Fast', quality: 0.7, cost: '¢', color: '#4caf50', scale: 0.08 },
+            { name: 'TinyLlama', params: '1.1B', size: '~600MB', speed: 'Instant', quality: 0.55, cost: 'Free*', color: '#ffd93d', scale: 0.03 }
+        ];
+
+        function draw() {
+            slmCtx.clearRect(0, 0, w, h);
+            const progress = frame / 150;
+
+            slmCtx.fillStyle = '#555';
+            slmCtx.font = '12px sans-serif';
+            slmCtx.textAlign = 'center';
+            slmCtx.fillText('LLM vs SLM: Trade-off antara ukuran, kecepatan, dan kualitas', w / 2, 20);
+
+            const colX = [180, 290, 380, 480, 580, 680, 790];
+            const headers = ['Model', 'Params', 'Size', 'Speed', 'Quality', 'Cost', 'Visual Scale'];
+            const rowH = 50;
+            const startY = 50;
+
+            // Headers
+            headers.forEach((header, i) => {
+                slmCtx.fillStyle = '#888';
+                slmCtx.font = 'bold 10px sans-serif';
+                slmCtx.textAlign = 'center';
+                slmCtx.fillText(header, colX[i], startY);
+            });
+
+            // Line
+            slmCtx.strokeStyle = 'rgba(255,255,255,0.05)';
+            slmCtx.beginPath();
+            slmCtx.moveTo(120, startY + 8);
+            slmCtx.lineTo(w - 30, startY + 8);
+            slmCtx.stroke();
+
+            // Models
+            models.forEach((model, mi) => {
+                const y = startY + 30 + mi * rowH;
+                const alpha = Math.min(1, (progress - mi * 0.1) * 4);
+                if (alpha <= 0) return;
+
+                // Highlight row
+                if (mi % 2 === 0) {
+                    slmCtx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.02})`;
+                    slmCtx.fillRect(120, y - 15, w - 150, rowH);
+                }
+
+                // Name
+                slmCtx.fillStyle = model.color + Math.floor(alpha * 255).toString(16).padStart(2, '0');
+                slmCtx.font = 'bold 12px sans-serif';
+                slmCtx.textAlign = 'center';
+                slmCtx.fillText(model.name, colX[0], y + 5);
+
+                // Stats
+                const stats = [model.params, model.size, model.speed];
+                stats.forEach((stat, si) => {
+                    slmCtx.fillStyle = `rgba(200, 200, 200, ${alpha * 0.8})`;
+                    slmCtx.font = '10px monospace';
+                    slmCtx.fillText(stat, colX[si + 1], y + 5);
+                });
+
+                // Quality bar
+                const qBarX = colX[4] - 30;
+                const qBarW = 60;
+                slmCtx.fillStyle = 'rgba(40, 40, 60, 0.5)';
+                slmCtx.fillRect(qBarX, y - 5, qBarW, 14);
+                slmCtx.fillStyle = model.color + Math.floor(alpha * 180).toString(16).padStart(2, '0');
+                slmCtx.fillRect(qBarX, y - 5, qBarW * model.quality * alpha, 14);
+                slmCtx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.7})`;
+                slmCtx.font = '9px monospace';
+                slmCtx.fillText(`${(model.quality * 100).toFixed(0)}%`, colX[4], y + 5);
+
+                // Cost
+                slmCtx.fillStyle = `rgba(200, 200, 200, ${alpha * 0.8})`;
+                slmCtx.font = '11px sans-serif';
+                slmCtx.fillText(model.cost, colX[5], y + 5);
+
+                // Visual scale circle
+                const maxR = 30;
+                const r = maxR * Math.sqrt(model.scale) * alpha;
+                slmCtx.beginPath();
+                slmCtx.arc(colX[6], y, Math.max(3, r), 0, Math.PI * 2);
+                slmCtx.fillStyle = model.color + Math.floor(alpha * 80).toString(16).padStart(2, '0');
+                slmCtx.fill();
+                slmCtx.strokeStyle = model.color + Math.floor(alpha * 150).toString(16).padStart(2, '0');
+                slmCtx.lineWidth = 1;
+                slmCtx.stroke();
+            });
+
+            // Techniques
+            if (progress > 0.7) {
+                const tAlpha = Math.min(1, (progress - 0.7) * 3);
+                const techY = startY + 30 + models.length * rowH + 20;
+
+                slmCtx.fillStyle = `rgba(255, 217, 61, ${tAlpha * 0.8})`;
+                slmCtx.font = 'bold 12px sans-serif';
+                slmCtx.textAlign = 'left';
+                slmCtx.fillText('Teknik Membuat SLM:', 30, techY);
+
+                const techniques = [
+                    { name: 'Distillation', desc: 'Teacher (besar) → Student (kecil)', icon: '📚→📖' },
+                    { name: 'Quantization', desc: 'float32 → int8 (4x lebih kecil)', icon: '🔢→🔢' },
+                    { name: 'Pruning', desc: 'Buang neuron tidak penting', icon: '✂️' },
+                    { name: 'LoRA/QLoRA', desc: 'Fine-tune sebagian kecil params', icon: '🔧' }
+                ];
+
+                techniques.forEach((tech, ti) => {
+                    const tx = 30 + ti * 220;
+                    const ty = techY + 20;
+                    slmCtx.fillStyle = `rgba(255, 217, 61, ${tAlpha * 0.6})`;
+                    slmCtx.font = 'bold 10px sans-serif';
+                    slmCtx.fillText(`${tech.icon} ${tech.name}`, tx, ty);
+                    slmCtx.fillStyle = `rgba(170, 170, 170, ${tAlpha * 0.6})`;
+                    slmCtx.font = '9px sans-serif';
+                    slmCtx.fillText(tech.desc, tx, ty + 15);
+                });
+            }
+
+            frame++;
+            if (frame < 180) requestAnimationFrame(draw);
+            else {
+                document.getElementById('slmStatus').textContent =
+                    'SLM memberikan keseimbangan antara performa dan efisiensi - tidak selalu butuh model terbesar!';
+            }
+        }
+        draw();
+    }
+
+    // ==================== Full Demo Animation ====================
+    const demoCanvas = document.getElementById('demoCanvas');
+    const demoCtx = demoCanvas.getContext('2d');
+
+    function animateDemo() {
+        const prompt = document.getElementById('demoInput').value.trim();
+        if (!prompt) return;
+        const w = demoCanvas.width, h = demoCanvas.height;
+        let frame = 0;
+
+        const tokens = prompt.split(/\s+/);
+        const response = "Kecerdasan buatan atau AI adalah bidang ilmu komputer yang bertujuan membuat mesin yang dapat berpikir dan belajar seperti manusia.";
+        const responseTokens = response.split(/\s+/);
+
+        const stages = [
+            { name: 'Tokenize', y: 50, frames: [0, 30] },
+            { name: 'Embed + PosEnc', y: 110, frames: [30, 60] },
+            { name: 'Transformer Layers (×N)', y: 185, frames: [60, 120] },
+            { name: 'Linear + Softmax', y: 280, frames: [120, 150] },
+            { name: 'Sample Token', y: 340, frames: [150, 180] },
+            { name: 'Output', y: 400, frames: [180, 250] }
+        ];
+
+        function draw() {
+            demoCtx.clearRect(0, 0, w, h);
+
+            // Input prompt
+            demoCtx.fillStyle = '#888';
+            demoCtx.font = '11px sans-serif';
+            demoCtx.textAlign = 'left';
+            demoCtx.fillText(`Prompt: "${prompt}"`, 20, 25);
+
+            // Stages
+            stages.forEach((stage, si) => {
+                const isActive = frame >= stage.frames[0] && frame < stage.frames[1];
+                const isDone = frame >= stage.frames[1];
+                const alpha = isDone ? 0.7 : isActive ? 1 : 0.2;
+
+                const stageW = 350;
+                const stageH = stage.name === 'Transformer Layers (×N)' ? 80 : 40;
+                const sx = (w - stageW) / 2;
+
+                // Box
+                const colors = ['#ffd93d', '#ff9800', '#ff6b6b', '#e040fb', '#7b2ff7', '#4caf50'];
+                demoCtx.fillStyle = colors[si] + Math.floor(alpha * 25).toString(16).padStart(2, '0');
+                demoCtx.strokeStyle = colors[si] + Math.floor(alpha * (isActive ? 220 : 120)).toString(16).padStart(2, '0');
+                demoCtx.lineWidth = isActive ? 2 : 1;
+                demoCtx.beginPath();
+                demoCtx.roundRect(sx, stage.y, stageW, stageH, 8);
+                demoCtx.fill();
+                demoCtx.stroke();
+
+                // Pulse
+                if (isActive) {
+                    const pulse = Math.sin(frame * 0.15) * 0.5 + 0.5;
+                    demoCtx.strokeStyle = colors[si] + Math.floor(pulse * 60).toString(16).padStart(2, '0');
+                    demoCtx.beginPath();
+                    demoCtx.roundRect(sx - 4, stage.y - 4, stageW + 8, stageH + 8, 11);
+                    demoCtx.stroke();
+                }
+
+                // Label
+                demoCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                demoCtx.font = isActive ? 'bold 12px sans-serif' : '12px sans-serif';
+                demoCtx.textAlign = 'center';
+                demoCtx.fillText(stage.name, sx + stageW / 2, stage.y + stageH / 2 + 4);
+
+                // Status
+                if (isDone) {
+                    demoCtx.fillStyle = `rgba(76, 175, 80, 0.6)`;
+                    demoCtx.font = '10px sans-serif';
+                    demoCtx.textAlign = 'right';
+                    demoCtx.fillText('Done', sx + stageW - 10, stage.y + stageH / 2 + 4);
+                } else if (isActive) {
+                    const dots = '.'.repeat((Math.floor(frame / 10) % 3) + 1);
+                    demoCtx.fillStyle = colors[si];
+                    demoCtx.font = '10px sans-serif';
+                    demoCtx.textAlign = 'right';
+                    demoCtx.fillText(`Processing${dots}`, sx + stageW - 10, stage.y + stageH / 2 + 4);
+                }
+
+                // Arrow to next
+                if (si < stages.length - 1 && isDone) {
+                    demoCtx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+                    demoCtx.lineWidth = 1;
+                    demoCtx.beginPath();
+                    demoCtx.moveTo(sx + stageW / 2, stage.y + stageH);
+                    demoCtx.lineTo(sx + stageW / 2, stages[si + 1].y);
+                    demoCtx.stroke();
+                }
+
+                // Detail inside transformer block
+                if (si === 2 && (isActive || isDone)) {
+                    const subBlocks = ['Self-Attention', 'Add&Norm', 'FFN', 'Add&Norm'];
+                    subBlocks.forEach((sub, sbi) => {
+                        const sbx = sx + 20 + sbi * 80;
+                        const sby = stage.y + 30;
+                        demoCtx.fillStyle = `rgba(255, 107, 107, ${alpha * 0.15})`;
+                        demoCtx.strokeStyle = `rgba(255, 107, 107, ${alpha * 0.4})`;
+                        demoCtx.lineWidth = 0.5;
+                        demoCtx.beginPath();
+                        demoCtx.roundRect(sbx, sby, 70, 25, 4);
+                        demoCtx.fill();
+                        demoCtx.stroke();
+                        demoCtx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.6})`;
+                        demoCtx.font = '8px sans-serif';
+                        demoCtx.textAlign = 'center';
+                        demoCtx.fillText(sub, sbx + 35, sby + 15);
+                    });
+                }
+            });
+
+            // Right side: Generated tokens
+            if (frame > 180) {
+                const genProgress = (frame - 180) / 70;
+                const numTokens = Math.min(responseTokens.length, Math.floor(genProgress * responseTokens.length));
+
+                demoCtx.fillStyle = '#4caf50';
+                demoCtx.font = 'bold 11px sans-serif';
+                demoCtx.textAlign = 'left';
+                demoCtx.fillText('Generated Response:', 620, 50);
+
+                let tx = 620, ty = 65;
+                for (let i = 0; i < numTokens; i++) {
+                    const word = responseTokens[i];
+                    const wordW = demoCtx.measureText(word + ' ').width;
+                    if (tx + wordW > w - 20) {
+                        tx = 620;
+                        ty += 18;
+                    }
+                    demoCtx.fillStyle = i === numTokens - 1 ? '#4caf50' : '#aaa';
+                    demoCtx.font = '11px sans-serif';
+                    demoCtx.fillText(word + ' ', tx, ty);
+                    tx += wordW;
+                }
+
+                // Cursor
+                if (numTokens < responseTokens.length && Math.floor(frame / 15) % 2 === 0) {
+                    demoCtx.fillStyle = '#4caf50';
+                    demoCtx.fillRect(tx, ty - 12, 2, 14);
+                }
+            }
+
+            frame++;
+            if (frame < 280) requestAnimationFrame(draw);
+            else {
+                document.getElementById('demoStatus').textContent =
+                    `Inferensi lengkap! Prompt → Tokenize → Embed → Transformer → Softmax → Sample → "${response.substring(0, 60)}..."`;
+            }
+        }
+        draw();
+    }
+
+    // Placeholders
+    [
+        [pipCtx, pipCanvas, 'Klik "Jalankan Full Pipeline" untuk melihat pipeline lengkap'],
+        [tokCtx, tokCanvas, 'Klik "Simulasi BPE Tokenization" untuk melihat proses tokenization'],
+        [trainCtx, trainCanvas, 'Klik "Simulasi Training Loop" untuk melihat proses training'],
+        [slmCtx, slmCanvas, 'Klik "Bandingkan LLM vs SLM" untuk melihat perbandingan'],
+        [demoCtx, demoCanvas, 'Klik "Jalankan Inferensi Lengkap" untuk melihat proses end-to-end']
+    ].forEach(([ctx, canvas, text]) => {
+        ctx.fillStyle = '#444';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+    });
+    </script>
+</body>
+</html>

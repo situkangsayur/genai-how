@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6. GPT - AI Simulator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; }
+        nav { background: rgba(15,15,30,0.95); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+        nav a { color: #888; text-decoration: none; font-size: 0.9em; transition: color 0.3s; }
+        nav a:hover { color: #7b2ff7; }
+        nav .brand { color: #fff; font-weight: bold; font-size: 1.1em; }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links .active { color: #ff6b6b; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; font-size: 2.2em; margin: 30px 0 10px; background: linear-gradient(135deg, #e040fb, #ff6b6b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .page-desc { text-align: center; color: #888; margin-bottom: 30px; font-size: 1.05em; }
+        .section { background: rgba(20,20,40,0.8); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 25px; margin-bottom: 25px; }
+        .section h2 { font-size: 1.4em; margin-bottom: 15px; color: #ff6b6b; }
+        .section h3 { font-size: 1.1em; margin: 15px 0 10px; color: #ff9999; }
+        .section p, .section li { color: #aaa; line-height: 1.7; font-size: 0.95em; }
+        .section ul { padding-left: 20px; margin: 10px 0; }
+        canvas { display: block; margin: 0 auto; border-radius: 12px; background: rgba(5,5,15,0.8); }
+        .controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 20px 0; align-items: center; }
+        .controls label { color: #aaa; font-size: 0.9em; }
+        input[type="text"] { background: rgba(30,30,60,0.8); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 0.9em; width: 300px; }
+        input[type="range"] { width: 100px; accent-color: #ff6b6b; }
+        button { background: linear-gradient(135deg, #ff6b6b, #e040fb); color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-size: 0.95em; cursor: pointer; transition: transform 0.2s; font-weight: 600; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(255,107,107,0.3); }
+        .status-bar { text-align: center; padding: 10px; font-size: 0.9em; color: #ff9999; min-height: 40px; }
+        .info-box { background: rgba(255,107,107,0.08); border-left: 3px solid #ff6b6b; padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 15px 0; font-size: 0.9em; color: #ffa8a8; line-height: 1.6; }
+        .formula { background: rgba(30,30,60,0.6); padding: 12px 20px; border-radius: 8px; font-family: 'Courier New', monospace; color: #ff9999; text-align: center; margin: 10px 0; font-size: 1em; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+        .next-page { display: flex; justify-content: space-between; margin-top: 40px; padding: 20px 0; }
+        .next-page a { display: inline-flex; align-items: center; gap: 8px; color: #7b2ff7; text-decoration: none; font-size: 1.05em; padding: 12px 24px; border: 1px solid rgba(123,47,247,0.3); border-radius: 12px; transition: all 0.3s; }
+        .next-page a:hover { background: rgba(123,47,247,0.1); }
+        .ref-box { background: rgba(40,40,70,0.4); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 12px 16px; margin-top: 20px; font-size: 0.82em; color: #777; line-height: 1.6; }
+        .ref-box strong { color: #999; }
+        .ref-box a { color: #ff6b6b; }
+        .generated-text { background: rgba(30,30,60,0.6); padding: 15px 20px; border-radius: 8px; margin: 15px 0; font-family: 'Courier New', monospace; font-size: 1em; color: #4caf50; min-height: 50px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="brand">AI Simulator</a>
+        <div class="nav-links">
+            <a href="1-neural-network.html">1. NN</a>
+            <a href="2-rnn.html">2. RNN</a>
+            <a href="3-autoencoder.html">3. AE</a>
+            <a href="4-transformer.html">4. Transformer</a>
+            <a href="5-bert.html">5. BERT</a>
+            <a href="6-gpt.html" class="active">6. GPT</a>
+            <a href="7-llm-pipeline.html">7. LLM</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>GPT (Generative Pre-trained Transformer)</h1>
+        <p class="page-desc">Transformer Decoder untuk generasi teks - fondasi ChatGPT, Claude, dan semua LLM modern</p>
+
+        <!-- Neuron-Edge Detail: GPT Decoder -->
+        <div class="section">
+            <h2>GPT pada Level Neuron & Edge</h2>
+            <p>GPT menggunakan <strong>Transformer Decoder</strong>. Perbedaan utama dari BERT: edge di Self-Attention bersifat <strong>causal (satu arah)</strong> - neuron hanya bisa terhubung ke neuron SEBELUMNYA.</p>
+
+            <canvas id="gptNeuronCanvas" width="950" height="520"></canvas>
+            <div class="controls">
+                <label>Prompt:</label>
+                <input type="text" id="gptNeuronInput" value="kucing itu sedang tidur">
+                <button onclick="animateGPTNeurons()">Animasi Neuron GPT</button>
+            </div>
+            <div class="status-bar" id="gptNeuronStatus">Klik untuk melihat alur data melalui neuron GPT Decoder - perhatikan edge CAUSAL</div>
+
+            <div class="info-box">
+                <strong>Perbandingan Edge di level neuron:</strong><br>
+                - <strong>BERT (bidirectional):</strong> neuron "kucing" ← edge → neuron "tidur" (saling terhubung)<br>
+                - <strong>GPT (causal):</strong> neuron "kucing" → edge → neuron "tidur" (hanya satu arah). Neuron "tidur" TIDAK bisa mengirim sinyal ke "kucing"<br><br>
+                Karena GPT harus memprediksi kata berikutnya, ia tidak boleh "melihat jawaban" di masa depan!
+            </div>
+        </div>
+
+        <!-- Autoregressive -->
+        <div class="section">
+            <h2>1. Next Token Prediction - Cara GPT Bekerja</h2>
+            <p>GPT bekerja dengan cara sangat sederhana: <strong>memprediksi kata berikutnya</strong>. Diberikan beberapa kata, GPT memprediksi kata selanjutnya. Lalu kata itu ditambahkan ke input, dan proses diulang.</p>
+
+            <canvas id="nextTokenCanvas" width="900" height="420"></canvas>
+            <div class="controls">
+                <label>Prompt:</label>
+                <input type="text" id="promptInput" value="kucing itu sedang">
+                <label>Temperature:</label>
+                <input type="range" id="temperature" min="0.1" max="2" step="0.1" value="0.7">
+                <span id="tempVal">0.7</span>
+                <button onclick="animateGeneration()">Generate Teks</button>
+            </div>
+            <div class="generated-text" id="generatedText">Output akan muncul di sini...</div>
+            <div class="status-bar" id="genStatus"></div>
+
+            <div class="formula">
+                P(next_token | previous_tokens) = softmax(logits / temperature)
+            </div>
+
+            <div class="grid-2">
+                <div class="info-box">
+                    <strong>Temperature:</strong><br>
+                    - <strong>Rendah (0.1-0.5):</strong> Output lebih deterministik/pasti, memilih kata dengan probabilitas tertinggi<br>
+                    - <strong>Tinggi (1.0-2.0):</strong> Output lebih kreatif/random, kata dengan probabilitas rendah lebih mungkin dipilih<br>
+                    - Temperature mengontrol "kekreatifan" model
+                </div>
+                <div class="info-box">
+                    <strong>Autoregressive:</strong><br>
+                    GPT menghasilkan teks satu token per langkah:<br>
+                    1. Input: "kucing itu" → prediksi: "sedang"<br>
+                    2. Input: "kucing itu sedang" → prediksi: "tidur"<br>
+                    3. Input: "kucing itu sedang tidur" → prediksi: "di"<br>
+                    Dan seterusnya sampai menghasilkan token [END] atau panjang maksimum.
+                </div>
+            </div>
+        </div>
+
+        <!-- Causal Masking -->
+        <div class="section">
+            <h2>2. Causal Masking - Mengapa GPT Hanya Melihat Kiri</h2>
+            <p>Saat training, GPT menggunakan causal mask agar setiap posisi hanya bisa memperhatikan token sebelumnya. Ini mencegah "cheating" - model tidak boleh melihat jawaban sebelum menebak.</p>
+
+            <canvas id="causalCanvas" width="900" height="420"></canvas>
+            <div class="controls">
+                <label>Kalimat:</label>
+                <input type="text" id="causalInput" value="saya suka makan nasi goreng">
+                <button onclick="animateCausal()">Animasi Causal Mask</button>
+            </div>
+            <div class="status-bar" id="causalStatus"></div>
+
+            <div class="info-box">
+                <strong>Training GPT:</strong><br>
+                - Input: "saya suka makan nasi goreng"<br>
+                - Target posisi 1: "saya" → target: "suka"<br>
+                - Target posisi 2: "saya suka" → target: "makan"<br>
+                - Target posisi 3: "saya suka makan" → target: "nasi"<br>
+                - Target posisi 4: "saya suka makan nasi" → target: "goreng"<br><br>
+                Setiap posisi belajar memprediksi token berikutnya. Semua posisi dilatih secara paralel dalam satu forward pass!
+            </div>
+        </div>
+
+        <!-- Sampling -->
+        <div class="section">
+            <h2>3. Sampling Strategies: Memilih Token Berikutnya</h2>
+            <p>Setelah GPT menghasilkan probabilitas untuk semua token, bagaimana kita memilih token berikutnya?</p>
+
+            <canvas id="samplingCanvas" width="900" height="400"></canvas>
+            <div class="controls">
+                <label>Context:</label>
+                <input type="text" id="samplingInput" value="hari ini cuaca sangat">
+                <label>Top-K:</label>
+                <input type="range" id="topK" min="1" max="20" value="5">
+                <span id="topKVal">5</span>
+                <label>Temp:</label>
+                <input type="range" id="sampTemp" min="0.1" max="2" step="0.1" value="1.0">
+                <span id="sampTempVal">1.0</span>
+                <button onclick="animateSampling()">Visualisasi Sampling</button>
+            </div>
+            <div class="status-bar" id="samplingStatus"></div>
+
+            <div class="info-box">
+                <strong>Strategi Sampling:</strong><br>
+                1. <strong>Greedy:</strong> Selalu pilih token dengan probabilitas tertinggi. Deterministik tapi membosankan.<br>
+                2. <strong>Top-K:</strong> Hanya pertimbangkan K token teratas, lalu sample dari distribusi mereka.<br>
+                3. <strong>Top-P (Nucleus):</strong> Pertimbangkan token teratas yang totalnya mencapai probabilitas P.<br>
+                4. <strong>Temperature Sampling:</strong> Sesuaikan "ketajaman" distribusi probabilitas sebelum sampling.
+            </div>
+        </div>
+
+        <!-- GPT Evolution -->
+        <div class="section">
+            <h2>4. Evolusi GPT: Dari GPT-1 ke GPT-4</h2>
+            <canvas id="evolutionCanvas" width="900" height="350"></canvas>
+            <div class="controls">
+                <button onclick="animateEvolution()">Animasi Evolusi GPT</button>
+            </div>
+
+            <div class="info-box">
+                <strong>Scaling Law:</strong> Performa model meningkat seiring bertambahnya parameter, data, dan komputasi. Ini yang mendorong perlombaan membuat model semakin besar, dari jutaan ke triliunan parameter.
+            </div>
+        </div>
+
+        <div class="ref-box">
+            <strong>Referensi:</strong><br>
+            [1] A. Radford, K. Narasimhan, T. Salimans, and I. Sutskever, "Improving language understanding by generative pre-training," <em>OpenAI</em>, 2018.<br>
+            [2] A. Radford, J. Wu, R. Child, D. Luan, D. Amodei, and I. Sutskever, "Language models are unsupervised multitask learners," <em>OpenAI Blog</em>, vol. 1, no. 8, p. 9, 2019.<br>
+            [3] T. Brown et al., "Language models are few-shot learners," in <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, vol. 33, 2020, pp. 1877-1901.<br>
+            [4] J. Kaplan et al., "Scaling laws for neural language models," <em>arXiv preprint arXiv:2001.08361</em>, 2020.<br>
+            <a href="references.html">Lihat semua referensi →</a>
+        </div>
+
+        <div class="next-page">
+            <a href="5-bert.html">&#8592; BERT</a>
+            <a href="7-llm-pipeline.html">Selanjutnya: Full LLM Pipeline &#8594;</a>
+        </div>
+    </div>
+
+    <script>
+    // ==================== GPT Neuron-Edge Animation ====================
+    const gnCanvas = document.getElementById('gptNeuronCanvas');
+    const gnCtx = gnCanvas.getContext('2d');
+
+    function animateGPTNeurons() {
+        const text = document.getElementById('gptNeuronInput').value.trim();
+        if (!text) return;
+        const tokens = text.split(/\s+/).slice(0, 6);
+        const w = gnCanvas.width, h = gnCanvas.height;
+        const n = tokens.length;
+        let frame = 0;
+        let signals = [];
+
+        const neuronY = (count, idx) => 80 + (340 / (count + 1)) * (idx + 1);
+        const layerX = { embed: 70, attn: 220, an1: 350, ffn: 470, an2: 590, ffnOut: 700, output: 850 };
+
+        function drawNeuron(x, y, r, color, alpha, val, glow) {
+            if (glow) {
+                const g = gnCtx.createRadialGradient(x, y, 0, x, y, r * 2.5);
+                g.addColorStop(0, color + Math.floor(alpha * 50).toString(16).padStart(2, '0'));
+                g.addColorStop(1, color + '00');
+                gnCtx.beginPath(); gnCtx.arc(x, y, r * 2.5, 0, Math.PI * 2); gnCtx.fillStyle = g; gnCtx.fill();
+            }
+            gnCtx.beginPath(); gnCtx.arc(x, y, r, 0, Math.PI * 2);
+            gnCtx.fillStyle = color + Math.floor(alpha * (0.3 + (val || 0) * 0.5) * 255).toString(16).padStart(2, '0');
+            gnCtx.fill();
+            gnCtx.strokeStyle = color + Math.floor(alpha * 180).toString(16).padStart(2, '0');
+            gnCtx.lineWidth = 1.2; gnCtx.stroke();
+        }
+
+        function draw() {
+            gnCtx.clearRect(0, 0, w, h);
+            const progress = frame / 280;
+
+            gnCtx.fillStyle = '#555';
+            gnCtx.font = '12px sans-serif';
+            gnCtx.textAlign = 'center';
+            gnCtx.fillText('GPT Decoder: Perhatikan edge CAUSAL - setiap neuron hanya terhubung ke neuron SEBELUMNYA', w / 2, 18);
+
+            const phase1 = Math.min(1, progress * 3);
+            const phase2 = Math.min(1, (progress - 0.15) * 3);
+            const phase3 = Math.min(1, (progress - 0.35) * 3);
+            const phase4 = Math.min(1, (progress - 0.55) * 3);
+            const phase5 = Math.min(1, (progress - 0.7) * 3);
+
+            // Input embedding neurons
+            for (let i = 0; i < n; i++) {
+                const y = neuronY(n, i);
+                drawNeuron(layerX.embed, y, 14, '#888888', phase1, 0.7, false);
+                gnCtx.fillStyle = `rgba(255,255,255, ${phase1 * 0.8})`;
+                gnCtx.font = '9px monospace'; gnCtx.textAlign = 'right';
+                gnCtx.fillText(tokens[i], layerX.embed - 20, y + 3);
+                // Position label
+                gnCtx.fillStyle = `rgba(150,150,150, ${phase1 * 0.5})`;
+                gnCtx.font = '7px sans-serif';
+                gnCtx.fillText(`pos ${i}`, layerX.embed - 20, y + 13);
+            }
+            gnCtx.fillStyle = `rgba(136,136,136, ${phase1 * 0.5})`;
+            gnCtx.font = '9px sans-serif'; gnCtx.textAlign = 'center';
+            gnCtx.fillText('Input + PosEnc', layerX.embed, 465);
+
+            // CAUSAL Self-Attention (KEY: only edges to previous positions!)
+            if (phase2 > 0) {
+                // Background highlight
+                gnCtx.fillStyle = `rgba(255, 107, 107, ${phase2 * 0.04})`;
+                gnCtx.fillRect(130, 40, 150, 400);
+
+                // Draw CAUSAL edges: neuron j can only attend to neuron i where i <= j
+                for (let j = 0; j < n; j++) {
+                    const jy = neuronY(n, j);
+                    for (let i = 0; i <= j; i++) { // KEY: i <= j (causal!)
+                        const iy = neuronY(n, i);
+                        const score = (1 / (j + 1)) + (i === j ? 0.3 : 0) + (j - i === 1 ? 0.15 : 0);
+
+                        gnCtx.beginPath();
+                        gnCtx.moveTo(layerX.embed + 14, iy);
+                        const cpx = layerX.attn - 30;
+                        gnCtx.quadraticCurveTo(cpx, (iy + jy) / 2, layerX.attn - 12, jy);
+                        gnCtx.strokeStyle = `rgba(255, 107, 107, ${phase2 * score * 0.8})`;
+                        gnCtx.lineWidth = score * 3.5;
+                        gnCtx.stroke();
+                    }
+                    // Draw X marks for blocked (future) connections
+                    for (let i = j + 1; i < n; i++) {
+                        const iy = neuronY(n, i);
+                        if (phase2 > 0.5) {
+                            gnCtx.strokeStyle = `rgba(255, 50, 50, ${(phase2 - 0.5) * 0.15})`;
+                            gnCtx.lineWidth = 0.5;
+                            gnCtx.setLineDash([2, 3]);
+                            gnCtx.beginPath();
+                            gnCtx.moveTo(layerX.embed + 14, iy);
+                            gnCtx.lineTo(layerX.attn - 12, jy);
+                            gnCtx.stroke();
+                            gnCtx.setLineDash([]);
+
+                            // X mark
+                            const mx = (layerX.embed + 14 + layerX.attn - 12) / 2;
+                            const my = (iy + jy) / 2;
+                            gnCtx.strokeStyle = `rgba(255, 50, 50, ${(phase2 - 0.5) * 0.4})`;
+                            gnCtx.lineWidth = 1.5;
+                            gnCtx.beginPath(); gnCtx.moveTo(mx - 4, my - 4); gnCtx.lineTo(mx + 4, my + 4); gnCtx.stroke();
+                            gnCtx.beginPath(); gnCtx.moveTo(mx + 4, my - 4); gnCtx.lineTo(mx - 4, my + 4); gnCtx.stroke();
+                        }
+                    }
+                }
+
+                // Attention neurons
+                for (let i = 0; i < n; i++) {
+                    const y = neuronY(n, i);
+                    drawNeuron(layerX.attn, y, 13, '#ff6b6b', phase2, Math.abs(Math.sin(i * 2 + 1)), frame < 100);
+                }
+                gnCtx.fillStyle = `rgba(255, 107, 107, ${phase2 * 0.5})`;
+                gnCtx.font = '9px sans-serif'; gnCtx.textAlign = 'center';
+                gnCtx.fillText('Masked', layerX.attn, 455);
+                gnCtx.fillText('Self-Attn', layerX.attn, 466);
+
+                // Causal label
+                gnCtx.fillStyle = `rgba(255, 80, 80, ${phase2 * 0.8})`;
+                gnCtx.font = 'bold 10px sans-serif';
+                gnCtx.fillText('CAUSAL: i → j only if i ≤ j', (layerX.embed + layerX.attn) / 2, 455);
+                gnCtx.fillStyle = `rgba(255, 80, 80, ${phase2 * 0.5})`;
+                gnCtx.font = '9px sans-serif';
+                gnCtx.fillText('X = blocked (future)', (layerX.embed + layerX.attn) / 2, 468);
+            }
+
+            // Add & Norm + FFN
+            if (phase3 > 0) {
+                for (let i = 0; i < n; i++) {
+                    const y = neuronY(n, i);
+                    gnCtx.beginPath(); gnCtx.moveTo(layerX.attn + 13, y); gnCtx.lineTo(layerX.an1 - 10, y);
+                    gnCtx.strokeStyle = `rgba(255, 152, 0, ${phase3 * 0.3})`; gnCtx.lineWidth = 1; gnCtx.stroke();
+                    drawNeuron(layerX.an1, y, 10, '#ff9800', phase3, 0.5, false);
+                }
+
+                // FFN (dense, all-to-all within same position - per-token)
+                const nFFN = Math.min(n + 2, 8);
+                for (let i = 0; i < n; i++) {
+                    const iy = neuronY(n, i);
+                    for (let j = 0; j < nFFN; j++) {
+                        const jy = neuronY(nFFN, j);
+                        gnCtx.beginPath(); gnCtx.moveTo(layerX.an1 + 10, iy); gnCtx.lineTo(layerX.ffn - 8, jy);
+                        gnCtx.strokeStyle = `rgba(0, 188, 212, ${phase3 * 0.1})`; gnCtx.lineWidth = 0.4; gnCtx.stroke();
+                    }
+                }
+                for (let j = 0; j < nFFN; j++) {
+                    drawNeuron(layerX.ffn, neuronY(nFFN, j), 9, '#00bcd4', phase3, 0.5, false);
+                }
+                gnCtx.fillStyle = `rgba(255, 152, 0, ${phase3 * 0.5})`;
+                gnCtx.font = '8px sans-serif'; gnCtx.textAlign = 'center';
+                gnCtx.fillText('A&N', layerX.an1, 465);
+                gnCtx.fillStyle = `rgba(0, 188, 212, ${phase3 * 0.5})`;
+                gnCtx.fillText('FFN', layerX.ffn, 465);
+            }
+
+            // A&N2 + FFN output
+            if (phase4 > 0) {
+                const nFFN = Math.min(n + 2, 8);
+                for (let j = 0; j < nFFN; j++) {
+                    const jy = neuronY(nFFN, j);
+                    for (let i = 0; i < n; i++) {
+                        const iy = neuronY(n, i);
+                        gnCtx.beginPath(); gnCtx.moveTo(layerX.ffn + 9, jy); gnCtx.lineTo(layerX.an2 - 10, iy);
+                        gnCtx.strokeStyle = `rgba(0, 188, 212, ${phase4 * 0.1})`; gnCtx.lineWidth = 0.4; gnCtx.stroke();
+                    }
+                }
+                for (let i = 0; i < n; i++) {
+                    const y = neuronY(n, i);
+                    drawNeuron(layerX.an2, y, 10, '#ff9800', phase4, 0.6, false);
+                    gnCtx.beginPath(); gnCtx.moveTo(layerX.an2 + 10, y); gnCtx.lineTo(layerX.ffnOut - 12, y);
+                    gnCtx.strokeStyle = `rgba(200, 200, 200, ${phase4 * 0.2})`; gnCtx.lineWidth = 0.5; gnCtx.stroke();
+                    drawNeuron(layerX.ffnOut, y, 11, '#e040fb', phase4, 0.6, false);
+                }
+                gnCtx.fillStyle = `rgba(255, 152, 0, ${phase4 * 0.5})`;
+                gnCtx.font = '8px sans-serif'; gnCtx.textAlign = 'center';
+                gnCtx.fillText('A&N', layerX.an2, 465);
+                gnCtx.fillStyle = `rgba(224, 64, 251, ${phase4 * 0.5})`;
+                gnCtx.fillText('Layer Out', layerX.ffnOut, 465);
+            }
+
+            // Output: Linear + Softmax + Next token prediction
+            if (phase5 > 0) {
+                // Only the LAST token position produces the next prediction
+                for (let i = 0; i < n; i++) {
+                    const y = neuronY(n, i);
+                    gnCtx.beginPath(); gnCtx.moveTo(layerX.ffnOut + 11, y); gnCtx.lineTo(layerX.output - 14, y);
+                    gnCtx.strokeStyle = `rgba(255, 217, 61, ${phase5 * (i === n - 1 ? 0.5 : 0.1)})`; gnCtx.lineWidth = i === n - 1 ? 2 : 0.5; gnCtx.stroke();
+                    drawNeuron(layerX.output, y, i === n - 1 ? 15 : 11, i === n - 1 ? '#ffd93d' : '#666666', phase5, i === n - 1 ? 0.9 : 0.3, i === n - 1);
+                }
+
+                // Next token label at last position
+                const lastY = neuronY(n, n - 1);
+                gnCtx.fillStyle = `rgba(76, 175, 80, ${phase5})`;
+                gnCtx.font = 'bold 11px sans-serif'; gnCtx.textAlign = 'center';
+                gnCtx.fillText('→ next token!', layerX.output, lastY + 25);
+
+                // Vocabulary probabilities
+                const vocabY = lastY + 40;
+                const topWords = ['di', 'sore', 'dengan', 'pulas', 'nyenyak'];
+                const probs = [0.05, 0.1, 0.15, 0.3, 0.35];
+                topWords.forEach((word, i) => {
+                    const barW = probs[i] * 80;
+                    const by = vocabY + i * 14;
+                    gnCtx.fillStyle = `rgba(76, 175, 80, ${phase5 * probs[i] * 2})`;
+                    gnCtx.fillRect(layerX.output - 40, by, barW, 10);
+                    gnCtx.fillStyle = `rgba(200, 200, 200, ${phase5 * 0.6})`;
+                    gnCtx.font = '8px monospace'; gnCtx.textAlign = 'left';
+                    gnCtx.fillText(`${word} ${(probs[i] * 100).toFixed(0)}%`, layerX.output - 40 + barW + 4, by + 8);
+                });
+
+                gnCtx.fillStyle = `rgba(255, 217, 61, ${phase5 * 0.6})`;
+                gnCtx.font = '9px sans-serif'; gnCtx.textAlign = 'center';
+                gnCtx.fillText('Softmax', layerX.output, 455);
+                gnCtx.fillText('Output', layerX.output, 466);
+            }
+
+            // Animated signals
+            if (frame % 4 === 0 && frame < 260) {
+                const fIdx = Math.floor(Math.random() * n);
+                // Causal: signal can only go to same or later position
+                const tIdx = fIdx + Math.floor(Math.random() * (n - fIdx));
+                const fromX = frame < 100 ? layerX.embed + 14 : frame < 180 ? layerX.attn + 13 : layerX.ffnOut + 11;
+                const toX = frame < 100 ? layerX.attn - 12 : frame < 180 ? layerX.an1 - 10 : layerX.output - 14;
+                signals.push({ x: fromX, y: neuronY(n, fIdx), tx: toX, ty: neuronY(n, tIdx), progress: 0, speed: 0.04, color: '#ff6b6b' });
+            }
+            signals = signals.filter(s => s.progress <= 1);
+            signals.forEach(s => {
+                s.progress += s.speed;
+                const sx = s.x + (s.tx - s.x) * s.progress;
+                const sy = s.y + (s.ty - s.y) * s.progress;
+                gnCtx.beginPath(); gnCtx.arc(sx, sy, 3, 0, Math.PI * 2);
+                const g = gnCtx.createRadialGradient(sx, sy, 0, sx, sy, 5);
+                g.addColorStop(0, s.color); g.addColorStop(1, s.color + '00');
+                gnCtx.fillStyle = g; gnCtx.fill();
+            });
+
+            frame++;
+            if (frame < 300) requestAnimationFrame(draw);
+            else {
+                document.getElementById('gptNeuronStatus').textContent =
+                    'GPT Decoder: edge CAUSAL di Self-Attention (hanya ke posisi sebelumnya). Token terakhir menghasilkan prediksi next-token via softmax.';
+            }
+        }
+        signals = [];
+        document.getElementById('gptNeuronStatus').textContent = 'Memproses melalui neuron-neuron GPT Decoder...';
+        draw();
+    }
+
+    document.getElementById('temperature').addEventListener('input', e => {
+        document.getElementById('tempVal').textContent = e.target.value;
+    });
+    document.getElementById('topK').addEventListener('input', e => {
+        document.getElementById('topKVal').textContent = e.target.value;
+    });
+    document.getElementById('sampTemp').addEventListener('input', e => {
+        document.getElementById('sampTempVal').textContent = e.target.value;
+    });
+
+    // Simple word prediction vocabulary
+    const wordProbs = {
+        'kucing': { 'itu': 0.3, 'hitam': 0.25, 'kecil': 0.15, 'sedang': 0.1, 'suka': 0.05, 'liar': 0.05, 'peliharaan': 0.05, 'besar': 0.05 },
+        'itu': { 'sedang': 0.25, 'sangat': 0.2, 'tidak': 0.15, 'adalah': 0.1, 'sudah': 0.1, 'akan': 0.1, 'bisa': 0.05, 'punya': 0.05 },
+        'sedang': { 'tidur': 0.2, 'makan': 0.2, 'bermain': 0.15, 'duduk': 0.1, 'berjalan': 0.1, 'berlari': 0.1, 'belajar': 0.08, 'berenang': 0.07 },
+        'tidur': { 'di': 0.35, 'dengan': 0.15, 'siang': 0.1, 'nyenyak': 0.1, 'pulas': 0.1, 'sendiri': 0.05, 'bersama': 0.08, 'tenang': 0.07 },
+        'di': { 'atas': 0.2, 'rumah': 0.15, 'dalam': 0.15, 'samping': 0.1, 'bawah': 0.1, 'taman': 0.1, 'sekolah': 0.1, 'sana': 0.1 },
+        'atas': { 'meja': 0.25, 'sofa': 0.2, 'kursi': 0.15, 'kasur': 0.15, 'lantai': 0.1, 'atap': 0.08, 'pohon': 0.07 },
+        'default': { 'dan': 0.15, 'yang': 0.15, 'di': 0.12, 'itu': 0.1, 'dengan': 0.08, 'sangat': 0.08, 'sedang': 0.08, 'adalah': 0.07, 'akan': 0.07, 'untuk': 0.05, 'dari': 0.05 }
+    };
+
+    function getNextTokenProbs(lastWord) {
+        return wordProbs[lastWord.toLowerCase()] || wordProbs['default'];
+    }
+
+    function sampleWithTemperature(probs, temp) {
+        const entries = Object.entries(probs);
+        const logits = entries.map(([_, p]) => Math.log(p) / temp);
+        const maxLogit = Math.max(...logits);
+        const exps = logits.map(l => Math.exp(l - maxLogit));
+        const sum = exps.reduce((a, b) => a + b, 0);
+        const softmaxed = exps.map(e => e / sum);
+
+        let r = Math.random();
+        for (let i = 0; i < softmaxed.length; i++) {
+            r -= softmaxed[i];
+            if (r <= 0) return { word: entries[i][0], probs: entries.map(([w], j) => ({ word: w, prob: softmaxed[j] })) };
+        }
+        return { word: entries[entries.length - 1][0], probs: entries.map(([w], j) => ({ word: w, prob: softmaxed[j] })) };
+    }
+
+    // ==================== Next Token Generation ====================
+    const ntCanvas = document.getElementById('nextTokenCanvas');
+    const ntCtx = ntCanvas.getContext('2d');
+
+    function animateGeneration() {
+        const prompt = document.getElementById('promptInput').value.trim();
+        const temp = parseFloat(document.getElementById('temperature').value);
+        if (!prompt) return;
+
+        const tokens = prompt.split(/\s+/);
+        const maxGen = 6;
+        let genStep = 0;
+        let frame = 0;
+        const framesPerStep = 60;
+        const w = ntCanvas.width, h = ntCanvas.height;
+        let currentProbs = [];
+
+        document.getElementById('generatedText').innerHTML = `<span style="color: #888">${prompt}</span> `;
+
+        function generateStep() {
+            if (genStep >= maxGen) {
+                document.getElementById('genStatus').textContent =
+                    `Generasi selesai! ${maxGen} token baru dihasilkan dengan temperature ${temp}`;
+                return;
+            }
+
+            const lastWord = tokens[tokens.length - 1];
+            const probs = getNextTokenProbs(lastWord);
+            const result = sampleWithTemperature(probs, temp);
+            currentProbs = result.probs.sort((a, b) => b.prob - a.prob).slice(0, 8);
+
+            frame = 0;
+
+            function animateStep() {
+                ntCtx.clearRect(0, 0, w, h);
+                const progress = frame / framesPerStep;
+
+                // Current context
+                const displayTokens = tokens.slice(-6);
+                const tokenW = 90;
+                const startX = 30;
+                const tokenY = 40;
+
+                ntCtx.fillStyle = '#666';
+                ntCtx.font = '11px sans-serif';
+                ntCtx.textAlign = 'left';
+                ntCtx.fillText('Context (input ke model):', startX, tokenY - 12);
+
+                displayTokens.forEach((token, ti) => {
+                    const x = startX + ti * tokenW;
+                    ntCtx.fillStyle = 'rgba(150, 150, 150, 0.15)';
+                    ntCtx.strokeStyle = 'rgba(150, 150, 150, 0.3)';
+                    ntCtx.lineWidth = 1;
+                    ntCtx.beginPath();
+                    ntCtx.roundRect(x, tokenY, tokenW - 8, 30, 4);
+                    ntCtx.fill();
+                    ntCtx.stroke();
+                    ntCtx.fillStyle = '#ddd';
+                    ntCtx.font = '11px monospace';
+                    ntCtx.textAlign = 'center';
+                    ntCtx.fillText(token, x + tokenW / 2 - 4, tokenY + 20);
+                });
+
+                // Arrow to GPT
+                ntCtx.strokeStyle = 'rgba(255, 107, 107, 0.3)';
+                ntCtx.lineWidth = 2;
+                const arrowX = startX + displayTokens.length * tokenW + 10;
+                ntCtx.beginPath();
+                ntCtx.moveTo(arrowX, tokenY + 15);
+                ntCtx.lineTo(arrowX + 40, tokenY + 15);
+                ntCtx.stroke();
+
+                // GPT Box
+                const gptX = arrowX + 50;
+                ntCtx.fillStyle = 'rgba(255, 107, 107, 0.1)';
+                ntCtx.strokeStyle = 'rgba(255, 107, 107, 0.5)';
+                ntCtx.lineWidth = 2;
+                ntCtx.beginPath();
+                ntCtx.roundRect(gptX, tokenY - 20, 150, 70, 12);
+                ntCtx.fill();
+                ntCtx.stroke();
+                ntCtx.fillStyle = '#ff6b6b';
+                ntCtx.font = 'bold 14px sans-serif';
+                ntCtx.textAlign = 'center';
+                ntCtx.fillText('GPT Decoder', gptX + 75, tokenY + 10);
+                ntCtx.font = '9px sans-serif';
+                ntCtx.fillText('Transformer Layers', gptX + 75, tokenY + 28);
+                ntCtx.fillText(`temp = ${temp}`, gptX + 75, tokenY + 40);
+
+                // Probability distribution
+                const probY = 130;
+                ntCtx.fillStyle = '#666';
+                ntCtx.font = '11px sans-serif';
+                ntCtx.textAlign = 'left';
+                ntCtx.fillText('Distribusi probabilitas token berikutnya:', 30, probY);
+
+                const maxBarWidth = 350;
+                const barHeight = 25;
+                const barStartX = 150;
+
+                currentProbs.forEach((item, i) => {
+                    const by = probY + 15 + i * (barHeight + 8);
+                    const barProgress = Math.min(1, (progress * 8 - i * 0.3));
+                    if (barProgress <= 0) return;
+
+                    const barW = item.prob * maxBarWidth * barProgress;
+                    const isChosen = item.word === result.word && progress > 0.7;
+
+                    // Word label
+                    ntCtx.fillStyle = isChosen ? '#4caf50' : '#bbb';
+                    ntCtx.font = isChosen ? 'bold 11px monospace' : '11px monospace';
+                    ntCtx.textAlign = 'right';
+                    ntCtx.fillText(item.word, barStartX - 10, by + 16);
+
+                    // Bar background
+                    ntCtx.fillStyle = 'rgba(40, 40, 60, 0.5)';
+                    ntCtx.fillRect(barStartX, by, maxBarWidth, barHeight);
+
+                    // Bar fill
+                    const barColor = isChosen ? '#4caf50' : `hsl(${0 + i * 15}, 60%, 50%)`;
+                    ntCtx.fillStyle = barColor + (isChosen ? 'cc' : '88');
+                    ntCtx.fillRect(barStartX, by, barW, barHeight);
+
+                    // Probability text
+                    ntCtx.fillStyle = '#ddd';
+                    ntCtx.font = '10px monospace';
+                    ntCtx.textAlign = 'left';
+                    ntCtx.fillText(`${(item.prob * 100).toFixed(1)}%`, barStartX + barW + 8, by + 16);
+
+                    // Chosen indicator
+                    if (isChosen) {
+                        const pulse = Math.sin(frame * 0.2) * 0.3 + 0.7;
+                        ntCtx.strokeStyle = `rgba(76, 175, 80, ${pulse})`;
+                        ntCtx.lineWidth = 2;
+                        ntCtx.strokeRect(barStartX - 2, by - 2, maxBarWidth + 4, barHeight + 4);
+                        ntCtx.fillStyle = '#4caf50';
+                        ntCtx.font = 'bold 10px sans-serif';
+                        ntCtx.fillText('← SELECTED', barStartX + maxBarWidth + 40, by + 16);
+                    }
+                });
+
+                // Sampling visualization (right side)
+                if (progress > 0.4) {
+                    const sampAlpha = (progress - 0.4) * 2;
+                    const sampX = 620, sampY = 130;
+
+                    ntCtx.fillStyle = `rgba(150, 150, 150, ${sampAlpha * 0.7})`;
+                    ntCtx.font = '11px sans-serif';
+                    ntCtx.textAlign = 'left';
+                    ntCtx.fillText('Softmax Output → Random Sample:', sampX, sampY);
+
+                    // Pie chart
+                    const pieX = sampX + 100, pieY = sampY + 120, pieR = 80;
+                    let startAngle = -Math.PI / 2;
+
+                    currentProbs.slice(0, 6).forEach((item, i) => {
+                        const angle = item.prob * Math.PI * 2 * Math.min(1, sampAlpha * 2);
+                        const isChosen = item.word === result.word;
+
+                        ntCtx.beginPath();
+                        ntCtx.moveTo(pieX, pieY);
+                        ntCtx.arc(pieX, pieY, isChosen ? pieR + 5 : pieR, startAngle, startAngle + angle);
+                        ntCtx.closePath();
+                        ntCtx.fillStyle = isChosen ? '#4caf50cc' : `hsla(${i * 40}, 50%, 40%, 0.6)`;
+                        ntCtx.fill();
+                        ntCtx.strokeStyle = 'rgba(0,0,0,0.3)';
+                        ntCtx.lineWidth = 1;
+                        ntCtx.stroke();
+
+                        // Label
+                        if (angle > 0.15) {
+                            const labelAngle = startAngle + angle / 2;
+                            const lx = pieX + Math.cos(labelAngle) * (pieR * 0.65);
+                            const ly = pieY + Math.sin(labelAngle) * (pieR * 0.65);
+                            ntCtx.fillStyle = '#fff';
+                            ntCtx.font = '9px sans-serif';
+                            ntCtx.textAlign = 'center';
+                            ntCtx.fillText(item.word, lx, ly);
+                        }
+
+                        startAngle += angle;
+                    });
+                }
+
+                frame++;
+                if (frame < framesPerStep) {
+                    requestAnimationFrame(animateStep);
+                } else {
+                    // Add generated token
+                    tokens.push(result.word);
+                    document.getElementById('generatedText').innerHTML += `<span style="color: #4caf50; font-weight: bold;">${result.word} </span>`;
+                    genStep++;
+                    setTimeout(generateStep, 300);
+                }
+            }
+            animateStep();
+        }
+
+        document.getElementById('genStatus').textContent = 'Generating token per token...';
+        generateStep();
+    }
+
+    // ==================== Causal Masking ====================
+    const causalCanvas = document.getElementById('causalCanvas');
+    const cCtx = causalCanvas.getContext('2d');
+
+    function animateCausal() {
+        const text = document.getElementById('causalInput').value.trim();
+        if (!text) return;
+        const tokens = text.split(/\s+/).slice(0, 7);
+        const w = causalCanvas.width, h = causalCanvas.height;
+        let frame = 0;
+
+        function draw() {
+            cCtx.clearRect(0, 0, w, h);
+            const progress = frame / 150;
+
+            // Title
+            cCtx.fillStyle = '#555';
+            cCtx.font = '12px sans-serif';
+            cCtx.textAlign = 'center';
+            cCtx.fillText('Causal Attention Mask: Setiap posisi hanya bisa melihat token sebelumnya', w / 2, 20);
+
+            // Attention mask matrix
+            const cellSize = Math.min(45, 250 / tokens.length);
+            const matrixX = (w / 2) - (cellSize * tokens.length / 2);
+            const matrixY = 55;
+
+            // Column headers
+            tokens.forEach((token, j) => {
+                const x = matrixX + j * cellSize + cellSize / 2;
+                cCtx.save();
+                cCtx.translate(x, matrixY - 8);
+                cCtx.rotate(-0.5);
+                cCtx.fillStyle = '#888';
+                cCtx.font = '9px monospace';
+                cCtx.textAlign = 'left';
+                cCtx.fillText(token, 0, 0);
+                cCtx.restore();
+            });
+
+            // Row headers
+            tokens.forEach((token, i) => {
+                const y = matrixY + i * cellSize + cellSize / 2;
+                cCtx.fillStyle = '#888';
+                cCtx.font = '9px monospace';
+                cCtx.textAlign = 'right';
+                cCtx.fillText(token, matrixX - 8, y + 3);
+            });
+
+            // Matrix cells
+            for (let i = 0; i < tokens.length; i++) {
+                for (let j = 0; j < tokens.length; j++) {
+                    const x = matrixX + j * cellSize;
+                    const y = matrixY + i * cellSize;
+                    const canAttend = j <= i;
+                    const cellAlpha = Math.min(1, (progress - (i + j) * 0.02) * 4);
+
+                    if (cellAlpha > 0) {
+                        if (canAttend) {
+                            const intensity = 0.3 + Math.random() * 0.5;
+                            cCtx.fillStyle = `rgba(76, 175, 80, ${cellAlpha * intensity})`;
+                        } else {
+                            cCtx.fillStyle = `rgba(255, 50, 50, ${cellAlpha * 0.15})`;
+                        }
+                        cCtx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
+
+                        // Text
+                        cCtx.fillStyle = canAttend ? `rgba(255,255,255, ${cellAlpha * 0.8})` : `rgba(255,100,100, ${cellAlpha * 0.5})`;
+                        cCtx.font = '9px monospace';
+                        cCtx.textAlign = 'center';
+                        cCtx.textBaseline = 'middle';
+                        cCtx.fillText(canAttend ? '1' : '0', x + cellSize / 2, y + cellSize / 2);
+                    }
+                }
+            }
+
+            // Legend
+            const legY = matrixY + tokens.length * cellSize + 20;
+            cCtx.fillStyle = 'rgba(76, 175, 80, 0.5)';
+            cCtx.fillRect(matrixX, legY, 15, 15);
+            cCtx.fillStyle = '#888';
+            cCtx.font = '10px sans-serif';
+            cCtx.textAlign = 'left';
+            cCtx.fillText('= Bisa attend (melihat)', matrixX + 20, legY + 12);
+
+            cCtx.fillStyle = 'rgba(255, 50, 50, 0.15)';
+            cCtx.fillRect(matrixX + 200, legY, 15, 15);
+            cCtx.fillStyle = '#888';
+            cCtx.fillText('= Blocked (tidak boleh lihat)', matrixX + 220, legY + 12);
+
+            // Training targets
+            if (progress > 0.4) {
+                const tAlpha = Math.min(1, (progress - 0.4) * 3);
+                const tY = legY + 40;
+
+                cCtx.fillStyle = `rgba(200, 200, 200, ${tAlpha * 0.7})`;
+                cCtx.font = 'bold 11px sans-serif';
+                cCtx.textAlign = 'left';
+                cCtx.fillText('Training: Setiap posisi memprediksi token BERIKUTNYA', matrixX, tY);
+
+                tokens.forEach((token, i) => {
+                    if (i >= tokens.length - 1) return;
+                    const y = tY + 20 + i * 22;
+                    const inputStr = tokens.slice(0, i + 1).join(' ');
+                    const targetStr = tokens[i + 1];
+
+                    cCtx.fillStyle = `rgba(200, 200, 200, ${tAlpha * 0.5})`;
+                    cCtx.font = '10px monospace';
+                    cCtx.fillText(`"${inputStr}"`, matrixX, y);
+                    cCtx.fillStyle = `rgba(255, 107, 107, ${tAlpha * 0.6})`;
+                    cCtx.fillText(` → target: "${targetStr}"`, matrixX + cCtx.measureText(`"${inputStr}"`).width + 5, y);
+                });
+            }
+
+            frame++;
+            if (frame < 180) requestAnimationFrame(draw);
+            else {
+                document.getElementById('causalStatus').textContent =
+                    'Causal mask memastikan model hanya menggunakan informasi dari masa lalu saat memprediksi token berikutnya.';
+            }
+        }
+        draw();
+    }
+
+    // ==================== Sampling Visualization ====================
+    const sampCanvas = document.getElementById('samplingCanvas');
+    const sampCtx = sampCanvas.getContext('2d');
+
+    function animateSampling() {
+        const context = document.getElementById('samplingInput').value.trim();
+        const topK = parseInt(document.getElementById('topK').value);
+        const temp = parseFloat(document.getElementById('sampTemp').value);
+        if (!context) return;
+
+        const lastWord = context.split(/\s+/).pop();
+        const rawProbs = getNextTokenProbs(lastWord);
+        const w = sampCanvas.width, h = sampCanvas.height;
+        let frame = 0;
+
+        // Apply temperature
+        const entries = Object.entries(rawProbs).sort((a, b) => b[1] - a[1]);
+        const logits = entries.map(([_, p]) => Math.log(p) / temp);
+        const maxLogit = Math.max(...logits);
+        const exps = logits.map(l => Math.exp(l - maxLogit));
+        const sum = exps.reduce((a, b) => a + b, 0);
+        const tempProbs = exps.map(e => e / sum);
+
+        function draw() {
+            sampCtx.clearRect(0, 0, w, h);
+            const progress = frame / 150;
+
+            const barH = 22;
+            const maxBarW = 200;
+            const colW = w / 3;
+
+            // Column 1: Original logits
+            const col1X = 20;
+            sampCtx.fillStyle = '#888';
+            sampCtx.font = 'bold 12px sans-serif';
+            sampCtx.textAlign = 'left';
+            sampCtx.fillText('1. Raw Probabilities', col1X, 25);
+
+            entries.forEach(([word, prob], i) => {
+                const y = 45 + i * (barH + 6);
+                const alpha = Math.min(1, (progress * 5 - i * 0.2));
+                if (alpha <= 0) return;
+
+                sampCtx.fillStyle = '#aaa';
+                sampCtx.font = '10px monospace';
+                sampCtx.textAlign = 'right';
+                sampCtx.fillText(word, col1X + 65, y + 15);
+
+                sampCtx.fillStyle = 'rgba(40,40,60,0.5)';
+                sampCtx.fillRect(col1X + 70, y, maxBarW * 0.6, barH);
+                sampCtx.fillStyle = `rgba(0, 144, 255, ${alpha * 0.7})`;
+                sampCtx.fillRect(col1X + 70, y, maxBarW * 0.6 * prob * alpha, barH);
+
+                sampCtx.fillStyle = `rgba(200,200,200, ${alpha})`;
+                sampCtx.font = '9px monospace';
+                sampCtx.textAlign = 'left';
+                sampCtx.fillText(`${(prob * 100).toFixed(1)}%`, col1X + 70 + maxBarW * 0.6 + 5, y + 14);
+            });
+
+            // Column 2: After temperature
+            if (progress > 0.3) {
+                const col2X = colW + 10;
+                const tAlpha = Math.min(1, (progress - 0.3) * 3);
+
+                sampCtx.fillStyle = `rgba(136,136,136, ${tAlpha})`;
+                sampCtx.font = 'bold 12px sans-serif';
+                sampCtx.textAlign = 'left';
+                sampCtx.fillText(`2. After Temperature (${temp})`, col2X, 25);
+
+                entries.forEach(([word], i) => {
+                    const y = 45 + i * (barH + 6);
+                    const prob = tempProbs[i];
+                    const alpha = Math.min(1, (progress - 0.3) * 4 - i * 0.2);
+                    if (alpha <= 0) return;
+
+                    sampCtx.fillStyle = '#aaa';
+                    sampCtx.font = '10px monospace';
+                    sampCtx.textAlign = 'right';
+                    sampCtx.fillText(word, col2X + 65, y + 15);
+
+                    sampCtx.fillStyle = 'rgba(40,40,60,0.5)';
+                    sampCtx.fillRect(col2X + 70, y, maxBarW * 0.6, barH);
+                    sampCtx.fillStyle = `rgba(255, 107, 107, ${alpha * 0.7})`;
+                    sampCtx.fillRect(col2X + 70, y, maxBarW * 0.6 * prob * alpha, barH);
+
+                    sampCtx.fillStyle = `rgba(200,200,200, ${alpha})`;
+                    sampCtx.font = '9px monospace';
+                    sampCtx.textAlign = 'left';
+                    sampCtx.fillText(`${(prob * 100).toFixed(1)}%`, col2X + 70 + maxBarW * 0.6 + 5, y + 14);
+                });
+
+                if (temp < 0.5) {
+                    sampCtx.fillStyle = `rgba(0, 210, 255, ${tAlpha * 0.5})`;
+                    sampCtx.font = '9px sans-serif';
+                    sampCtx.fillText('↑ Lebih tajam (deterministik)', col2X, h - 40);
+                } else if (temp > 1.5) {
+                    sampCtx.fillStyle = `rgba(255, 107, 107, ${tAlpha * 0.5})`;
+                    sampCtx.font = '9px sans-serif';
+                    sampCtx.fillText('↑ Lebih rata (random/kreatif)', col2X, h - 40);
+                }
+            }
+
+            // Column 3: Top-K filtering
+            if (progress > 0.6) {
+                const col3X = 2 * colW + 10;
+                const kAlpha = Math.min(1, (progress - 0.6) * 3);
+
+                sampCtx.fillStyle = `rgba(136,136,136, ${kAlpha})`;
+                sampCtx.font = 'bold 12px sans-serif';
+                sampCtx.textAlign = 'left';
+                sampCtx.fillText(`3. Top-K = ${topK}`, col3X, 25);
+
+                // Renormalize top-K
+                const topKProbs = tempProbs.slice(0, topK);
+                const topKSum = topKProbs.reduce((a, b) => a + b, 0);
+                const normalizedTopK = topKProbs.map(p => p / topKSum);
+
+                entries.forEach(([word], i) => {
+                    const y = 45 + i * (barH + 6);
+                    const isInTopK = i < topK;
+                    const prob = isInTopK ? normalizedTopK[i] : 0;
+                    const alpha = Math.min(1, (progress - 0.6) * 4 - i * 0.1);
+                    if (alpha <= 0) return;
+
+                    sampCtx.fillStyle = isInTopK ? '#aaa' : '#555';
+                    sampCtx.font = '10px monospace';
+                    sampCtx.textAlign = 'right';
+                    sampCtx.fillText(isInTopK ? word : word, col3X + 65, y + 15);
+
+                    if (isInTopK) {
+                        sampCtx.fillStyle = 'rgba(40,40,60,0.5)';
+                        sampCtx.fillRect(col3X + 70, y, maxBarW * 0.6, barH);
+                        sampCtx.fillStyle = `rgba(76, 175, 80, ${alpha * 0.7})`;
+                        sampCtx.fillRect(col3X + 70, y, maxBarW * 0.6 * prob * alpha, barH);
+
+                        sampCtx.fillStyle = `rgba(200,200,200, ${alpha})`;
+                        sampCtx.font = '9px monospace';
+                        sampCtx.textAlign = 'left';
+                        sampCtx.fillText(`${(prob * 100).toFixed(1)}%`, col3X + 70 + maxBarW * 0.6 + 5, y + 14);
+                    } else {
+                        // Crossed out
+                        sampCtx.strokeStyle = `rgba(255, 50, 50, ${alpha * 0.3})`;
+                        sampCtx.lineWidth = 1;
+                        sampCtx.beginPath();
+                        sampCtx.moveTo(col3X + 70, y + barH / 2);
+                        sampCtx.lineTo(col3X + 70 + maxBarW * 0.4, y + barH / 2);
+                        sampCtx.stroke();
+                    }
+                });
+            }
+
+            frame++;
+            if (frame < 170) requestAnimationFrame(draw);
+            else {
+                document.getElementById('samplingStatus').textContent =
+                    `Raw probs → Temperature (${temp}) → Top-K (${topK}) → Sample dari distribusi final`;
+            }
+        }
+        draw();
+    }
+
+    // ==================== Evolution ====================
+    const evoCanvas = document.getElementById('evolutionCanvas');
+    const evoCtx = evoCanvas.getContext('2d');
+
+    function animateEvolution() {
+        const w = evoCanvas.width, h = evoCanvas.height;
+        let frame = 0;
+
+        const models = [
+            { name: 'GPT-1', year: '2018', params: '117M', data: '5GB (BookCorpus)', layers: 12, color: '#ff9999' },
+            { name: 'GPT-2', year: '2019', params: '1.5B', data: '40GB (WebText)', layers: 48, color: '#ff6b6b' },
+            { name: 'GPT-3', year: '2020', params: '175B', data: '570GB (Common Crawl+)', layers: 96, color: '#e040fb' },
+            { name: 'GPT-4', year: '2023', params: '~1.8T*', data: '~13T tokens*', layers: '?', color: '#b535f6' }
+        ];
+
+        function draw() {
+            evoCtx.clearRect(0, 0, w, h);
+            const progress = frame / 120;
+
+            // Title
+            evoCtx.fillStyle = '#555';
+            evoCtx.font = '12px sans-serif';
+            evoCtx.textAlign = 'center';
+            evoCtx.fillText('Evolusi GPT - Scaling Up (* = estimasi, tidak resmi dipublikasikan)', w / 2, 20);
+
+            const colW = (w - 60) / models.length;
+            const barMaxH = 180;
+            const barY = 260;
+
+            // Parameter bars (log scale for visualization)
+            const maxLogParam = Math.log10(1800000); // ~1.8T
+            const paramLogValues = [
+                Math.log10(117),
+                Math.log10(1500),
+                Math.log10(175000),
+                Math.log10(1800000)
+            ];
+
+            models.forEach((model, i) => {
+                const x = 30 + i * colW + colW / 2;
+                const modelAlpha = Math.min(1, (progress - i * 0.15) * 3);
+                if (modelAlpha <= 0) return;
+
+                // Bar
+                const barH = (paramLogValues[i] / maxLogParam) * barMaxH * modelAlpha;
+                const barW = colW * 0.5;
+
+                const grad = evoCtx.createLinearGradient(x - barW / 2, barY - barH, x + barW / 2, barY);
+                grad.addColorStop(0, model.color);
+                grad.addColorStop(1, model.color + '44');
+                evoCtx.fillStyle = grad;
+                evoCtx.beginPath();
+                evoCtx.roundRect(x - barW / 2, barY - barH, barW, barH, [8, 8, 0, 0]);
+                evoCtx.fill();
+
+                // Model name
+                evoCtx.fillStyle = model.color;
+                evoCtx.font = 'bold 16px sans-serif';
+                evoCtx.textAlign = 'center';
+                evoCtx.fillText(model.name, x, barY + 25);
+
+                // Year
+                evoCtx.fillStyle = `rgba(200, 200, 200, ${modelAlpha * 0.7})`;
+                evoCtx.font = '12px sans-serif';
+                evoCtx.fillText(model.year, x, barY + 42);
+
+                // Stats
+                evoCtx.fillStyle = `rgba(200, 200, 200, ${modelAlpha * 0.5})`;
+                evoCtx.font = '10px monospace';
+                evoCtx.fillText(`${model.params} params`, x, barY - barH - 25);
+                evoCtx.fillText(`${model.layers} layers`, x, barY - barH - 10);
+
+                // Data info
+                evoCtx.fillStyle = `rgba(150, 150, 150, ${modelAlpha * 0.5})`;
+                evoCtx.font = '9px sans-serif';
+                evoCtx.fillText(model.data, x, barY + 58);
+            });
+
+            // Scale labels
+            evoCtx.fillStyle = '#555';
+            evoCtx.font = '10px sans-serif';
+            evoCtx.textAlign = 'right';
+            evoCtx.fillText('Parameters (log scale)', 25, 60);
+
+            // Growth arrow
+            if (progress > 0.6) {
+                const arrowAlpha = (progress - 0.6) * 2.5;
+                evoCtx.strokeStyle = `rgba(255, 180, 0, ${arrowAlpha * 0.5})`;
+                evoCtx.lineWidth = 2;
+                evoCtx.beginPath();
+                evoCtx.moveTo(60, barY + 80);
+                evoCtx.lineTo(w - 60, barY + 80);
+                evoCtx.stroke();
+                evoCtx.fillStyle = `rgba(255, 180, 0, ${arrowAlpha * 0.5})`;
+                evoCtx.beginPath();
+                evoCtx.moveTo(w - 60, barY + 74);
+                evoCtx.lineTo(w - 60, barY + 86);
+                evoCtx.lineTo(w - 45, barY + 80);
+                evoCtx.fill();
+                evoCtx.fillStyle = `rgba(255, 180, 0, ${arrowAlpha})`;
+                evoCtx.font = '11px sans-serif';
+                evoCtx.textAlign = 'center';
+                evoCtx.fillText('Scaling: lebih banyak parameter + data = performa lebih baik', w / 2, barY + 95);
+            }
+
+            frame++;
+            if (frame < 150) requestAnimationFrame(draw);
+        }
+        draw();
+    }
+
+    // Placeholders
+    [
+        [ntCtx, ntCanvas, 'Klik "Generate Teks" untuk melihat GPT menghasilkan teks token per token'],
+        [cCtx, causalCanvas, 'Klik "Animasi Causal Mask" untuk memahami masking di GPT'],
+        [sampCtx, sampCanvas, 'Klik "Visualisasi Sampling" untuk melihat strategi pemilihan token'],
+        [evoCtx, evoCanvas, 'Klik "Animasi Evolusi GPT" untuk melihat perkembangan model GPT']
+    ].forEach(([ctx, canvas, text]) => {
+        ctx.fillStyle = '#444';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+    });
+    </script>
+</body>
+</html>

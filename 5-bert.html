@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5. BERT - AI Simulator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; }
+        nav { background: rgba(15,15,30,0.95); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+        nav a { color: #888; text-decoration: none; font-size: 0.9em; transition: color 0.3s; }
+        nav a:hover { color: #7b2ff7; }
+        nav .brand { color: #fff; font-weight: bold; font-size: 1.1em; }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links .active { color: #e040fb; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; font-size: 2.2em; margin: 30px 0 10px; background: linear-gradient(135deg, #b535f6, #e040fb); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .page-desc { text-align: center; color: #888; margin-bottom: 30px; font-size: 1.05em; }
+        .section { background: rgba(20,20,40,0.8); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 25px; margin-bottom: 25px; }
+        .section h2 { font-size: 1.4em; margin-bottom: 15px; color: #e040fb; }
+        .section p, .section li { color: #aaa; line-height: 1.7; font-size: 0.95em; }
+        .section ul { padding-left: 20px; margin: 10px 0; }
+        canvas { display: block; margin: 0 auto; border-radius: 12px; background: rgba(5,5,15,0.8); }
+        .controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 20px 0; align-items: center; }
+        .controls label { color: #aaa; font-size: 0.9em; }
+        input[type="text"] { background: rgba(30,30,60,0.8); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 0.9em; width: 350px; }
+        button { background: linear-gradient(135deg, #e040fb, #b535f6); color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-size: 0.95em; cursor: pointer; transition: transform 0.2s; font-weight: 600; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(224,64,251,0.3); }
+        .status-bar { text-align: center; padding: 10px; font-size: 0.9em; color: #e888ff; min-height: 40px; }
+        .info-box { background: rgba(224,64,251,0.08); border-left: 3px solid #e040fb; padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 15px 0; font-size: 0.9em; color: #e8a8ff; line-height: 1.6; }
+        .formula { background: rgba(30,30,60,0.6); padding: 12px 20px; border-radius: 8px; font-family: 'Courier New', monospace; color: #e888ff; text-align: center; margin: 10px 0; font-size: 1em; }
+        .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
+        .comparison > div { background: rgba(30,30,50,0.5); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); }
+        .comparison h3 { margin-bottom: 10px; font-size: 1.1em; }
+        @media (max-width: 768px) { .comparison { grid-template-columns: 1fr; } }
+        .next-page { display: flex; justify-content: space-between; margin-top: 40px; padding: 20px 0; }
+        .next-page a { display: inline-flex; align-items: center; gap: 8px; color: #7b2ff7; text-decoration: none; font-size: 1.05em; padding: 12px 24px; border: 1px solid rgba(123,47,247,0.3); border-radius: 12px; transition: all 0.3s; }
+        .next-page a:hover { background: rgba(123,47,247,0.1); }
+        .ref-box { background: rgba(40,40,70,0.4); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 12px 16px; margin-top: 20px; font-size: 0.82em; color: #777; line-height: 1.6; }
+        .ref-box strong { color: #999; }
+        .ref-box a { color: #e040fb; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="brand">AI Simulator</a>
+        <div class="nav-links">
+            <a href="1-neural-network.html">1. NN</a>
+            <a href="2-rnn.html">2. RNN</a>
+            <a href="3-autoencoder.html">3. AE</a>
+            <a href="4-transformer.html">4. Transformer</a>
+            <a href="5-bert.html" class="active">5. BERT</a>
+            <a href="6-gpt.html">6. GPT</a>
+            <a href="7-llm-pipeline.html">7. LLM</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>BERT</h1>
+        <p class="page-desc">Bidirectional Encoder Representations from Transformers - Model untuk "memahami" teks</p>
+
+        <!-- Neuron-Edge Detail: BERT -->
+        <div class="section">
+            <h2>BERT pada Level Neuron & Edge</h2>
+            <p>BERT adalah <strong>tumpukan Transformer Encoder</strong>. Di bawah ini terlihat bagaimana neuron-neuron di dalam BERT memproses kalimat dengan bidirectional attention - setiap neuron bisa "melihat" semua neuron lain.</p>
+
+            <canvas id="bertNeuronCanvas" width="950" height="520"></canvas>
+            <div class="controls">
+                <label>Kalimat:</label>
+                <input type="text" id="bertNeuronInput" value="kucing [MASK] di meja">
+                <button onclick="animateBERTNeurons()">Animasi Neuron BERT</button>
+            </div>
+            <div class="status-bar" id="bertNeuronStatus">Klik untuk melihat alur data melalui neuron-neuron BERT Encoder</div>
+
+            <div class="info-box">
+                <strong>Perbedaan key di level neuron:</strong><br>
+                - <strong>BERT</strong>: Semua neuron di attention layer saling terhubung (bidirectional) - edge ada ke SEMUA arah<br>
+                - <strong>GPT</strong>: Edge di attention hanya mengarah ke neuron sebelumnya (causal) - neuron tidak bisa terhubung ke "masa depan"<br><br>
+                Ini terlihat jelas di pattern koneksi/edge antara neuron-neuron pada layer Self-Attention.
+            </div>
+        </div>
+
+        <!-- Encoder vs Decoder -->
+        <div class="section">
+            <h2>BERT vs GPT: Encoder vs Decoder</h2>
+            <div class="comparison">
+                <div>
+                    <h3 style="color: #e040fb;">BERT (Encoder-only)</h3>
+                    <p>- Menggunakan bagian <strong>Encoder</strong> dari Transformer<br>
+                    - <strong>Bidirectional:</strong> melihat kata kiri DAN kanan<br>
+                    - Tugas: memahami/klasifikasi teks<br>
+                    - Contoh: sentiment analysis, NER, QA<br>
+                    - Training: Masked Language Model (MLM)</p>
+                </div>
+                <div>
+                    <h3 style="color: #4caf50;">GPT (Decoder-only)</h3>
+                    <p>- Menggunakan bagian <strong>Decoder</strong> dari Transformer<br>
+                    - <strong>Unidirectional:</strong> hanya melihat kata sebelumnya<br>
+                    - Tugas: menghasilkan/generate teks<br>
+                    - Contoh: chatbot, writing, coding<br>
+                    - Training: Next Token Prediction</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MLM -->
+        <div class="section">
+            <h2>1. Masked Language Model (MLM) - Cara BERT Belajar</h2>
+            <p>BERT belajar dengan cara menyembunyikan (mask) beberapa kata dalam kalimat, lalu mencoba menebaknya. Ini memaksa BERT memahami konteks dari kedua arah.</p>
+
+            <canvas id="mlmCanvas" width="900" height="420"></canvas>
+            <div class="controls">
+                <label>Kalimat:</label>
+                <input type="text" id="mlmInput" value="kucing hitam sedang tidur di atas sofa">
+                <button onclick="animateMLM()">Simulasi MLM Training</button>
+            </div>
+            <div class="status-bar" id="mlmStatus"></div>
+
+            <div class="formula">
+                Input: [CLS] kucing [MASK] sedang [MASK] di atas sofa [SEP]<br>
+                Target: hitam, tidur
+            </div>
+
+            <div class="info-box">
+                <strong>Proses MLM:</strong><br>
+                1. Ambil kalimat, mask 15% kata secara random<br>
+                2. BERT memproses kalimat dengan bidirectional attention<br>
+                3. Untuk setiap kata yang di-mask, BERT memprediksi kata aslinya<br>
+                4. Loss dihitung hanya pada kata yang di-mask<br>
+                5. Weights diupdate via backpropagation<br><br>
+                <strong>Bidirectional:</strong> Untuk menebak [MASK] di "kucing [MASK] sedang tidur", BERT melihat "kucing" (kiri) DAN "sedang tidur" (kanan) → menebak "hitam"
+            </div>
+        </div>
+
+        <!-- Bidirectional Attention -->
+        <div class="section">
+            <h2>2. Bidirectional Attention: Melihat Semua Arah</h2>
+            <p>Tidak seperti GPT yang hanya melihat kata sebelumnya, BERT melihat seluruh kalimat saat memproses setiap kata.</p>
+
+            <canvas id="biCanvas" width="900" height="380"></canvas>
+            <div class="controls">
+                <label>Kalimat:</label>
+                <input type="text" id="biInput" value="bank sungai itu sangat indah">
+                <button onclick="animateBidirectional()">Bandingkan Uni vs Bi-directional</button>
+            </div>
+            <div class="status-bar" id="biStatus"></div>
+
+            <div class="info-box">
+                <strong>Mengapa bidirectional penting?</strong><br>
+                Contoh: "Saya pergi ke <strong>bank</strong> untuk mengambil uang" vs "Saya duduk di tepi <strong>bank</strong> sungai"<br>
+                Kata "bank" sama tapi artinya berbeda! Hanya dengan melihat konteks dari KEDUA arah, model bisa membedakannya. Inilah kekuatan BERT.
+            </div>
+        </div>
+
+        <!-- Fine-tuning -->
+        <div class="section">
+            <h2>3. Fine-tuning: Dari Pre-trained ke Task Spesifik</h2>
+            <p>Setelah pre-training dengan MLM, BERT di-fine-tune untuk tugas spesifik. Token [CLS] digunakan sebagai representasi seluruh kalimat.</p>
+
+            <canvas id="ftCanvas" width="900" height="400"></canvas>
+            <div class="controls">
+                <label>Kalimat:</label>
+                <input type="text" id="ftInput" value="film ini sangat bagus dan menyentuh hati">
+                <button onclick="animateFineTune()">Simulasi Fine-tuning</button>
+            </div>
+            <div class="status-bar" id="ftStatus"></div>
+
+            <div class="info-box">
+                <strong>Transfer Learning:</strong> BERT hanya perlu di-pre-train sekali (mahal, butuh banyak data dan GPU). Setelah itu, bisa di-fine-tune untuk berbagai tugas dengan data yang jauh lebih sedikit!<br><br>
+                <strong>Tasks:</strong> Sentiment Analysis, Named Entity Recognition (NER), Question Answering, Text Classification, dll.
+            </div>
+        </div>
+
+        <div class="ref-box">
+            <strong>Referensi:</strong><br>
+            [1] J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, "BERT: Pre-training of deep bidirectional transformers for language understanding," in <em>Proc. 2019 Conf. North American Chapter of the Association for Computational Linguistics (NAACL-HLT)</em>, 2019, pp. 4171-4186.<br>
+            [2] A. Vaswani et al., "Attention is all you need," in <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, vol. 30, 2017, pp. 5998-6008.<br>
+            [3] Y. Liu et al., "RoBERTa: A robustly optimized BERT pretraining approach," <em>arXiv preprint arXiv:1907.11692</em>, 2019.<br>
+            <a href="references.html">Lihat semua referensi →</a>
+        </div>
+
+        <div class="next-page">
+            <a href="4-transformer.html">&#8592; Transformer</a>
+            <a href="6-gpt.html">Selanjutnya: GPT &#8594;</a>
+        </div>
+    </div>
+
+    <script>
+    // ==================== BERT Neuron-Edge Animation ====================
+    const bnCanvas = document.getElementById('bertNeuronCanvas');
+    const bnCtx = bnCanvas.getContext('2d');
+
+    function animateBERTNeurons() {
+        const text = document.getElementById('bertNeuronInput').value.trim();
+        if (!text) return;
+        const tokens = ['[CLS]', ...text.split(/\s+/).slice(0, 5), '[SEP]'];
+        const w = bnCanvas.width, h = bnCanvas.height;
+        const n = tokens.length;
+        let frame = 0;
+        let signals = [];
+
+        const neuronY = (count, idx) => 80 + (360 / (count + 1)) * (idx + 1);
+
+        // 3 encoder layers shown
+        const layerXPositions = [
+            { embed: 60, attn: 180, an1: 290, ffn: 400, an2: 510, out: 600 },
+            { embed: 600, attn: 700, an1: 770, ffn: 840, an2: 910, out: 940 }
+        ];
+
+        function drawNeuron(x, y, r, color, alpha, val, glow) {
+            if (glow) {
+                const g = bnCtx.createRadialGradient(x, y, 0, x, y, r * 2.5);
+                g.addColorStop(0, color + Math.floor(alpha * 50).toString(16).padStart(2, '0'));
+                g.addColorStop(1, color + '00');
+                bnCtx.beginPath(); bnCtx.arc(x, y, r * 2.5, 0, Math.PI * 2); bnCtx.fillStyle = g; bnCtx.fill();
+            }
+            bnCtx.beginPath(); bnCtx.arc(x, y, r, 0, Math.PI * 2);
+            bnCtx.fillStyle = color + Math.floor(alpha * (0.3 + (val || 0) * 0.5) * 255).toString(16).padStart(2, '0');
+            bnCtx.fill();
+            bnCtx.strokeStyle = color + Math.floor(alpha * 180).toString(16).padStart(2, '0');
+            bnCtx.lineWidth = 1.2; bnCtx.stroke();
+        }
+
+        function draw() {
+            bnCtx.clearRect(0, 0, w, h);
+            const progress = frame / 280;
+
+            // Title
+            bnCtx.fillStyle = '#555';
+            bnCtx.font = '12px sans-serif';
+            bnCtx.textAlign = 'center';
+            bnCtx.fillText('BERT Encoder: 2 Layer ditampilkan (aslinya 12 layer) - Perhatikan edge BIDIRECTIONAL', w / 2, 18);
+
+            // ===== Layer 1 (detailed) =====
+            const l = layerXPositions[0];
+            const phase1 = Math.min(1, progress * 3);
+            const phase2 = Math.min(1, (progress - 0.15) * 3);
+            const phase3 = Math.min(1, (progress - 0.35) * 3);
+            const phase4 = Math.min(1, (progress - 0.5) * 3);
+
+            // Layer 1 background
+            bnCtx.fillStyle = `rgba(224, 64, 251, ${phase1 * 0.03})`;
+            bnCtx.fillRect(30, 35, 580, 430);
+            bnCtx.fillStyle = `rgba(224, 64, 251, ${phase1 * 0.4})`;
+            bnCtx.font = 'bold 11px sans-serif';
+            bnCtx.textAlign = 'left';
+            bnCtx.fillText('Encoder Layer 1', 35, 48);
+
+            // Input embeddings
+            for (let i = 0; i < n; i++) {
+                const y = neuronY(n, i);
+                drawNeuron(l.embed, y, 13, '#888888', phase1, 0.7, false);
+                bnCtx.fillStyle = `rgba(255,255,255, ${phase1 * 0.7})`;
+                bnCtx.font = '8px monospace';
+                bnCtx.textAlign = 'right';
+                const label = tokens[i] === '[MASK]' ? '[M]' : tokens[i].length > 5 ? tokens[i].slice(0, 4) + '..' : tokens[i];
+                bnCtx.fillText(label, l.embed - 18, y + 3);
+            }
+            bnCtx.fillStyle = `rgba(136,136,136, ${phase1 * 0.5})`;
+            bnCtx.font = '8px sans-serif';
+            bnCtx.textAlign = 'center';
+            bnCtx.fillText('Embed', l.embed, 475);
+
+            // Self-Attention with BIDIRECTIONAL edges (key difference!)
+            if (phase2 > 0) {
+                // Draw ALL connections (bidirectional) between attention neurons
+                for (let i = 0; i < n; i++) {
+                    const iy = neuronY(n, i);
+                    for (let j = 0; j < n; j++) {
+                        const jy = neuronY(n, j);
+                        const score = (1 / n) + (i === j ? 0.3 : 0) + (Math.abs(i - j) <= 1 ? 0.15 : 0);
+                        // BIDIRECTIONAL: edge from i to j AND j to i
+                        bnCtx.beginPath();
+                        bnCtx.moveTo(l.embed + 13, iy);
+                        const cpx = l.attn;
+                        const cpy = (iy + jy) / 2 + (i === j ? 0 : (i > j ? -15 : 15));
+                        bnCtx.quadraticCurveTo(cpx - 20, cpy, l.attn, jy);
+                        bnCtx.strokeStyle = `rgba(224, 64, 251, ${phase2 * score * 0.8})`;
+                        bnCtx.lineWidth = score * 3;
+                        bnCtx.stroke();
+                    }
+                }
+
+                // Attention neurons
+                for (let i = 0; i < n; i++) {
+                    const y = neuronY(n, i);
+                    drawNeuron(l.attn, y, 12, '#e040fb', phase2, Math.abs(Math.sin(i * 2.3)), frame < 80);
+                }
+                bnCtx.fillStyle = `rgba(224, 64, 251, ${phase2 * 0.5})`;
+                bnCtx.font = '8px sans-serif';
+                bnCtx.textAlign = 'center';
+                bnCtx.fillText('Self-Attn', l.attn, 475);
+                bnCtx.fillText('(FULL)', l.attn, 486);
+
+                // Label: bidirectional
+                bnCtx.fillStyle = `rgba(76, 175, 80, ${phase2 * 0.7})`;
+                bnCtx.font = 'bold 9px sans-serif';
+                bnCtx.fillText('Semua ↔ Semua', (l.embed + l.attn) / 2, 468);
+            }
+
+            // Add & Norm 1
+            if (phase3 > 0) {
+                for (let i = 0; i < n; i++) {
+                    const y = neuronY(n, i);
+                    bnCtx.beginPath(); bnCtx.moveTo(l.attn + 12, y); bnCtx.lineTo(l.an1 - 10, y);
+                    bnCtx.strokeStyle = `rgba(255, 152, 0, ${phase3 * 0.3})`; bnCtx.lineWidth = 1; bnCtx.stroke();
+                    drawNeuron(l.an1, y, 10, '#ff9800', phase3, 0.5, false);
+                }
+                // Residual
+                bnCtx.setLineDash([3, 3]);
+                bnCtx.strokeStyle = `rgba(255, 180, 0, ${phase3 * 0.15})`;
+                bnCtx.beginPath(); bnCtx.moveTo(l.embed, 60); bnCtx.lineTo(l.an1, 60); bnCtx.lineTo(l.an1, 75); bnCtx.stroke();
+                bnCtx.setLineDash([]);
+                bnCtx.fillStyle = `rgba(255, 152, 0, ${phase3 * 0.5})`;
+                bnCtx.font = '8px sans-serif';
+                bnCtx.textAlign = 'center';
+                bnCtx.fillText('A&N', l.an1, 475);
+            }
+
+            // FFN (expanded)
+            if (phase3 > 0) {
+                const nFFN = Math.min(n + 3, 10);
+                for (let i = 0; i < n; i++) {
+                    const iy = neuronY(n, i);
+                    for (let j = 0; j < nFFN; j++) {
+                        const jy = neuronY(nFFN, j);
+                        bnCtx.beginPath(); bnCtx.moveTo(l.an1 + 10, iy); bnCtx.lineTo(l.ffn - 10, jy);
+                        bnCtx.strokeStyle = `rgba(0, 188, 212, ${phase3 * 0.12})`; bnCtx.lineWidth = 0.5; bnCtx.stroke();
+                    }
+                }
+                for (let j = 0; j < nFFN; j++) {
+                    const jy = neuronY(nFFN, j);
+                    drawNeuron(l.ffn, jy, 8, '#00bcd4', phase3, Math.random() * 0.5 + 0.3, false);
+                }
+                bnCtx.fillStyle = `rgba(0, 188, 212, ${phase3 * 0.5})`;
+                bnCtx.font = '8px sans-serif';
+                bnCtx.textAlign = 'center';
+                bnCtx.fillText('FFN', l.ffn, 475);
+            }
+
+            // Add & Norm 2 + output of layer 1
+            if (phase4 > 0) {
+                const nFFN = Math.min(n + 3, 10);
+                for (let j = 0; j < nFFN; j++) {
+                    const jy = neuronY(nFFN, j);
+                    for (let i = 0; i < n; i++) {
+                        const iy = neuronY(n, i);
+                        bnCtx.beginPath(); bnCtx.moveTo(l.ffn + 8, jy); bnCtx.lineTo(l.an2 - 10, iy);
+                        bnCtx.strokeStyle = `rgba(0, 188, 212, ${phase4 * 0.1})`; bnCtx.lineWidth = 0.4; bnCtx.stroke();
+                    }
+                }
+                for (let i = 0; i < n; i++) {
+                    const y = neuronY(n, i);
+                    drawNeuron(l.an2, y, 10, '#ff9800', phase4, 0.6, false);
+                    bnCtx.beginPath(); bnCtx.moveTo(l.an2 + 10, y); bnCtx.lineTo(l.out - 12, y);
+                    bnCtx.strokeStyle = `rgba(200, 200, 200, ${phase4 * 0.15})`; bnCtx.lineWidth = 0.5; bnCtx.stroke();
+                    drawNeuron(l.out, y, 11, '#e040fb', phase4, 0.7, false);
+                }
+                bnCtx.fillStyle = `rgba(255, 152, 0, ${phase4 * 0.5})`;
+                bnCtx.font = '8px sans-serif'; bnCtx.textAlign = 'center';
+                bnCtx.fillText('A&N', l.an2, 475);
+                bnCtx.fillStyle = `rgba(224, 64, 251, ${phase4 * 0.5})`;
+                bnCtx.fillText('Out L1', l.out, 475);
+            }
+
+            // ===== Layer 2 (simplified) =====
+            const phase5 = Math.min(1, (progress - 0.6) * 3);
+            if (phase5 > 0) {
+                const l2 = layerXPositions[1];
+                bnCtx.fillStyle = `rgba(224, 64, 251, ${phase5 * 0.03})`;
+                bnCtx.fillRect(615, 35, 330, 430);
+                bnCtx.fillStyle = `rgba(224, 64, 251, ${phase5 * 0.4})`;
+                bnCtx.font = 'bold 11px sans-serif';
+                bnCtx.textAlign = 'left';
+                bnCtx.fillText('Encoder Layer 2 (repeat...)', 620, 48);
+
+                // Attention (bidirectional again)
+                for (let i = 0; i < n; i++) {
+                    const iy = neuronY(n, i);
+                    for (let j = 0; j < n; j++) {
+                        const jy = neuronY(n, j);
+                        const score = (1 / n) + (i === j ? 0.25 : 0);
+                        bnCtx.beginPath();
+                        bnCtx.moveTo(l.out + 11, iy);
+                        bnCtx.quadraticCurveTo(l2.attn - 20, (iy + jy) / 2, l2.attn, jy);
+                        bnCtx.strokeStyle = `rgba(224, 64, 251, ${phase5 * score * 0.5})`;
+                        bnCtx.lineWidth = score * 2; bnCtx.stroke();
+                    }
+                }
+                for (let i = 0; i < n; i++) {
+                    drawNeuron(l2.attn, neuronY(n, i), 11, '#e040fb', phase5, 0.6, false);
+                }
+                // A&N + FFN + A&N (compact)
+                for (let i = 0; i < n; i++) {
+                    const y = neuronY(n, i);
+                    bnCtx.beginPath(); bnCtx.moveTo(l2.attn + 11, y); bnCtx.lineTo(l2.an1 - 8, y);
+                    bnCtx.strokeStyle = `rgba(200,200,200, ${phase5 * 0.15})`; bnCtx.lineWidth = 0.5; bnCtx.stroke();
+                    drawNeuron(l2.an1, y, 8, '#ff9800', phase5, 0.5, false);
+                    drawNeuron(l2.ffn, y, 8, '#00bcd4', phase5, 0.5, false);
+                    drawNeuron(l2.an2, y, 8, '#ff9800', phase5, 0.5, false);
+                    drawNeuron(l2.out, y, 12, '#ffd93d', phase5, 0.8, frame > 240);
+                    // Edges between compact layers
+                    bnCtx.beginPath(); bnCtx.moveTo(l2.an1 + 8, y); bnCtx.lineTo(l2.ffn - 8, y); bnCtx.stroke();
+                    bnCtx.beginPath(); bnCtx.moveTo(l2.ffn + 8, y); bnCtx.lineTo(l2.an2 - 8, y); bnCtx.stroke();
+                    bnCtx.beginPath(); bnCtx.moveTo(l2.an2 + 8, y); bnCtx.lineTo(l2.out - 12, y); bnCtx.stroke();
+                }
+                // Output labels
+                for (let i = 0; i < n; i++) {
+                    const y = neuronY(n, i);
+                    bnCtx.fillStyle = `rgba(255, 217, 61, ${phase5 * 0.7})`;
+                    bnCtx.font = '8px monospace';
+                    bnCtx.textAlign = 'center';
+                    if (tokens[i] === '[MASK]') {
+                        bnCtx.fillStyle = `rgba(76, 175, 80, ${phase5})`;
+                        bnCtx.font = 'bold 9px monospace';
+                        bnCtx.fillText('hitam?', l2.out, y + 20);
+                    }
+                }
+                bnCtx.fillStyle = `rgba(255, 217, 61, ${phase5 * 0.6})`;
+                bnCtx.font = '9px sans-serif'; bnCtx.textAlign = 'center';
+                bnCtx.fillText('Final Output', l2.out, 475);
+                bnCtx.fillText('(→ MLM head)', l2.out, 487);
+            }
+
+            // Animated signals
+            if (frame % 4 === 0 && frame < 260) {
+                const fromX = frame < 80 ? layerXPositions[0].embed : frame < 160 ? layerXPositions[0].attn + 12 : layerXPositions[0].out + 11;
+                const toX = frame < 80 ? layerXPositions[0].attn : frame < 160 ? layerXPositions[0].an1 : layerXPositions[1].attn;
+                const idx = Math.floor(Math.random() * n);
+                const tIdx = Math.floor(Math.random() * n);
+                signals.push({ x: fromX, y: neuronY(n, idx), tx: toX, ty: neuronY(n, tIdx), progress: 0, speed: 0.04, color: '#e040fb' });
+            }
+            signals = signals.filter(s => s.progress <= 1);
+            signals.forEach(s => {
+                s.progress += s.speed;
+                const sx = s.x + (s.tx - s.x) * s.progress;
+                const sy = s.y + (s.ty - s.y) * s.progress;
+                bnCtx.beginPath(); bnCtx.arc(sx, sy, 3, 0, Math.PI * 2);
+                const g = bnCtx.createRadialGradient(sx, sy, 0, sx, sy, 5);
+                g.addColorStop(0, s.color); g.addColorStop(1, s.color + '00');
+                bnCtx.fillStyle = g; bnCtx.fill();
+            });
+
+            frame++;
+            if (frame < 300) requestAnimationFrame(draw);
+            else {
+                document.getElementById('bertNeuronStatus').textContent =
+                    'BERT: data mengalir melalui neuron-neuron encoder. Edge BIDIRECTIONAL di Self-Attention = setiap token terhubung ke SEMUA token lain!';
+            }
+        }
+        signals = [];
+        document.getElementById('bertNeuronStatus').textContent = 'Memproses melalui neuron-neuron BERT Encoder...';
+        draw();
+    }
+
+    // ==================== MLM Animation ====================
+    const mlmCanvas = document.getElementById('mlmCanvas');
+    const mlmCtx = mlmCanvas.getContext('2d');
+
+    function animateMLM() {
+        const text = document.getElementById('mlmInput').value.trim();
+        if (!text) return;
+        const words = text.split(/\s+/);
+        const tokens = ['[CLS]', ...words, '[SEP]'];
+        const w = mlmCanvas.width, h = mlmCanvas.height;
+
+        // Randomly mask ~15% of words (at least 1)
+        const maskIndices = new Set();
+        const numMask = Math.max(1, Math.floor(words.length * 0.15));
+        while (maskIndices.size < numMask) {
+            maskIndices.add(Math.floor(Math.random() * words.length) + 1); // +1 for [CLS]
+        }
+
+        const maskedTokens = tokens.map((t, i) => maskIndices.has(i) ? '[MASK]' : t);
+        let frame = 0;
+
+        function draw() {
+            mlmCtx.clearRect(0, 0, w, h);
+            const progress = frame / 180;
+            const tokenW = Math.min(90, (w - 40) / tokens.length);
+            const startX = (w - tokenW * tokens.length) / 2;
+
+            // Phase 1: Original sentence
+            mlmCtx.fillStyle = '#666';
+            mlmCtx.font = '11px sans-serif';
+            mlmCtx.textAlign = 'left';
+            mlmCtx.fillText('Original:', 15, 35);
+
+            tokens.forEach((token, ti) => {
+                const x = startX + ti * tokenW + tokenW / 2;
+                mlmCtx.fillStyle = 'rgba(150, 150, 150, 0.15)';
+                mlmCtx.strokeStyle = 'rgba(150, 150, 150, 0.3)';
+                mlmCtx.lineWidth = 1;
+                mlmCtx.beginPath();
+                mlmCtx.roundRect(x - tokenW / 2 + 3, 20, tokenW - 6, 28, 4);
+                mlmCtx.fill();
+                mlmCtx.stroke();
+                mlmCtx.fillStyle = ti === 0 || ti === tokens.length - 1 ? '#e040fb' : '#ddd';
+                mlmCtx.font = '10px monospace';
+                mlmCtx.textAlign = 'center';
+                mlmCtx.fillText(token.length > 8 ? token.slice(0, 7) + '..' : token, x, 38);
+            });
+
+            // Phase 2: Masked sentence
+            if (progress > 0.05) {
+                const maskAlpha = Math.min(1, (progress - 0.05) * 5);
+                mlmCtx.fillStyle = '#666';
+                mlmCtx.font = '11px sans-serif';
+                mlmCtx.textAlign = 'left';
+                mlmCtx.fillText('Masked:', 15, 85);
+
+                maskedTokens.forEach((token, ti) => {
+                    const x = startX + ti * tokenW + tokenW / 2;
+                    const isMasked = token === '[MASK]';
+
+                    mlmCtx.fillStyle = isMasked ? `rgba(224, 64, 251, ${maskAlpha * 0.25})` : 'rgba(150, 150, 150, 0.15)';
+                    mlmCtx.strokeStyle = isMasked ? `rgba(224, 64, 251, ${maskAlpha * 0.7})` : 'rgba(150, 150, 150, 0.3)';
+                    mlmCtx.lineWidth = isMasked ? 2 : 1;
+                    mlmCtx.beginPath();
+                    mlmCtx.roundRect(x - tokenW / 2 + 3, 70, tokenW - 6, 28, 4);
+                    mlmCtx.fill();
+                    mlmCtx.stroke();
+                    mlmCtx.fillStyle = isMasked ? `rgba(224, 64, 251, ${maskAlpha})` : `rgba(200, 200, 200, ${maskAlpha})`;
+                    mlmCtx.font = isMasked ? 'bold 10px monospace' : '10px monospace';
+                    mlmCtx.textAlign = 'center';
+                    mlmCtx.fillText(token.length > 8 ? token.slice(0, 7) + '..' : token, x, 88);
+                });
+            }
+
+            // Phase 3: BERT Processing (bidirectional arrows)
+            if (progress > 0.2) {
+                const bertAlpha = Math.min(1, (progress - 0.2) * 3);
+
+                // BERT block
+                mlmCtx.fillStyle = `rgba(224, 64, 251, ${bertAlpha * 0.1})`;
+                mlmCtx.strokeStyle = `rgba(224, 64, 251, ${bertAlpha * 0.5})`;
+                mlmCtx.lineWidth = 2;
+                mlmCtx.beginPath();
+                mlmCtx.roundRect(startX - 10, 115, tokenW * tokens.length + 20, 100, 12);
+                mlmCtx.fill();
+                mlmCtx.stroke();
+
+                mlmCtx.fillStyle = `rgba(224, 64, 251, ${bertAlpha})`;
+                mlmCtx.font = 'bold 16px sans-serif';
+                mlmCtx.textAlign = 'center';
+                mlmCtx.fillText('BERT Encoder', w / 2, 145);
+                mlmCtx.font = '11px sans-serif';
+                mlmCtx.fillText('12 Transformer Encoder Layers', w / 2, 162);
+                mlmCtx.fillText('Bidirectional Self-Attention', w / 2, 177);
+
+                // Bidirectional arrows inside BERT
+                const arrowY = 195;
+                maskedTokens.forEach((token, ti) => {
+                    if (token !== '[MASK]') return;
+                    const x = startX + ti * tokenW + tokenW / 2;
+
+                    // Arrows from all other tokens to this masked token
+                    maskedTokens.forEach((_, tj) => {
+                        if (ti === tj) return;
+                        const ox = startX + tj * tokenW + tokenW / 2;
+                        const arcH = Math.abs(ti - tj) * 5 + 8;
+                        const lineAlpha = bertAlpha * 0.3;
+
+                        mlmCtx.beginPath();
+                        mlmCtx.moveTo(ox, arrowY);
+                        mlmCtx.quadraticCurveTo((ox + x) / 2, arrowY - arcH, x, arrowY);
+                        mlmCtx.strokeStyle = `rgba(224, 64, 251, ${lineAlpha})`;
+                        mlmCtx.lineWidth = 1;
+                        mlmCtx.stroke();
+                    });
+
+                    // Highlight masked position
+                    mlmCtx.beginPath();
+                    mlmCtx.arc(x, arrowY, 5, 0, Math.PI * 2);
+                    mlmCtx.fillStyle = `rgba(224, 64, 251, ${bertAlpha * 0.8})`;
+                    mlmCtx.fill();
+                });
+
+                // Arrows from input to BERT
+                maskedTokens.forEach((_, ti) => {
+                    const x = startX + ti * tokenW + tokenW / 2;
+                    mlmCtx.strokeStyle = `rgba(224, 64, 251, ${bertAlpha * 0.15})`;
+                    mlmCtx.lineWidth = 0.5;
+                    mlmCtx.beginPath();
+                    mlmCtx.moveTo(x, 100);
+                    mlmCtx.lineTo(x, 115);
+                    mlmCtx.stroke();
+                });
+            }
+
+            // Phase 4: Predictions
+            if (progress > 0.5) {
+                const predAlpha = Math.min(1, (progress - 0.5) * 3);
+                mlmCtx.fillStyle = '#666';
+                mlmCtx.font = '11px sans-serif';
+                mlmCtx.textAlign = 'left';
+                mlmCtx.fillText('Predictions:', 15, 245);
+
+                maskedTokens.forEach((token, ti) => {
+                    const x = startX + ti * tokenW + tokenW / 2;
+
+                    // Arrow from BERT to prediction
+                    mlmCtx.strokeStyle = `rgba(200, 200, 200, ${predAlpha * 0.1})`;
+                    mlmCtx.beginPath();
+                    mlmCtx.moveTo(x, 215);
+                    mlmCtx.lineTo(x, 230);
+                    mlmCtx.stroke();
+
+                    if (token === '[MASK]') {
+                        const originalWord = tokens[ti];
+                        // Prediction box with probability bars
+                        mlmCtx.fillStyle = `rgba(76, 175, 80, ${predAlpha * 0.2})`;
+                        mlmCtx.strokeStyle = `rgba(76, 175, 80, ${predAlpha * 0.6})`;
+                        mlmCtx.lineWidth = 2;
+                        mlmCtx.beginPath();
+                        mlmCtx.roundRect(x - tokenW / 2 + 3, 232, tokenW - 6, 28, 4);
+                        mlmCtx.fill();
+                        mlmCtx.stroke();
+                        mlmCtx.fillStyle = `rgba(76, 175, 80, ${predAlpha})`;
+                        mlmCtx.font = 'bold 11px monospace';
+                        mlmCtx.textAlign = 'center';
+                        mlmCtx.fillText(originalWord, x, 250);
+
+                        // Top predictions
+                        const topPreds = [
+                            { word: originalWord, prob: 0.72 + Math.random() * 0.2 },
+                            { word: ['besar', 'kecil', 'lain', 'baru', 'tua'][Math.floor(Math.random() * 5)], prob: 0.1 + Math.random() * 0.1 },
+                            { word: ['itu', 'ini', 'satu', 'dua', 'punya'][Math.floor(Math.random() * 5)], prob: 0.02 + Math.random() * 0.05 }
+                        ];
+                        topPreds.sort((a, b) => b.prob - a.prob);
+
+                        topPreds.forEach((pred, pi) => {
+                            const py = 275 + pi * 22;
+                            const barWidth = pred.prob * (tokenW - 12);
+                            mlmCtx.fillStyle = `rgba(76, 175, 80, ${predAlpha * (0.6 - pi * 0.2)})`;
+                            mlmCtx.fillRect(x - tokenW / 2 + 6, py, barWidth, 14);
+                            mlmCtx.fillStyle = `rgba(200, 200, 200, ${predAlpha * 0.8})`;
+                            mlmCtx.font = '8px monospace';
+                            mlmCtx.textAlign = 'left';
+                            mlmCtx.fillText(`${pred.word}: ${(pred.prob * 100).toFixed(0)}%`, x - tokenW / 2 + 8, py + 10);
+                        });
+                    }
+                });
+            }
+
+            // Phase 5: Loss
+            if (progress > 0.75) {
+                const lossAlpha = Math.min(1, (progress - 0.75) * 4);
+                mlmCtx.fillStyle = `rgba(255, 200, 200, ${lossAlpha})`;
+                mlmCtx.font = '12px sans-serif';
+                mlmCtx.textAlign = 'center';
+                mlmCtx.fillText(`Loss dihitung hanya pada posisi [MASK] → Backpropagation → Update weights`, w / 2, 380);
+
+                // Training loop arrow
+                mlmCtx.strokeStyle = `rgba(255, 180, 0, ${lossAlpha * 0.3})`;
+                mlmCtx.setLineDash([5, 5]);
+                mlmCtx.lineWidth = 1.5;
+                mlmCtx.beginPath();
+                mlmCtx.moveTo(w / 2 + 200, 385);
+                mlmCtx.lineTo(w - 30, 385);
+                mlmCtx.lineTo(w - 30, 75);
+                mlmCtx.lineTo(w / 2 + 200, 75);
+                mlmCtx.stroke();
+                mlmCtx.setLineDash([]);
+                mlmCtx.fillStyle = `rgba(255, 180, 0, ${lossAlpha * 0.5})`;
+                mlmCtx.font = '10px sans-serif';
+                mlmCtx.fillText('Ulangi', w - 20, 230);
+            }
+
+            frame++;
+            if (frame < 200) requestAnimationFrame(draw);
+            else {
+                const masked = [...maskIndices].map(i => tokens[i]);
+                document.getElementById('mlmStatus').textContent =
+                    `MLM training: BERT berhasil memprediksi kata "${masked.join('", "')}" dari konteks bidirectional!`;
+            }
+        }
+        draw();
+    }
+
+    // ==================== Bidirectional Attention ====================
+    const biCanvas = document.getElementById('biCanvas');
+    const biCtx = biCanvas.getContext('2d');
+
+    function animateBidirectional() {
+        const text = document.getElementById('biInput').value.trim();
+        if (!text) return;
+        const tokens = text.split(/\s+/).slice(0, 8);
+        const w = biCanvas.width, h = biCanvas.height;
+        let frame = 0;
+        const focusIdx = Math.floor(tokens.length / 2); // Focus on middle word
+
+        function draw() {
+            biCtx.clearRect(0, 0, w, h);
+            const tokenW = Math.min(100, (w / 2 - 40) / tokens.length);
+
+            // LEFT: Unidirectional (GPT-style)
+            const leftX = 30;
+            biCtx.fillStyle = 'rgba(76, 175, 80, 0.05)';
+            biCtx.fillRect(leftX - 10, 10, w / 2 - 30, h - 20);
+            biCtx.fillStyle = '#4caf50';
+            biCtx.font = 'bold 14px sans-serif';
+            biCtx.textAlign = 'center';
+            biCtx.fillText('Unidirectional (GPT)', w / 4, 35);
+            biCtx.fillStyle = '#888';
+            biCtx.font = '11px sans-serif';
+            biCtx.fillText('Hanya melihat kata SEBELUMNYA', w / 4, 52);
+
+            const leftStartX = leftX + (w / 2 - 30 - tokenW * tokens.length) / 2;
+            const tokenY = 85;
+
+            tokens.forEach((token, ti) => {
+                const x = leftStartX + ti * tokenW + tokenW / 2;
+                const isFocus = ti === focusIdx;
+                const isVisible = ti <= focusIdx;
+                const alpha = Math.min(1, (frame - ti * 5) / 15);
+
+                biCtx.fillStyle = isFocus ? `rgba(76, 175, 80, ${alpha * 0.3})` : isVisible ? `rgba(150, 150, 150, ${alpha * 0.15})` : 'rgba(50, 50, 50, 0.1)';
+                biCtx.strokeStyle = isFocus ? '#4caf50' : isVisible ? 'rgba(150, 150, 150, 0.3)' : 'rgba(50, 50, 50, 0.15)';
+                biCtx.lineWidth = isFocus ? 2 : 1;
+                biCtx.beginPath();
+                biCtx.roundRect(x - tokenW / 2 + 3, tokenY, tokenW - 6, 28, 4);
+                biCtx.fill();
+                biCtx.stroke();
+
+                biCtx.fillStyle = isVisible ? `rgba(255, 255, 255, ${alpha})` : 'rgba(100, 100, 100, 0.3)';
+                biCtx.font = '10px monospace';
+                biCtx.textAlign = 'center';
+                biCtx.fillText(isVisible ? token : '???', x, tokenY + 18);
+
+                // Attention arcs (only from left)
+                if (ti < focusIdx && alpha > 0.3) {
+                    const fx = leftStartX + focusIdx * tokenW + tokenW / 2;
+                    const arcH = (focusIdx - ti) * 12 + 15;
+                    biCtx.strokeStyle = `rgba(76, 175, 80, ${alpha * 0.4})`;
+                    biCtx.lineWidth = 1.5;
+                    biCtx.beginPath();
+                    biCtx.moveTo(x, tokenY);
+                    biCtx.quadraticCurveTo((x + fx) / 2, tokenY - arcH, fx, tokenY);
+                    biCtx.stroke();
+                }
+            });
+
+            // X marks for invisible tokens
+            if (frame > 30) {
+                for (let ti = focusIdx + 1; ti < tokens.length; ti++) {
+                    const x = leftStartX + ti * tokenW + tokenW / 2;
+                    biCtx.fillStyle = 'rgba(255, 80, 80, 0.5)';
+                    biCtx.font = 'bold 16px sans-serif';
+                    biCtx.fillText('X', x, tokenY - 5);
+                }
+                biCtx.fillStyle = 'rgba(255, 80, 80, 0.5)';
+                biCtx.font = '9px sans-serif';
+                biCtx.fillText('Tidak bisa melihat kata setelahnya!', leftStartX + (focusIdx + 1 + tokens.length) / 2 * tokenW, tokenY + 50);
+            }
+
+            // Attention matrix (triangular)
+            if (frame > 40) {
+                const matAlpha = Math.min(1, (frame - 40) / 30);
+                const matSize = Math.min(20, 130 / tokens.length);
+                const matX = leftStartX;
+                const matY = 160;
+
+                biCtx.fillStyle = `rgba(150, 150, 150, ${matAlpha * 0.5})`;
+                biCtx.font = '10px sans-serif';
+                biCtx.textAlign = 'left';
+                biCtx.fillText('Attention Mask (Causal):', matX, matY - 8);
+
+                for (let i = 0; i < tokens.length; i++) {
+                    for (let j = 0; j < tokens.length; j++) {
+                        const canAttend = j <= i;
+                        biCtx.fillStyle = canAttend ? `rgba(76, 175, 80, ${matAlpha * 0.5})` : `rgba(255, 50, 50, ${matAlpha * 0.15})`;
+                        biCtx.fillRect(matX + j * matSize, matY + i * matSize, matSize - 1, matSize - 1);
+                    }
+                }
+            }
+
+            // RIGHT: Bidirectional (BERT-style)
+            const rightX = w / 2 + 20;
+            biCtx.fillStyle = 'rgba(224, 64, 251, 0.05)';
+            biCtx.fillRect(rightX - 10, 10, w / 2 - 30, h - 20);
+            biCtx.fillStyle = '#e040fb';
+            biCtx.font = 'bold 14px sans-serif';
+            biCtx.textAlign = 'center';
+            biCtx.fillText('Bidirectional (BERT)', 3 * w / 4, 35);
+            biCtx.fillStyle = '#888';
+            biCtx.font = '11px sans-serif';
+            biCtx.fillText('Melihat SEMUA kata (kiri & kanan)', 3 * w / 4, 52);
+
+            const rightStartX = rightX + (w / 2 - 30 - tokenW * tokens.length) / 2;
+
+            tokens.forEach((token, ti) => {
+                const x = rightStartX + ti * tokenW + tokenW / 2;
+                const isFocus = ti === focusIdx;
+                const alpha = Math.min(1, (frame - ti * 5) / 15);
+
+                biCtx.fillStyle = isFocus ? `rgba(224, 64, 251, ${alpha * 0.3})` : `rgba(150, 150, 150, ${alpha * 0.15})`;
+                biCtx.strokeStyle = isFocus ? '#e040fb' : 'rgba(150, 150, 150, 0.3)';
+                biCtx.lineWidth = isFocus ? 2 : 1;
+                biCtx.beginPath();
+                biCtx.roundRect(x - tokenW / 2 + 3, tokenY, tokenW - 6, 28, 4);
+                biCtx.fill();
+                biCtx.stroke();
+
+                biCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                biCtx.font = '10px monospace';
+                biCtx.textAlign = 'center';
+                biCtx.fillText(token, x, tokenY + 18);
+
+                // Attention arcs (from ALL directions)
+                if (ti !== focusIdx && alpha > 0.3) {
+                    const fx = rightStartX + focusIdx * tokenW + tokenW / 2;
+                    const arcH = Math.abs(focusIdx - ti) * 12 + 15;
+                    biCtx.strokeStyle = `rgba(224, 64, 251, ${alpha * 0.4})`;
+                    biCtx.lineWidth = 1.5;
+                    biCtx.beginPath();
+                    biCtx.moveTo(x, tokenY);
+                    biCtx.quadraticCurveTo((x + fx) / 2, tokenY - arcH, fx, tokenY);
+                    biCtx.stroke();
+                }
+            });
+
+            // Check marks
+            if (frame > 30) {
+                biCtx.fillStyle = 'rgba(76, 175, 80, 0.7)';
+                biCtx.font = 'bold 14px sans-serif';
+                biCtx.textAlign = 'center';
+                biCtx.fillText('Konteks penuh dari kedua arah!', 3 * w / 4, tokenY + 50);
+            }
+
+            // Full attention matrix
+            if (frame > 40) {
+                const matAlpha = Math.min(1, (frame - 40) / 30);
+                const matSize = Math.min(20, 130 / tokens.length);
+                const matX = rightStartX;
+                const matY = 160;
+
+                biCtx.fillStyle = `rgba(150, 150, 150, ${matAlpha * 0.5})`;
+                biCtx.font = '10px sans-serif';
+                biCtx.textAlign = 'left';
+                biCtx.fillText('Attention Mask (Full):', matX, matY - 8);
+
+                for (let i = 0; i < tokens.length; i++) {
+                    for (let j = 0; j < tokens.length; j++) {
+                        biCtx.fillStyle = `rgba(224, 64, 251, ${matAlpha * 0.5})`;
+                        biCtx.fillRect(matX + j * matSize, matY + i * matSize, matSize - 1, matSize - 1);
+                    }
+                }
+            }
+
+            frame++;
+            if (frame < 120) requestAnimationFrame(draw);
+            else {
+                document.getElementById('biStatus').textContent =
+                    `BERT (bidirectional) melihat konteks penuh → pemahaman lebih baik. GPT (unidirectional) hanya melihat kiri → cocok untuk generasi.`;
+            }
+        }
+        draw();
+    }
+
+    // ==================== Fine-tuning Animation ====================
+    const ftCanvas = document.getElementById('ftCanvas');
+    const ftCtx = ftCanvas.getContext('2d');
+
+    function animateFineTune() {
+        const text = document.getElementById('ftInput').value.trim();
+        if (!text) return;
+        const tokens = ['[CLS]', ...text.split(/\s+/).slice(0, 8), '[SEP]'];
+        const w = ftCanvas.width, h = ftCanvas.height;
+        let frame = 0;
+
+        // Simple sentiment
+        const positive = ['bagus', 'senang', 'hebat', 'indah', 'keren', 'suka', 'baik', 'menyentuh', 'amazing', 'great'];
+        const negative = ['buruk', 'jelek', 'benci', 'sedih', 'marah', 'terrible', 'bad'];
+        let score = 0;
+        tokens.forEach(t => {
+            if (positive.includes(t.toLowerCase())) score++;
+            if (negative.includes(t.toLowerCase())) score--;
+        });
+        const sentiment = score > 0 ? 'Positif' : score < 0 ? 'Negatif' : 'Netral';
+        const sentColor = score > 0 ? '#4caf50' : score < 0 ? '#ff5252' : '#ffd93d';
+
+        function draw() {
+            ftCtx.clearRect(0, 0, w, h);
+            const progress = frame / 180;
+            const tokenW = Math.min(80, (w - 100) / tokens.length);
+            const startX = (w - tokenW * tokens.length) / 2;
+
+            // Input tokens
+            ftCtx.fillStyle = '#666';
+            ftCtx.font = '11px sans-serif';
+            ftCtx.textAlign = 'left';
+            ftCtx.fillText('Input:', 15, 38);
+
+            tokens.forEach((token, ti) => {
+                const x = startX + ti * tokenW + tokenW / 2;
+                const isCLS = ti === 0;
+                const isSEP = ti === tokens.length - 1;
+
+                ftCtx.fillStyle = isCLS || isSEP ? 'rgba(224, 64, 251, 0.2)' : 'rgba(150, 150, 150, 0.15)';
+                ftCtx.strokeStyle = isCLS || isSEP ? '#e040fb' : 'rgba(150, 150, 150, 0.3)';
+                ftCtx.lineWidth = isCLS ? 2 : 1;
+                ftCtx.beginPath();
+                ftCtx.roundRect(x - tokenW / 2 + 2, 22, tokenW - 4, 28, 4);
+                ftCtx.fill();
+                ftCtx.stroke();
+                ftCtx.fillStyle = isCLS || isSEP ? '#e040fb' : '#ddd';
+                ftCtx.font = '9px monospace';
+                ftCtx.textAlign = 'center';
+                ftCtx.fillText(token.length > 8 ? token.slice(0, 7) + '..' : token, x, 40);
+            });
+
+            // BERT block
+            if (progress > 0.1) {
+                const bertAlpha = Math.min(1, (progress - 0.1) * 4);
+                ftCtx.fillStyle = `rgba(224, 64, 251, ${bertAlpha * 0.08})`;
+                ftCtx.strokeStyle = `rgba(224, 64, 251, ${bertAlpha * 0.4})`;
+                ftCtx.lineWidth = 2;
+                ftCtx.beginPath();
+                ftCtx.roundRect(startX - 20, 65, tokenW * tokens.length + 40, 80, 12);
+                ftCtx.fill();
+                ftCtx.stroke();
+
+                ftCtx.fillStyle = `rgba(224, 64, 251, ${bertAlpha})`;
+                ftCtx.font = 'bold 15px sans-serif';
+                ftCtx.textAlign = 'center';
+                ftCtx.fillText('Pre-trained BERT', w / 2, 95);
+                ftCtx.font = '10px sans-serif';
+                ftCtx.fillText('(weights sudah belajar bahasa dari MLM pre-training)', w / 2, 112);
+                ftCtx.font = '9px sans-serif';
+                ftCtx.fillStyle = `rgba(255, 180, 0, ${bertAlpha * 0.6})`;
+                ftCtx.fillText('Weights di-freeze atau di-fine-tune dengan learning rate kecil', w / 2, 128);
+            }
+
+            // Output embeddings
+            if (progress > 0.35) {
+                const outAlpha = Math.min(1, (progress - 0.35) * 4);
+                ftCtx.fillStyle = '#666';
+                ftCtx.font = '11px sans-serif';
+                ftCtx.textAlign = 'left';
+                ftCtx.fillText('Output Embeddings:', 15, 175);
+
+                tokens.forEach((token, ti) => {
+                    const x = startX + ti * tokenW + tokenW / 2;
+                    const isCLS = ti === 0;
+
+                    // Embedding bars
+                    const dims = 6;
+                    const barW = (tokenW - 8) / dims;
+                    for (let d = 0; d < dims; d++) {
+                        const val = Math.sin(ti * 2.1 + d * 1.3 + frame * 0.02) * 0.5 + 0.5;
+                        ftCtx.fillStyle = isCLS ? `rgba(224, 64, 251, ${outAlpha * val})` : `rgba(150, 150, 150, ${outAlpha * val * 0.5})`;
+                        ftCtx.fillRect(x - tokenW / 2 + 4 + d * barW, 182, barW - 1, 18);
+                    }
+
+                    if (isCLS) {
+                        ftCtx.strokeStyle = `rgba(224, 64, 251, ${outAlpha * 0.6})`;
+                        ftCtx.lineWidth = 2;
+                        ftCtx.strokeRect(x - tokenW / 2 + 2, 180, tokenW - 4, 22);
+                        ftCtx.fillStyle = `rgba(224, 64, 251, ${outAlpha * 0.8})`;
+                        ftCtx.font = '8px sans-serif';
+                        ftCtx.textAlign = 'center';
+                        ftCtx.fillText('[CLS] embedding', x, 215);
+                        ftCtx.fillText('= representasi', x, 225);
+                        ftCtx.fillText('seluruh kalimat', x, 235);
+                    }
+                });
+            }
+
+            // Classification head
+            if (progress > 0.55) {
+                const clsAlpha = Math.min(1, (progress - 0.55) * 4);
+                const clsX = startX + tokenW / 2;
+
+                // Arrow from [CLS] to classifier
+                ftCtx.strokeStyle = `rgba(224, 64, 251, ${clsAlpha * 0.4})`;
+                ftCtx.lineWidth = 2;
+                ftCtx.beginPath();
+                ftCtx.moveTo(clsX, 240);
+                ftCtx.lineTo(w / 2, 260);
+                ftCtx.stroke();
+
+                // Classifier
+                ftCtx.fillStyle = `rgba(255, 180, 0, ${clsAlpha * 0.15})`;
+                ftCtx.strokeStyle = `rgba(255, 180, 0, ${clsAlpha * 0.6})`;
+                ftCtx.lineWidth = 2;
+                ftCtx.beginPath();
+                ftCtx.roundRect(w / 2 - 100, 265, 200, 40, 8);
+                ftCtx.fill();
+                ftCtx.stroke();
+                ftCtx.fillStyle = `rgba(255, 180, 0, ${clsAlpha})`;
+                ftCtx.font = 'bold 12px sans-serif';
+                ftCtx.textAlign = 'center';
+                ftCtx.fillText('Classification Head (Linear + Softmax)', w / 2, 290);
+                ftCtx.font = '9px sans-serif';
+                ftCtx.fillText('Layer baru yang ditambahkan untuk fine-tuning', w / 2, 302);
+            }
+
+            // Result
+            if (progress > 0.75) {
+                const resAlpha = Math.min(1, (progress - 0.75) * 4);
+
+                // Prediction bars
+                const preds = [
+                    { label: 'Positif', prob: score > 0 ? 0.85 : score < 0 ? 0.05 : 0.33, color: '#4caf50' },
+                    { label: 'Netral', prob: score === 0 ? 0.5 : 0.1, color: '#ffd93d' },
+                    { label: 'Negatif', prob: score < 0 ? 0.85 : score > 0 ? 0.05 : 0.33, color: '#ff5252' }
+                ];
+
+                preds.forEach((pred, pi) => {
+                    const py = 330 + pi * 22;
+                    const barMaxW = 200;
+
+                    ftCtx.fillStyle = 'rgba(40, 40, 60, 0.5)';
+                    ftCtx.fillRect(w / 2 - barMaxW / 2, py, barMaxW, 16);
+                    ftCtx.fillStyle = pred.color + Math.floor(resAlpha * 180).toString(16).padStart(2, '0');
+                    ftCtx.fillRect(w / 2 - barMaxW / 2, py, barMaxW * pred.prob * resAlpha, 16);
+                    ftCtx.fillStyle = `rgba(255, 255, 255, ${resAlpha})`;
+                    ftCtx.font = '10px sans-serif';
+                    ftCtx.textAlign = 'right';
+                    ftCtx.fillText(pred.label, w / 2 - barMaxW / 2 - 8, py + 12);
+                    ftCtx.textAlign = 'left';
+                    ftCtx.fillText(`${(pred.prob * 100).toFixed(0)}%`, w / 2 + barMaxW / 2 + 8, py + 12);
+                });
+
+                ftCtx.fillStyle = sentColor;
+                ftCtx.font = 'bold 16px sans-serif';
+                ftCtx.textAlign = 'center';
+                ftCtx.fillText(`Prediksi: ${sentiment}`, w / 2, h - 15);
+            }
+
+            frame++;
+            if (frame < 200) requestAnimationFrame(draw);
+            else {
+                document.getElementById('ftStatus').textContent =
+                    `Fine-tuning: Pre-trained BERT + Classification Head → Sentiment: ${sentiment}`;
+            }
+        }
+        draw();
+    }
+
+    // Placeholders
+    [
+        [mlmCtx, mlmCanvas, 'Klik "Simulasi MLM Training" untuk melihat bagaimana BERT belajar'],
+        [biCtx, biCanvas, 'Klik "Bandingkan Uni vs Bi-directional" untuk melihat perbedaan'],
+        [ftCtx, ftCanvas, 'Klik "Simulasi Fine-tuning" untuk melihat BERT digunakan untuk klasifikasi']
+    ].forEach(([ctx, canvas, text]) => {
+        ctx.fillStyle = '#444';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+    });
+    </script>
+</body>
+</html>

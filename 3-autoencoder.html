@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3. Autoencoder - AI Simulator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; }
+        nav { background: rgba(15,15,30,0.95); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+        nav a { color: #888; text-decoration: none; font-size: 0.9em; transition: color 0.3s; }
+        nav a:hover { color: #7b2ff7; }
+        nav .brand { color: #fff; font-weight: bold; font-size: 1.1em; }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links .active { color: #7b2ff7; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; font-size: 2.2em; margin: 30px 0 10px; background: linear-gradient(135deg, #4e54c8, #7b2ff7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .page-desc { text-align: center; color: #888; margin-bottom: 30px; font-size: 1.05em; }
+        .section { background: rgba(20,20,40,0.8); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 25px; margin-bottom: 25px; }
+        .section h2 { font-size: 1.4em; margin-bottom: 15px; color: #7b2ff7; }
+        .section h3 { font-size: 1.1em; margin: 15px 0 10px; color: #b388ff; }
+        .section p, .section li { color: #aaa; line-height: 1.7; font-size: 0.95em; }
+        .section ul { padding-left: 20px; }
+        canvas { display: block; margin: 0 auto; border-radius: 12px; background: rgba(5,5,15,0.8); }
+        .controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 20px 0; align-items: center; }
+        .controls label { color: #aaa; font-size: 0.9em; }
+        input[type="text"] { background: rgba(30,30,60,0.8); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 0.9em; width: 300px; }
+        input[type="range"] { width: 120px; accent-color: #7b2ff7; }
+        button { background: linear-gradient(135deg, #7b2ff7, #b535f6); color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-size: 0.95em; cursor: pointer; transition: transform 0.2s; font-weight: 600; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(123,47,247,0.3); }
+        .status-bar { text-align: center; padding: 10px; font-size: 0.9em; color: #b388ff; min-height: 40px; }
+        .info-box { background: rgba(123,47,247,0.08); border-left: 3px solid #7b2ff7; padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 15px 0; font-size: 0.9em; color: #c9a8ff; line-height: 1.6; }
+        .formula { background: rgba(30,30,60,0.6); padding: 12px 20px; border-radius: 8px; font-family: 'Courier New', monospace; color: #b388ff; text-align: center; margin: 10px 0; font-size: 1em; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+        .next-page { display: flex; justify-content: space-between; margin-top: 40px; padding: 20px 0; }
+        .next-page a { display: inline-flex; align-items: center; gap: 8px; color: #7b2ff7; text-decoration: none; font-size: 1.05em; padding: 12px 24px; border: 1px solid rgba(123,47,247,0.3); border-radius: 12px; transition: all 0.3s; }
+        .next-page a:hover { background: rgba(123,47,247,0.1); border-color: rgba(123,47,247,0.6); }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="brand">AI Simulator</a>
+        <div class="nav-links">
+            <a href="1-neural-network.html">1. NN</a>
+            <a href="2-rnn.html">2. RNN</a>
+            <a href="3-autoencoder.html" class="active">3. AE</a>
+            <a href="4-transformer.html">4. Transformer</a>
+            <a href="5-bert.html">5. BERT</a>
+            <a href="6-gpt.html">6. GPT</a>
+            <a href="7-llm-pipeline.html">7. LLM</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Autoencoder</h1>
+        <p class="page-desc">Konsep encoding-decoding: mengompresi informasi ke representasi ringkas lalu merekonstruksinya kembali</p>
+
+        <!-- Section 1: What is Embedding & Vector -->
+        <div class="section">
+            <h2>0. Fondasi: Embedding & Vector</h2>
+            <p>Sebelum memahami autoencoder, kita perlu memahami konsep fundamental: bagaimana komputer merepresentasikan kata dan data sebagai angka.</p>
+
+            <canvas id="embeddingCanvas" width="900" height="450"></canvas>
+            <div class="controls">
+                <label>Kata 1:</label>
+                <input type="text" id="word1" value="raja" style="width:100px">
+                <label>Kata 2:</label>
+                <input type="text" id="word2" value="ratu" style="width:100px">
+                <label>Kata 3:</label>
+                <input type="text" id="word3" value="pria" style="width:100px">
+                <label>Kata 4:</label>
+                <input type="text" id="word4" value="wanita" style="width:100px">
+                <button onclick="animateEmbedding()">Visualisasi Embedding</button>
+            </div>
+            <div class="status-bar" id="embeddingStatus"></div>
+
+            <div class="grid-2">
+                <div class="info-box">
+                    <strong>Apa itu Vector?</strong><br>
+                    Vector adalah daftar angka yang merepresentasikan sesuatu. Misalnya posisi di ruangan: [x, y, z] = [3, 5, 2]. Dalam AI, vector bisa berisi ratusan angka yang merepresentasikan "makna" sebuah kata.
+                </div>
+                <div class="info-box">
+                    <strong>Apa itu Embedding?</strong><br>
+                    Embedding adalah proses mengubah kata/data menjadi vector angka yang bermakna. Kata dengan arti mirip akan punya vector yang berdekatan. "raja" dan "ratu" lebih dekat daripada "raja" dan "meja".
+                </div>
+            </div>
+
+            <div class="formula">
+                "raja" → [0.82, -0.31, 0.65, 0.12, ...] (vector 768 dimensi di BERT)
+            </div>
+
+            <div class="info-box">
+                <strong>Properti ajaib embedding:</strong><br>
+                vector("raja") - vector("pria") + vector("wanita") ≈ vector("ratu")<br>
+                Artinya embedding menangkap hubungan semantik antar kata! Ini adalah fondasi mengapa AI modern bisa "memahami" bahasa.
+            </div>
+        </div>
+
+        <!-- Section 2: Autoencoder Basic -->
+        <div class="section">
+            <h2>1. Autoencoder: Kompresi & Rekonstruksi</h2>
+            <p>Autoencoder belajar merepresentasikan data dalam bentuk yang lebih ringkas (latent space), lalu merekonstruksinya kembali. Bottleneck di tengah memaksa model belajar fitur paling penting.</p>
+
+            <canvas id="aeCanvas" width="900" height="420"></canvas>
+            <div class="controls">
+                <label>Input kalimat:</label>
+                <input type="text" id="aeInput" value="kucing hitam duduk di atas meja">
+                <label>Latent dims:</label>
+                <input type="range" id="latentDims" min="1" max="8" value="3">
+                <span id="latentVal">3</span>
+                <button onclick="animateAE()">Encode → Decode</button>
+            </div>
+            <div class="status-bar" id="aeStatus"></div>
+
+            <div class="formula">
+                Input (6 kata) → Encoder → Latent Space (3 angka) → Decoder → Output (6 kata)
+            </div>
+
+            <div class="info-box">
+                <strong>Mengapa ini penting?</strong><br>
+                - Autoencoder mengajarkan model untuk menangkap esensi/makna dari data<br>
+                - Latent space adalah "bahasa internal" model - representasi terkompresi<br>
+                - Konsep encoder-decoder ini adalah fondasi arsitektur Transformer!<br>
+                - BERT menggunakan bagian encoder, GPT menggunakan bagian decoder
+            </div>
+        </div>
+
+        <!-- Section 3: Latent Space -->
+        <div class="section">
+            <h2>2. Latent Space: Ruang Representasi Tersembunyi</h2>
+            <p>Di latent space, data yang mirip berada berdekatan. Ini memungkinkan model melakukan interpolasi dan generasi data baru.</p>
+
+            <canvas id="latentCanvas" width="900" height="400"></canvas>
+            <div class="controls">
+                <button onclick="animateLatentSpace()">Animasikan Latent Space</button>
+            </div>
+            <div class="status-bar" id="latentStatus"></div>
+
+            <div class="info-box">
+                <strong>Latent Space = Peta Makna:</strong> Bayangkan semua kalimat dipetakan ke sebuah ruangan 3D. Kalimat dengan makna mirip berada di area yang sama. "Kucing tidur di sofa" dekat dengan "Anjing tidur di kasur" tapi jauh dari "Harga saham naik".<br><br>
+                Konsep ini berkembang menjadi word embeddings (Word2Vec, GloVe) dan contextual embeddings (BERT, GPT) yang lebih canggih.
+            </div>
+        </div>
+
+        <div class="next-page">
+            <a href="2-rnn.html">&#8592; RNN</a>
+            <a href="4-transformer.html">Selanjutnya: Transformer &#8594;</a>
+        </div>
+    </div>
+
+    <script>
+    // ==================== Embedding Visualization ====================
+    const embCanvas = document.getElementById('embeddingCanvas');
+    const eCtx = embCanvas.getContext('2d');
+
+    document.getElementById('latentDims').addEventListener('input', e => {
+        document.getElementById('latentVal').textContent = e.target.value;
+    });
+
+    // Simulated word embeddings (2D for visualization)
+    function getSimulatedEmbedding(word) {
+        let hash = 0;
+        for (let i = 0; i < word.length; i++) hash = ((hash << 5) - hash) + word.charCodeAt(i);
+        const x = (Math.sin(hash) + 1) / 2;
+        const y = (Math.cos(hash * 1.5) + 1) / 2;
+        return [x, y];
+    }
+
+    function animateEmbedding() {
+        const words = [
+            document.getElementById('word1').value,
+            document.getElementById('word2').value,
+            document.getElementById('word3').value,
+            document.getElementById('word4').value
+        ].filter(w => w.trim());
+
+        const w = embCanvas.width, h = embCanvas.height;
+        let frame = 0;
+
+        // Predefined semantic positions for common Indonesian words
+        const semanticMap = {
+            'raja': [0.7, 0.25], 'ratu': [0.75, 0.45], 'pria': [0.35, 0.25], 'wanita': [0.4, 0.45],
+            'kucing': [0.2, 0.7], 'anjing': [0.25, 0.75], 'meja': [0.8, 0.8], 'kursi': [0.85, 0.75],
+            'besar': [0.5, 0.2], 'kecil': [0.5, 0.8], 'makan': [0.6, 0.6], 'minum': [0.65, 0.55],
+            'saya': [0.15, 0.3], 'kamu': [0.2, 0.35], 'dia': [0.18, 0.25],
+            'senang': [0.4, 0.15], 'sedih': [0.4, 0.85], 'marah': [0.45, 0.9],
+        };
+
+        const embeddings = words.map(word => {
+            const lower = word.toLowerCase();
+            if (semanticMap[lower]) return semanticMap[lower];
+            return getSimulatedEmbedding(lower);
+        });
+
+        const colors = ['#00d2ff', '#ff6b6b', '#4caf50', '#ffd93d', '#b535f6'];
+
+        function draw() {
+            eCtx.clearRect(0, 0, w, h);
+            const progress = Math.min(1, frame / 60);
+
+            // Left side: One-hot encoding
+            const ohX = 50, ohY = 60;
+            eCtx.fillStyle = '#666';
+            eCtx.font = 'bold 13px sans-serif';
+            eCtx.textAlign = 'left';
+            eCtx.fillText('Step 1: One-Hot Encoding', ohX, ohY - 15);
+            eCtx.fillStyle = '#555';
+            eCtx.font = '10px sans-serif';
+            eCtx.fillText('(sparse, no meaning)', ohX, ohY);
+
+            words.forEach((word, wi) => {
+                const wy = ohY + 30 + wi * 70;
+                const alpha = Math.min(1, (frame - wi * 10) / 20);
+                if (alpha <= 0) return;
+
+                eCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                eCtx.font = '12px monospace';
+                eCtx.textAlign = 'right';
+                eCtx.fillText(word, ohX + 60, wy + 12);
+
+                // One-hot vector visualization
+                eCtx.textAlign = 'left';
+                const vecStart = ohX + 70;
+                for (let v = 0; v < words.length; v++) {
+                    const isOne = v === wi;
+                    eCtx.fillStyle = isOne ? `rgba(${colors[wi].slice(1).match(/.{2}/g).map(h => parseInt(h, 16)).join(',')}, ${alpha})` : `rgba(40, 40, 60, ${alpha * 0.5})`;
+                    eCtx.fillRect(vecStart + v * 22, wy, 18, 18);
+                    eCtx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.8})`;
+                    eCtx.font = '10px monospace';
+                    eCtx.textAlign = 'center';
+                    eCtx.fillText(isOne ? '1' : '0', vecStart + v * 22 + 9, wy + 13);
+                }
+                eCtx.textAlign = 'left';
+            });
+
+            // Arrow from one-hot to embedding
+            const arrowProgress = Math.min(1, (frame - 40) / 30);
+            if (arrowProgress > 0) {
+                const arrowX = 230 + arrowProgress * 50;
+                eCtx.strokeStyle = `rgba(123, 47, 247, ${arrowProgress})`;
+                eCtx.lineWidth = 2;
+                eCtx.beginPath();
+                eCtx.moveTo(230, 200);
+                eCtx.lineTo(arrowX, 200);
+                eCtx.stroke();
+
+                eCtx.fillStyle = `rgba(123, 47, 247, ${arrowProgress})`;
+                eCtx.font = '11px sans-serif';
+                eCtx.textAlign = 'center';
+                eCtx.fillText('Embedding', 255, 190);
+                eCtx.fillText('Layer', 255, 203);
+                eCtx.font = '9px sans-serif';
+                eCtx.fillText('(learned)', 255, 216);
+            }
+
+            // Middle: Dense embedding vectors
+            const denseX = 310, denseY = 60;
+            if (frame > 50) {
+                const denseAlpha = Math.min(1, (frame - 50) / 30);
+                eCtx.fillStyle = `rgba(102, 102, 102, ${denseAlpha})`;
+                eCtx.font = 'bold 13px sans-serif';
+                eCtx.textAlign = 'left';
+                eCtx.fillText('Step 2: Dense Embedding', denseX, denseY - 15);
+                eCtx.fillStyle = `rgba(85, 85, 85, ${denseAlpha})`;
+                eCtx.font = '10px sans-serif';
+                eCtx.fillText('(meaningful vectors)', denseX, denseY);
+
+                words.forEach((word, wi) => {
+                    const wy = denseY + 30 + wi * 70;
+                    const emb = embeddings[wi];
+
+                    eCtx.fillStyle = `rgba(255, 255, 255, ${denseAlpha})`;
+                    eCtx.font = '12px monospace';
+                    eCtx.textAlign = 'right';
+                    eCtx.fillText(word, denseX + 60, wy + 12);
+
+                    // Dense vector bars
+                    eCtx.textAlign = 'left';
+                    const barStart = denseX + 70;
+                    const dims = [emb[0], emb[1], (emb[0] + emb[1]) / 2, Math.abs(emb[0] - emb[1])];
+                    dims.forEach((val, d) => {
+                        const barWidth = val * 40;
+                        eCtx.fillStyle = `rgba(40, 40, 60, ${denseAlpha * 0.5})`;
+                        eCtx.fillRect(barStart + d * 45, wy, 40, 18);
+                        eCtx.fillStyle = colors[wi] + Math.floor(denseAlpha * 200).toString(16).padStart(2, '0');
+                        eCtx.fillRect(barStart + d * 45, wy, barWidth * denseAlpha, 18);
+                        eCtx.fillStyle = `rgba(255, 255, 255, ${denseAlpha * 0.7})`;
+                        eCtx.font = '8px monospace';
+                        eCtx.textAlign = 'center';
+                        eCtx.fillText(val.toFixed(2), barStart + d * 45 + 20, wy + 12);
+                    });
+                    eCtx.textAlign = 'left';
+                });
+            }
+
+            // Right: 2D embedding space
+            const spaceX = 620, spaceY = 50, spaceW = 250, spaceH = 300;
+            if (frame > 80) {
+                const spaceAlpha = Math.min(1, (frame - 80) / 30);
+
+                eCtx.fillStyle = `rgba(102, 102, 102, ${spaceAlpha})`;
+                eCtx.font = 'bold 13px sans-serif';
+                eCtx.textAlign = 'left';
+                eCtx.fillText('Step 3: Embedding Space (2D)', spaceX, spaceY - 15);
+
+                // Grid
+                eCtx.strokeStyle = `rgba(255, 255, 255, ${spaceAlpha * 0.03})`;
+                eCtx.lineWidth = 0.5;
+                for (let i = 0; i <= 10; i++) {
+                    eCtx.beginPath();
+                    eCtx.moveTo(spaceX, spaceY + i * spaceH / 10);
+                    eCtx.lineTo(spaceX + spaceW, spaceY + i * spaceH / 10);
+                    eCtx.stroke();
+                    eCtx.beginPath();
+                    eCtx.moveTo(spaceX + i * spaceW / 10, spaceY);
+                    eCtx.lineTo(spaceX + i * spaceW / 10, spaceY + spaceH);
+                    eCtx.stroke();
+                }
+
+                // Border
+                eCtx.strokeStyle = `rgba(255, 255, 255, ${spaceAlpha * 0.1})`;
+                eCtx.lineWidth = 1;
+                eCtx.strokeRect(spaceX, spaceY, spaceW, spaceH);
+
+                // Plot words
+                words.forEach((word, wi) => {
+                    const pointAlpha = Math.min(1, (frame - 90 - wi * 8) / 20);
+                    if (pointAlpha <= 0) return;
+
+                    const px = spaceX + embeddings[wi][0] * spaceW;
+                    const py = spaceY + embeddings[wi][1] * spaceH;
+
+                    // Glow
+                    const glow = eCtx.createRadialGradient(px, py, 0, px, py, 20);
+                    glow.addColorStop(0, colors[wi] + Math.floor(pointAlpha * 100).toString(16).padStart(2, '0'));
+                    glow.addColorStop(1, colors[wi] + '00');
+                    eCtx.beginPath();
+                    eCtx.arc(px, py, 20, 0, Math.PI * 2);
+                    eCtx.fillStyle = glow;
+                    eCtx.fill();
+
+                    // Point
+                    eCtx.beginPath();
+                    eCtx.arc(px, py, 5, 0, Math.PI * 2);
+                    eCtx.fillStyle = colors[wi];
+                    eCtx.fill();
+
+                    // Label
+                    eCtx.fillStyle = `rgba(255, 255, 255, ${pointAlpha})`;
+                    eCtx.font = 'bold 11px sans-serif';
+                    eCtx.textAlign = 'center';
+                    eCtx.fillText(word, px, py - 12);
+                });
+
+                // Draw similarity lines between close words
+                if (frame > 120) {
+                    for (let i = 0; i < words.length; i++) {
+                        for (let j = i + 1; j < words.length; j++) {
+                            const dx = embeddings[i][0] - embeddings[j][0];
+                            const dy = embeddings[i][1] - embeddings[j][1];
+                            const dist = Math.sqrt(dx * dx + dy * dy);
+                            if (dist < 0.3) {
+                                const lineAlpha = Math.min(1, (frame - 120) / 30) * (1 - dist / 0.3);
+                                eCtx.strokeStyle = `rgba(255, 255, 255, ${lineAlpha * 0.3})`;
+                                eCtx.setLineDash([3, 3]);
+                                eCtx.beginPath();
+                                eCtx.moveTo(spaceX + embeddings[i][0] * spaceW, spaceY + embeddings[i][1] * spaceH);
+                                eCtx.lineTo(spaceX + embeddings[j][0] * spaceW, spaceY + embeddings[j][1] * spaceH);
+                                eCtx.stroke();
+                                eCtx.setLineDash([]);
+                            }
+                        }
+                    }
+                }
+
+                // Axes labels
+                eCtx.fillStyle = `rgba(136, 136, 136, ${spaceAlpha})`;
+                eCtx.font = '10px sans-serif';
+                eCtx.textAlign = 'center';
+                eCtx.fillText('Dimensi 1', spaceX + spaceW / 2, spaceY + spaceH + 18);
+                eCtx.save();
+                eCtx.translate(spaceX - 15, spaceY + spaceH / 2);
+                eCtx.rotate(-Math.PI / 2);
+                eCtx.fillText('Dimensi 2', 0, 0);
+                eCtx.restore();
+            }
+
+            // Description at bottom
+            if (frame > 130) {
+                eCtx.fillStyle = '#888';
+                eCtx.font = '11px sans-serif';
+                eCtx.textAlign = 'center';
+                eCtx.fillText('Kata yang secara semantik mirip memiliki vektor yang berdekatan dalam embedding space', w / 2, h - 25);
+            }
+
+            frame++;
+            if (frame < 160) requestAnimationFrame(draw);
+            else {
+                document.getElementById('embeddingStatus').textContent =
+                    'Embedding mengubah kata menjadi vektor bermakna. Kata mirip → vektor berdekatan!';
+            }
+        }
+        draw();
+    }
+
+    // ==================== Autoencoder Animation ====================
+    const aeCanvas = document.getElementById('aeCanvas');
+    const aCtx = aeCanvas.getContext('2d');
+
+    function animateAE() {
+        const text = document.getElementById('aeInput').value.trim();
+        const latentDims = parseInt(document.getElementById('latentDims').value);
+        if (!text) return;
+
+        const tokens = text.split(/\s+/);
+        const w = aeCanvas.width, h = aeCanvas.height;
+        let frame = 0;
+
+        function draw() {
+            aCtx.clearRect(0, 0, w, h);
+            const progress = frame / 200;
+
+            // Architecture visualization
+            const layers = [tokens.length, Math.ceil(tokens.length * 0.7), latentDims, Math.ceil(tokens.length * 0.7), tokens.length];
+            const layerNames = ['Input', 'Encoder\nHidden', 'Latent\nSpace', 'Decoder\nHidden', 'Output'];
+            const layerColors = ['#0090ff', '#4e54c8', '#ff6b6b', '#4e54c8', '#4caf50'];
+            const layerSpacing = (w - 160) / (layers.length - 1);
+
+            // Draw connections
+            for (let l = 0; l < layers.length - 1; l++) {
+                const phaseStart = l * 0.2;
+                const phaseEnd = phaseStart + 0.25;
+                const connAlpha = progress < phaseStart ? 0.05 : progress > phaseEnd ? 0.3 : ((progress - phaseStart) / (phaseEnd - phaseStart)) * 0.3;
+
+                for (let i = 0; i < layers[l]; i++) {
+                    for (let j = 0; j < layers[l + 1]; j++) {
+                        const x1 = 80 + l * layerSpacing;
+                        const y1 = (h / 2) + (i - (layers[l] - 1) / 2) * 35;
+                        const x2 = 80 + (l + 1) * layerSpacing;
+                        const y2 = (h / 2) + (j - (layers[l + 1] - 1) / 2) * 35;
+
+                        aCtx.beginPath();
+                        aCtx.moveTo(x1 + 15, y1);
+                        aCtx.lineTo(x2 - 15, y2);
+                        aCtx.strokeStyle = `rgba(123, 47, 247, ${connAlpha})`;
+                        aCtx.lineWidth = 0.5;
+                        aCtx.stroke();
+                    }
+                }
+            }
+
+            // Draw neurons
+            layers.forEach((count, li) => {
+                const x = 80 + li * layerSpacing;
+                const phaseStart = li * 0.18;
+                const isActive = progress > phaseStart;
+
+                for (let i = 0; i < count; i++) {
+                    const y = (h / 2) + (i - (count - 1) / 2) * 35;
+                    const nodeAlpha = isActive ? Math.min(1, (progress - phaseStart) / 0.15) : 0.15;
+
+                    // Glow for latent space (middle layer)
+                    if (li === 2 && isActive) {
+                        const glow = aCtx.createRadialGradient(x, y, 0, x, y, 25);
+                        glow.addColorStop(0, `rgba(255, 107, 107, ${nodeAlpha * 0.5})`);
+                        glow.addColorStop(1, 'rgba(255, 107, 107, 0)');
+                        aCtx.beginPath();
+                        aCtx.arc(x, y, 25, 0, Math.PI * 2);
+                        aCtx.fillStyle = glow;
+                        aCtx.fill();
+                    }
+
+                    aCtx.beginPath();
+                    aCtx.arc(x, y, 13, 0, Math.PI * 2);
+                    aCtx.fillStyle = isActive ? layerColors[li] + Math.floor(nodeAlpha * 200).toString(16).padStart(2, '0') : 'rgba(40,40,60,0.4)';
+                    aCtx.fill();
+                    aCtx.strokeStyle = layerColors[li] + (isActive ? 'aa' : '33');
+                    aCtx.lineWidth = 1.5;
+                    aCtx.stroke();
+
+                    // Value
+                    if (isActive) {
+                        const val = Math.sin(frame * 0.05 + i * 1.5 + li * 2) * 0.5 + 0.5;
+                        aCtx.fillStyle = '#fff';
+                        aCtx.font = '8px monospace';
+                        aCtx.textAlign = 'center';
+                        aCtx.textBaseline = 'middle';
+                        aCtx.fillText(val.toFixed(1), x, y);
+                    }
+                }
+
+                // Layer labels
+                aCtx.fillStyle = '#666';
+                aCtx.font = '10px sans-serif';
+                aCtx.textAlign = 'center';
+                const nameLines = layerNames[li].split('\n');
+                nameLines.forEach((line, idx) => {
+                    aCtx.fillText(line, x, 30 + idx * 14);
+                });
+                aCtx.fillText(`(${count})`, x, 30 + nameLines.length * 14);
+            });
+
+            // Input tokens on the left
+            tokens.forEach((token, i) => {
+                const y = (h / 2) + (i - (tokens.length - 1) / 2) * 35;
+                aCtx.fillStyle = progress > 0 ? '#0090ff' : '#444';
+                aCtx.font = '10px monospace';
+                aCtx.textAlign = 'right';
+                aCtx.fillText(token, 55, y + 4);
+            });
+
+            // Output tokens on the right
+            if (progress > 0.8) {
+                const outAlpha = (progress - 0.8) / 0.2;
+                tokens.forEach((token, i) => {
+                    const y = (h / 2) + (i - (tokens.length - 1) / 2) * 35;
+                    aCtx.fillStyle = `rgba(76, 175, 80, ${outAlpha})`;
+                    aCtx.font = '10px monospace';
+                    aCtx.textAlign = 'left';
+                    // Add some "noise" to show reconstruction isn't perfect
+                    aCtx.fillText(token, 80 + 4 * layerSpacing + 25, y + 4);
+                });
+            }
+
+            // Compression indicator
+            const bottleneckX = 80 + 2 * layerSpacing;
+            aCtx.fillStyle = '#ff6b6b';
+            aCtx.font = '10px sans-serif';
+            aCtx.textAlign = 'center';
+            aCtx.fillText(`${tokens.length} kata → ${latentDims} angka`, bottleneckX, h - 40);
+            aCtx.fillStyle = '#888';
+            aCtx.font = '9px sans-serif';
+            aCtx.fillText(`Rasio kompresi: ${(tokens.length / latentDims).toFixed(1)}x`, bottleneckX, h - 25);
+
+            // Animated data flow particles
+            if (progress < 1) {
+                const particlePhase = (frame % 30) / 30;
+                for (let l = 0; l < layers.length - 1; l++) {
+                    const phaseStart = l * 0.2;
+                    if (progress > phaseStart && progress < phaseStart + 0.25) {
+                        const x1 = 80 + l * layerSpacing + 15;
+                        const x2 = 80 + (l + 1) * layerSpacing - 15;
+                        const px = x1 + (x2 - x1) * particlePhase;
+                        const py = h / 2 + Math.sin(particlePhase * Math.PI * 2) * 20;
+
+                        aCtx.beginPath();
+                        aCtx.arc(px, py, 4, 0, Math.PI * 2);
+                        const g = aCtx.createRadialGradient(px, py, 0, px, py, 6);
+                        g.addColorStop(0, layerColors[l]);
+                        g.addColorStop(1, layerColors[l] + '00');
+                        aCtx.fillStyle = g;
+                        aCtx.fill();
+                    }
+                }
+            }
+
+            // Encoder / Decoder labels
+            aCtx.fillStyle = 'rgba(0, 144, 255, 0.15)';
+            aCtx.fillRect(30, 10, w / 2 - 30, 15);
+            aCtx.fillStyle = 'rgba(76, 175, 80, 0.15)';
+            aCtx.fillRect(w / 2, 10, w / 2 - 30, 15);
+
+            aCtx.fillStyle = '#0090ff';
+            aCtx.font = 'bold 10px sans-serif';
+            aCtx.textAlign = 'center';
+            aCtx.fillText('← ENCODER →', w / 4, 21);
+            aCtx.fillStyle = '#4caf50';
+            aCtx.fillText('← DECODER →', 3 * w / 4, 21);
+
+            frame++;
+            if (frame < 220) requestAnimationFrame(draw);
+            else {
+                document.getElementById('aeStatus').textContent =
+                    `"${text}" → dikompresi ke ${latentDims} dimensi latent space → direkonstruksi kembali. Model belajar fitur paling penting!`;
+            }
+        }
+        draw();
+    }
+
+    // ==================== Latent Space Animation ====================
+    const latCanvas = document.getElementById('latentCanvas');
+    const latCtx = latCanvas.getContext('2d');
+
+    function animateLatentSpace() {
+        const w = latCanvas.width, h = latCanvas.height;
+
+        const clusters = [
+            { label: 'Hewan', color: '#ff6b6b', words: ['kucing', 'anjing', 'burung', 'ikan', 'kelinci'], cx: 0.25, cy: 0.35 },
+            { label: 'Makanan', color: '#4caf50', words: ['nasi', 'roti', 'mie', 'sup', 'buah'], cx: 0.7, cy: 0.3 },
+            { label: 'Emosi', color: '#2196f3', words: ['senang', 'sedih', 'marah', 'takut', 'cinta'], cx: 0.3, cy: 0.75 },
+            { label: 'Tempat', color: '#ffd93d', words: ['rumah', 'sekolah', 'kantor', 'taman', 'masjid'], cx: 0.75, cy: 0.7 }
+        ];
+
+        let frame = 0;
+
+        function draw() {
+            latCtx.clearRect(0, 0, w, h);
+            const margin = 50;
+            const plotW = w - margin * 2;
+            const plotH = h - margin * 2;
+
+            // Background grid
+            latCtx.strokeStyle = 'rgba(255,255,255,0.03)';
+            latCtx.lineWidth = 0.5;
+            for (let i = 0; i <= 20; i++) {
+                latCtx.beginPath();
+                latCtx.moveTo(margin + i * plotW / 20, margin);
+                latCtx.lineTo(margin + i * plotW / 20, margin + plotH);
+                latCtx.stroke();
+                latCtx.beginPath();
+                latCtx.moveTo(margin, margin + i * plotH / 20);
+                latCtx.lineTo(margin + plotW, margin + i * plotH / 20);
+                latCtx.stroke();
+            }
+
+            // Title
+            latCtx.fillStyle = '#666';
+            latCtx.font = '13px sans-serif';
+            latCtx.textAlign = 'center';
+            latCtx.fillText('2D Latent Space - Kata-kata dikelompokkan berdasarkan makna', w / 2, 25);
+
+            // Draw clusters
+            clusters.forEach((cluster, ci) => {
+                const clusterAlpha = Math.min(1, (frame - ci * 15) / 30);
+                if (clusterAlpha <= 0) return;
+
+                const cx = margin + cluster.cx * plotW;
+                const cy = margin + cluster.cy * plotH;
+
+                // Cluster cloud
+                const cloudR = 60 + Math.sin(frame * 0.02 + ci) * 5;
+                const cloudGrad = latCtx.createRadialGradient(cx, cy, 0, cx, cy, cloudR);
+                cloudGrad.addColorStop(0, cluster.color + Math.floor(clusterAlpha * 30).toString(16).padStart(2, '0'));
+                cloudGrad.addColorStop(1, cluster.color + '00');
+                latCtx.beginPath();
+                latCtx.arc(cx, cy, cloudR, 0, Math.PI * 2);
+                latCtx.fillStyle = cloudGrad;
+                latCtx.fill();
+
+                // Cluster label
+                latCtx.fillStyle = cluster.color + Math.floor(clusterAlpha * 200).toString(16).padStart(2, '0');
+                latCtx.font = 'bold 12px sans-serif';
+                latCtx.textAlign = 'center';
+                latCtx.fillText(cluster.label, cx, cy - cloudR - 8);
+
+                // Words as points
+                cluster.words.forEach((word, wi) => {
+                    const wordAlpha = Math.min(1, (frame - ci * 15 - wi * 5 - 20) / 20);
+                    if (wordAlpha <= 0) return;
+
+                    const angle = (wi / cluster.words.length) * Math.PI * 2 + frame * 0.005;
+                    const dist = 25 + Math.sin(frame * 0.03 + wi * 2) * 10;
+                    const px = cx + Math.cos(angle) * dist;
+                    const py = cy + Math.sin(angle) * dist;
+
+                    // Point
+                    latCtx.beginPath();
+                    latCtx.arc(px, py, 4, 0, Math.PI * 2);
+                    latCtx.fillStyle = cluster.color + Math.floor(wordAlpha * 255).toString(16).padStart(2, '0');
+                    latCtx.fill();
+
+                    // Word label
+                    latCtx.fillStyle = `rgba(255, 255, 255, ${wordAlpha * 0.8})`;
+                    latCtx.font = '10px sans-serif';
+                    latCtx.fillText(word, px, py - 10);
+                });
+            });
+
+            // Axes
+            latCtx.strokeStyle = 'rgba(255,255,255,0.1)';
+            latCtx.lineWidth = 1;
+            latCtx.beginPath();
+            latCtx.moveTo(margin, margin + plotH);
+            latCtx.lineTo(margin + plotW, margin + plotH);
+            latCtx.stroke();
+            latCtx.beginPath();
+            latCtx.moveTo(margin, margin);
+            latCtx.lineTo(margin, margin + plotH);
+            latCtx.stroke();
+
+            latCtx.fillStyle = '#555';
+            latCtx.font = '10px sans-serif';
+            latCtx.textAlign = 'center';
+            latCtx.fillText('Latent Dimension 1', w / 2, h - 10);
+            latCtx.save();
+            latCtx.translate(15, h / 2);
+            latCtx.rotate(-Math.PI / 2);
+            latCtx.fillText('Latent Dimension 2', 0, 0);
+            latCtx.restore();
+
+            frame++;
+            if (frame < 200) requestAnimationFrame(draw);
+            else {
+                document.getElementById('latentStatus').textContent =
+                    'Latent space mengelompokkan data berdasarkan makna. Kata mirip → lokasi berdekatan!';
+            }
+        }
+        draw();
+    }
+
+    // Initial placeholders
+    eCtx.fillStyle = '#444';
+    eCtx.font = '14px sans-serif';
+    eCtx.textAlign = 'center';
+    eCtx.fillText('Klik "Visualisasi Embedding" untuk melihat bagaimana kata diubah menjadi vektor', embCanvas.width / 2, embCanvas.height / 2);
+
+    aCtx.fillStyle = '#444';
+    aCtx.font = '14px sans-serif';
+    aCtx.textAlign = 'center';
+    aCtx.fillText('Klik "Encode → Decode" untuk melihat proses autoencoder', aeCanvas.width / 2, aeCanvas.height / 2);
+
+    latCtx.fillStyle = '#444';
+    latCtx.font = '14px sans-serif';
+    latCtx.textAlign = 'center';
+    latCtx.fillText('Klik "Animasikan Latent Space" untuk visualisasi', latCanvas.width / 2, latCanvas.height / 2);
+    </script>
+</body>
+</html>

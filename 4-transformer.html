@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. Transformer - AI Simulator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; }
+        nav { background: rgba(15,15,30,0.95); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+        nav a { color: #888; text-decoration: none; font-size: 0.9em; transition: color 0.3s; }
+        nav a:hover { color: #7b2ff7; }
+        nav .brand { color: #fff; font-weight: bold; font-size: 1.1em; }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links .active { color: #b535f6; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; font-size: 2.2em; margin: 30px 0 10px; background: linear-gradient(135deg, #7b2ff7, #b535f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .page-desc { text-align: center; color: #888; margin-bottom: 30px; font-size: 1.05em; }
+        .section { background: rgba(20,20,40,0.8); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 25px; margin-bottom: 25px; }
+        .section h2 { font-size: 1.4em; margin-bottom: 15px; color: #b535f6; }
+        .section h3 { font-size: 1.1em; margin: 15px 0 10px; color: #d388ff; }
+        .section p, .section li { color: #aaa; line-height: 1.7; font-size: 0.95em; }
+        .section ul { padding-left: 20px; margin: 10px 0; }
+        .section li { margin-bottom: 5px; }
+        canvas { display: block; margin: 0 auto; border-radius: 12px; background: rgba(5,5,15,0.8); }
+        .controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 20px 0; align-items: center; }
+        .controls label { color: #aaa; font-size: 0.9em; }
+        input[type="text"] { background: rgba(30,30,60,0.8); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 0.9em; width: 350px; }
+        button { background: linear-gradient(135deg, #b535f6, #7b2ff7); color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-size: 0.95em; cursor: pointer; transition: transform 0.2s; font-weight: 600; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(181,53,246,0.3); }
+        button.alt { background: linear-gradient(135deg, #00d2ff, #0090ff); }
+        .status-bar { text-align: center; padding: 10px; font-size: 0.9em; color: #d388ff; min-height: 40px; }
+        .info-box { background: rgba(181,53,246,0.08); border-left: 3px solid #b535f6; padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 15px 0; font-size: 0.9em; color: #d4a8ff; line-height: 1.6; }
+        .formula { background: rgba(30,30,60,0.6); padding: 12px 20px; border-radius: 8px; font-family: 'Courier New', monospace; color: #d388ff; text-align: center; margin: 10px 0; font-size: 1em; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+        @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+        .next-page { display: flex; justify-content: space-between; margin-top: 40px; padding: 20px 0; }
+        .next-page a { display: inline-flex; align-items: center; gap: 8px; color: #7b2ff7; text-decoration: none; font-size: 1.05em; padding: 12px 24px; border: 1px solid rgba(123,47,247,0.3); border-radius: 12px; transition: all 0.3s; }
+        .next-page a:hover { background: rgba(123,47,247,0.1); border-color: rgba(123,47,247,0.6); }
+        .ref-box { background: rgba(40,40,70,0.4); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 12px 16px; margin-top: 20px; font-size: 0.82em; color: #777; line-height: 1.6; }
+        .ref-box strong { color: #999; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="brand">AI Simulator</a>
+        <div class="nav-links">
+            <a href="1-neural-network.html">1. NN</a>
+            <a href="2-rnn.html">2. RNN</a>
+            <a href="3-autoencoder.html">3. AE</a>
+            <a href="4-transformer.html" class="active">4. Transformer</a>
+            <a href="5-bert.html">5. BERT</a>
+            <a href="6-gpt.html">6. GPT</a>
+            <a href="7-llm-pipeline.html">7. LLM</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Transformer Architecture</h1>
+        <p class="page-desc">"Attention Is All You Need" - Arsitektur revolusioner yang menjadi fondasi semua model AI modern</p>
+
+        <!-- Section -1: Neuron-Edge Detail View -->
+        <div class="section">
+            <h2>Transformer pada Level Neuron & Edge</h2>
+            <p>Sebelum melihat diagram high-level, mari kita pahami: di dalam setiap blok Transformer, sebenarnya ada <strong>neuron-neuron yang terhubung dengan edge (koneksi berbobot)</strong> - sama seperti neural network biasa! Klik tombol untuk melihat data mengalir melalui setiap neuron.</p>
+
+            <canvas id="neuronDetailCanvas" width="950" height="580"></canvas>
+            <div class="controls">
+                <label>Kalimat:</label>
+                <input type="text" id="neuronInput" value="kucing duduk di meja" style="width:250px">
+                <button onclick="animateNeuronDetail()">Animasi Neuron-Level</button>
+                <button class="alt" onclick="animateNeuronDetail('slow')">Perlahan (Step-by-step)</button>
+            </div>
+            <div class="status-bar" id="neuronDetailStatus">Klik tombol untuk melihat alur data melalui neuron di dalam Transformer</div>
+
+            <div class="info-box">
+                <strong>Apa yang Anda lihat di atas:</strong><br>
+                - Setiap <strong>lingkaran</strong> = 1 neuron (unit komputasi)<br>
+                - Setiap <strong>garis</strong> = 1 edge/koneksi dengan bobot (weight)<br>
+                - <strong>Warna garis</strong>: biru = bobot positif, merah = bobot negatif<br>
+                - <strong>Tebal garis</strong> = besarnya bobot<br>
+                - <strong>Titik bergerak</strong> = sinyal data yang mengalir<br><br>
+                Blok "Self-Attention" dan "Feed-Forward" yang terlihat di paper sebenarnya adalah <strong>kumpulan neuron-neuron ini</strong>, hanya digambar sebagai kotak untuk menyederhanakan!
+            </div>
+        </div>
+
+        <!-- Section 0: Positional Encoding -->
+        <div class="section">
+            <h2>0. Input: Tokenization + Embedding + Positional Encoding</h2>
+            <p>Sebelum masuk ke Transformer, input teks harus melalui 3 tahap persiapan:</p>
+
+            <canvas id="inputCanvas" width="900" height="380"></canvas>
+            <div class="controls">
+                <label>Kalimat:</label>
+                <input type="text" id="inputText" value="kucing duduk di atas meja">
+                <button onclick="animateInput()">Proses Input</button>
+            </div>
+            <div class="status-bar" id="inputStatus"></div>
+
+            <div class="grid-3">
+                <div class="info-box">
+                    <strong>1. Tokenization</strong><br>
+                    Memecah teks menjadi token (bisa kata, subword, atau karakter). Setiap token diberi ID unik dari vocabulary.
+                </div>
+                <div class="info-box">
+                    <strong>2. Token Embedding</strong><br>
+                    Setiap token ID diubah menjadi vector berdimensi tinggi (misal 512 dimensi). Vector ini awalnya random, lalu dipelajari saat training.
+                </div>
+                <div class="info-box">
+                    <strong>3. Positional Encoding</strong><br>
+                    Karena Transformer memproses semua token sekaligus (paralel, bukan sekuensial seperti RNN), kita perlu menambahkan informasi posisi agar model tahu urutan kata.
+                </div>
+            </div>
+
+            <div class="formula">
+                PE(pos, 2i) = sin(pos / 10000^(2i/d_model))<br>
+                PE(pos, 2i+1) = cos(pos / 10000^(2i/d_model))
+            </div>
+        </div>
+
+        <!-- Section 1: Query, Key, Value -->
+        <div class="section">
+            <h2>1. Self-Attention: Query, Key, Value (Q, K, V)</h2>
+            <p>Ini adalah inti dari Transformer! Self-Attention memungkinkan setiap kata "memperhatikan" semua kata lain dalam kalimat untuk memahami konteks.</p>
+
+            <h3>Analogi: Perpustakaan</h3>
+            <p>Bayangkan Anda di perpustakaan mencari informasi:</p>
+            <ul>
+                <li><strong>Query (Q) = Pertanyaan Anda:</strong> "Saya ingin tahu tentang kucing" - apa yang sedang Anda cari</li>
+                <li><strong>Key (K) = Judul/Label buku:</strong> Setiap buku punya label yang menjelaskan isinya</li>
+                <li><strong>Value (V) = Isi buku:</strong> Informasi sebenarnya yang terkandung dalam buku</li>
+            </ul>
+            <p style="margin-top: 10px;">Anda mencocokkan <strong>Query</strong> Anda dengan semua <strong>Key</strong>. Buku yang judulnya paling cocok mendapat skor tinggi, lalu Anda membaca <strong>Value</strong> (isi) dari buku-buku tersebut secara proporsional.</p>
+
+            <canvas id="qkvCanvas" width="900" height="520"></canvas>
+            <div class="controls">
+                <label>Kalimat:</label>
+                <input type="text" id="qkvInput" value="kucing hitam duduk di atas meja">
+                <button onclick="animateQKV()">Animasi Q, K, V</button>
+                <button class="alt" onclick="animateAttention()">Hitung Attention</button>
+            </div>
+            <div class="status-bar" id="qkvStatus"></div>
+
+            <div class="formula">
+                Attention(Q, K, V) = softmax( Q * K^T / sqrt(d_k) ) * V
+            </div>
+
+            <div class="grid-2">
+                <div class="info-box">
+                    <strong>Langkah-langkah Self-Attention:</strong><br>
+                    1. Setiap token embedding dikalikan dengan 3 matriks weight (W_Q, W_K, W_V) untuk menghasilkan Q, K, V<br>
+                    2. Hitung skor: Q * K^T (seberapa cocok query dengan setiap key)<br>
+                    3. Scale: bagi dengan sqrt(d_k) agar gradient stabil<br>
+                    4. Softmax: ubah skor jadi probabilitas (0-1, total=1)<br>
+                    5. Kalikan probabilitas dengan V untuk mendapat output berbobot
+                </div>
+                <div class="info-box">
+                    <strong>Mengapa ini powerful?</strong><br>
+                    Dengan self-attention, kata "duduk" bisa langsung "melihat" kata "kucing" meski terpisah jauh. Berbeda dengan RNN yang harus melewati kata-kata di antaranya.<br><br>
+                    Setiap kata menghasilkan representasi baru yang sudah mengandung konteks dari seluruh kalimat!
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Multi-Head Attention -->
+        <div class="section">
+            <h2>2. Multi-Head Attention</h2>
+            <p>Satu attention head mungkin hanya menangkap satu jenis hubungan. Multi-head attention menjalankan beberapa attention secara paralel, masing-masing menangkap aspek berbeda.</p>
+
+            <canvas id="multiheadCanvas" width="900" height="400"></canvas>
+            <div class="controls">
+                <label>Kalimat:</label>
+                <input type="text" id="mhInput" value="dia makan nasi karena dia lapar">
+                <button onclick="animateMultiHead()">Animasi Multi-Head</button>
+            </div>
+            <div class="status-bar" id="mhStatus"></div>
+
+            <div class="info-box">
+                <strong>Contoh: "dia makan nasi karena dia lapar"</strong><br>
+                - <strong>Head 1 (Syntax):</strong> "dia" (subjek) → "makan" (predikat) → "nasi" (objek)<br>
+                - <strong>Head 2 (Coreference):</strong> "dia" pertama ↔ "dia" kedua (merujuk orang yang sama)<br>
+                - <strong>Head 3 (Causality):</strong> "makan" ← "karena" ← "lapar" (hubungan sebab-akibat)<br>
+                - <strong>Head 4 (Semantic):</strong> "makan" ↔ "nasi" ↔ "lapar" (topik makanan)<br><br>
+                Hasil dari semua head digabung (concatenate) lalu diproyeksikan kembali.
+            </div>
+
+            <div class="formula">
+                MultiHead(Q,K,V) = Concat(head_1, ..., head_h) * W_O<br>
+                where head_i = Attention(Q*W_Q_i, K*W_K_i, V*W_V_i)
+            </div>
+        </div>
+
+        <!-- Section 3: Full Architecture -->
+        <div class="section">
+            <h2>3. Arsitektur Lengkap: Encoder-Decoder Transformer</h2>
+            <p>Transformer lengkap terdiri dari tumpukan (stack) encoder layers dan decoder layers. Setiap layer memiliki multi-head attention dan feed-forward network.</p>
+
+            <canvas id="archCanvas" width="900" height="550"></canvas>
+            <div class="controls">
+                <button onclick="animateArchitecture()">Animasi Arsitektur Lengkap</button>
+            </div>
+            <div class="status-bar" id="archStatus"></div>
+
+            <div class="info-box">
+                <strong>Setiap Encoder Layer terdiri dari:</strong><br>
+                1. Multi-Head Self-Attention + Add & Norm (residual connection + layer normalization)<br>
+                2. Feed-Forward Network + Add & Norm<br><br>
+                <strong>Setiap Decoder Layer terdiri dari:</strong><br>
+                1. Masked Multi-Head Self-Attention + Add & Norm (mask agar tidak melihat token masa depan)<br>
+                2. Multi-Head Cross-Attention + Add & Norm (attend ke output encoder)<br>
+                3. Feed-Forward Network + Add & Norm<br><br>
+                Paper asli menggunakan 6 layer encoder + 6 layer decoder, d_model=512, 8 attention heads.
+            </div>
+        </div>
+
+        <div class="ref-box">
+            <strong>Referensi:</strong><br>
+            [1] A. Vaswani et al., "Attention is all you need," in <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, vol. 30, 2017, pp. 5998-6008.<br>
+            [2] J. L. Ba, J. R. Kiros, and G. E. Hinton, "Layer normalization," <em>arXiv preprint arXiv:1607.06450</em>, 2016.<br>
+            [3] K. He, X. Zhang, S. Ren, and J. Sun, "Deep residual learning for image recognition," in <em>Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)</em>, 2016, pp. 770-778.<br>
+            <a href="references.html" style="color: #b535f6;">Lihat semua referensi →</a>
+        </div>
+
+        <div class="next-page">
+            <a href="3-autoencoder.html">&#8592; Autoencoder</a>
+            <a href="5-bert.html">Selanjutnya: BERT &#8594;</a>
+        </div>
+    </div>
+
+    <script>
+    // ==================== Neuron-Edge Detail Animation ====================
+    const ndCanvas = document.getElementById('neuronDetailCanvas');
+    const ndCtx = ndCanvas.getContext('2d');
+
+    function animateNeuronDetail(speed) {
+        const text = document.getElementById('neuronInput').value.trim();
+        if (!text) return;
+        const tokens = text.split(/\s+/).slice(0, 5);
+        const w = ndCanvas.width, h = ndCanvas.height;
+        const slow = speed === 'slow';
+        let frame = 0;
+        const totalFrames = slow ? 600 : 350;
+        let signals = [];
+
+        // Network architecture: define neuron positions for each layer
+        const n = tokens.length;
+        const layers = {
+            input:    { neurons: n, x: 55,  label: 'Input\nEmbedding', color: '#888888' },
+            wq:       { neurons: n, x: 155, label: 'W_Q\n(Linear)', color: '#ff6b6b' },
+            wk:       { neurons: n, x: 155, label: 'W_K\n(Linear)', color: '#4caf50', yOff: 0 },
+            wv:       { neurons: n, x: 155, label: 'W_V\n(Linear)', color: '#2196f3', yOff: 0 },
+            attnOut:  { neurons: n, x: 385, label: 'Attention\nOutput', color: '#e040fb' },
+            addNorm1: { neurons: n, x: 485, label: 'Add &\nNorm', color: '#ff9800' },
+            ffn1:     { neurons: Math.min(n * 2, 8), x: 595, label: 'FFN\nLayer 1', color: '#00bcd4' },
+            ffn2:     { neurons: n, x: 715, label: 'FFN\nLayer 2', color: '#00bcd4' },
+            addNorm2: { neurons: n, x: 825, label: 'Add &\nNorm', color: '#ff9800' },
+            output:   { neurons: n, x: 920, label: 'Output', color: '#ffd93d' }
+        };
+
+        // Compute y positions
+        function neuronY(count, idx, section) {
+            let baseY, range;
+            if (section === 'q') { baseY = 80; range = 120; }
+            else if (section === 'k') { baseY = 220; range = 120; }
+            else if (section === 'v') { baseY = 360; range = 120; }
+            else { baseY = 120; range = 340; }
+            const spacing = range / (count + 1);
+            return baseY + spacing * (idx + 1);
+        }
+
+        // Pre-generate random weights for visual
+        const rng = (seed) => { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; };
+        const rand = rng(42);
+        const weights = {};
+        function getWeight(from, to) {
+            const key = `${from}-${to}`;
+            if (!weights[key]) weights[key] = (rand() - 0.5) * 2;
+            return weights[key];
+        }
+
+        // Define connections between layers (which layer connects to which)
+        const connections = [
+            { from: 'input', to: 'wq', fromSec: 'main', toSec: 'q', label: 'Q projection' },
+            { from: 'input', to: 'wk', fromSec: 'main', toSec: 'k', label: 'K projection' },
+            { from: 'input', to: 'wv', fromSec: 'main', toSec: 'v', label: 'V projection' },
+            { from: 'attnOut', to: 'addNorm1', fromSec: 'main', toSec: 'main', label: '' },
+            { from: 'addNorm1', to: 'ffn1', fromSec: 'main', toSec: 'main', label: 'FFN expand' },
+            { from: 'ffn1', to: 'ffn2', fromSec: 'main', toSec: 'main', label: 'FFN contract' },
+            { from: 'ffn2', to: 'addNorm2', fromSec: 'main', toSec: 'main', label: '' },
+            { from: 'addNorm2', to: 'output', fromSec: 'main', toSec: 'main', label: '' }
+        ];
+
+        // Phase timing
+        const phases = slow
+            ? [0, 80, 160, 240, 310, 370, 430, 480, 530, 570]
+            : [0, 35, 70, 105, 140, 175, 210, 245, 280, 320];
+
+        function getPhase() {
+            for (let i = phases.length - 1; i >= 0; i--) {
+                if (frame >= phases[i]) return i;
+            }
+            return 0;
+        }
+
+        function drawNeuron(x, y, radius, color, alpha, value, glow) {
+            if (glow) {
+                const g = ndCtx.createRadialGradient(x, y, 0, x, y, radius * 2.5);
+                g.addColorStop(0, color + Math.floor(alpha * 60).toString(16).padStart(2, '0'));
+                g.addColorStop(1, color + '00');
+                ndCtx.beginPath();
+                ndCtx.arc(x, y, radius * 2.5, 0, Math.PI * 2);
+                ndCtx.fillStyle = g;
+                ndCtx.fill();
+            }
+            ndCtx.beginPath();
+            ndCtx.arc(x, y, radius, 0, Math.PI * 2);
+            const brightness = 0.3 + (value || 0) * 0.5;
+            ndCtx.fillStyle = color + Math.floor(alpha * brightness * 255).toString(16).padStart(2, '0');
+            ndCtx.fill();
+            ndCtx.strokeStyle = color + Math.floor(alpha * 200).toString(16).padStart(2, '0');
+            ndCtx.lineWidth = 1.5;
+            ndCtx.stroke();
+        }
+
+        function drawEdge(x1, y1, x2, y2, weight, alpha) {
+            const absW = Math.abs(weight);
+            ndCtx.beginPath();
+            ndCtx.moveTo(x1, y1);
+            ndCtx.lineTo(x2, y2);
+            const edgeColor = weight > 0 ? `rgba(100, 180, 255, ${alpha * absW * 0.4})` : `rgba(255, 100, 100, ${alpha * absW * 0.4})`;
+            ndCtx.strokeStyle = edgeColor;
+            ndCtx.lineWidth = 0.3 + absW * 1.5;
+            ndCtx.stroke();
+        }
+
+        function draw() {
+            ndCtx.clearRect(0, 0, w, h);
+            const phase = getPhase();
+
+            // Background labels for Q/K/V sections
+            if (phase >= 1) {
+                const secAlpha = Math.min(1, (frame - phases[1]) / 30) * 0.08;
+                ndCtx.fillStyle = `rgba(255, 107, 107, ${secAlpha})`;
+                ndCtx.fillRect(100, 55, 200, 140);
+                ndCtx.fillStyle = `rgba(76, 175, 80, ${secAlpha})`;
+                ndCtx.fillRect(100, 195, 200, 140);
+                ndCtx.fillStyle = `rgba(33, 150, 243, ${secAlpha})`;
+                ndCtx.fillRect(100, 335, 200, 140);
+
+                const labelAlpha = Math.min(1, (frame - phases[1]) / 30) * 0.5;
+                ndCtx.font = 'bold 11px sans-serif';
+                ndCtx.textAlign = 'left';
+                ndCtx.fillStyle = `rgba(255, 107, 107, ${labelAlpha})`;
+                ndCtx.fillText('Query (Q)', 105, 72);
+                ndCtx.fillStyle = `rgba(76, 175, 80, ${labelAlpha})`;
+                ndCtx.fillText('Key (K)', 105, 212);
+                ndCtx.fillStyle = `rgba(33, 150, 243, ${labelAlpha})`;
+                ndCtx.fillText('Value (V)', 105, 352);
+            }
+
+            // Attention box
+            if (phase >= 2) {
+                const aAlpha = Math.min(1, (frame - phases[2]) / 30) * 0.06;
+                ndCtx.fillStyle = `rgba(224, 64, 251, ${aAlpha})`;
+                ndCtx.fillRect(300, 55, 100, 420);
+                ndCtx.fillStyle = `rgba(224, 64, 251, ${Math.min(1, (frame - phases[2]) / 30) * 0.4})`;
+                ndCtx.font = '10px sans-serif';
+                ndCtx.textAlign = 'center';
+                ndCtx.fillText('Attention', 350, 48);
+                ndCtx.fillText('Q·K^T → softmax → ×V', 350, 490);
+            }
+
+            // FFN box
+            if (phase >= 5) {
+                const fAlpha = Math.min(1, (frame - phases[5]) / 30) * 0.05;
+                ndCtx.fillStyle = `rgba(0, 188, 212, ${fAlpha})`;
+                ndCtx.fillRect(545, 55, 220, 420);
+                ndCtx.fillStyle = `rgba(0, 188, 212, ${Math.min(1, (frame - phases[5]) / 30) * 0.4})`;
+                ndCtx.font = '10px sans-serif';
+                ndCtx.textAlign = 'center';
+                ndCtx.fillText('Feed-Forward Network', 655, 48);
+            }
+
+            // ===== DRAW NEURONS AND EDGES PER PHASE =====
+
+            // Phase 0: Input neurons
+            const inputAlpha = Math.min(1, frame / 20);
+            for (let i = 0; i < n; i++) {
+                const y = neuronY(n, i, 'main');
+                drawNeuron(layers.input.x, y, 14, layers.input.color, inputAlpha, 0.7, phase === 0);
+                ndCtx.fillStyle = `rgba(255,255,255, ${inputAlpha * 0.8})`;
+                ndCtx.font = '9px monospace';
+                ndCtx.textAlign = 'right';
+                ndCtx.fillText(tokens[i], layers.input.x - 20, y + 3);
+            }
+            ndCtx.fillStyle = `rgba(136,136,136, ${inputAlpha * 0.6})`;
+            ndCtx.font = '9px sans-serif';
+            ndCtx.textAlign = 'center';
+            ndCtx.fillText('Input', layers.input.x, 500);
+            ndCtx.fillText('Embed', layers.input.x, 512);
+
+            // Phase 1: Q, K, V projections (neurons + edges)
+            if (phase >= 1) {
+                const qkvAlpha = Math.min(1, (frame - phases[1]) / 30);
+                ['q', 'k', 'v'].forEach((sec, si) => {
+                    const layerKey = si === 0 ? 'wq' : si === 1 ? 'wk' : 'wv';
+                    const layer = layers[layerKey];
+                    const x = layer.x + si * 55;
+
+                    // Edges from input to Q/K/V
+                    for (let i = 0; i < n; i++) {
+                        const iy = neuronY(n, i, 'main');
+                        for (let j = 0; j < n; j++) {
+                            const jy = neuronY(n, j, sec);
+                            const weight = getWeight(`in${i}`, `${sec}${j}`);
+                            drawEdge(layers.input.x + 14, iy, x - 12, jy, weight, qkvAlpha * 0.6);
+                        }
+                    }
+
+                    // Q/K/V neurons
+                    for (let j = 0; j < n; j++) {
+                        const jy = neuronY(n, j, sec);
+                        const val = Math.abs(Math.sin(j * 2.1 + si * 3));
+                        drawNeuron(x, jy, 12, layer.color, qkvAlpha, val, frame - phases[1] < 40);
+                        ndCtx.fillStyle = `rgba(255,255,255, ${qkvAlpha * 0.5})`;
+                        ndCtx.font = '7px monospace';
+                        ndCtx.textAlign = 'center';
+                        ndCtx.fillText(val.toFixed(2), x, jy + 3);
+                    }
+
+                    ndCtx.fillStyle = layer.color + Math.floor(qkvAlpha * 180).toString(16).padStart(2, '0');
+                    ndCtx.font = '9px sans-serif';
+                    ndCtx.textAlign = 'center';
+                    ndCtx.fillText(sec.toUpperCase(), x, 500);
+                });
+            }
+
+            // Phase 2-3: Attention computation (Q·K connections + output)
+            if (phase >= 2) {
+                const attnAlpha = Math.min(1, (frame - phases[2]) / 35);
+                const qx = layers.wq.x;
+                const kx = layers.wk.x + 55;
+                const vx = layers.wv.x + 110;
+                const outX = 350;
+
+                // Draw Q·K attention arcs
+                for (let i = 0; i < n; i++) {
+                    const qy = neuronY(n, i, 'q');
+                    for (let j = 0; j < n; j++) {
+                        const ky = neuronY(n, j, 'k');
+                        const score = Math.exp(-Math.abs(i - j)) / n;
+                        ndCtx.beginPath();
+                        ndCtx.moveTo(qx + 12, qy);
+                        ndCtx.quadraticCurveTo(outX - 30, (qy + ky) / 2, kx + 12, ky);
+                        ndCtx.strokeStyle = `rgba(224, 64, 251, ${attnAlpha * score * 2})`;
+                        ndCtx.lineWidth = score * 4;
+                        ndCtx.stroke();
+                    }
+                }
+
+                // Attention output neurons
+                if (phase >= 3) {
+                    const outAlpha = Math.min(1, (frame - phases[3]) / 30);
+                    // Edges from V to attention output
+                    for (let i = 0; i < n; i++) {
+                        const vy = neuronY(n, i, 'v');
+                        for (let j = 0; j < n; j++) {
+                            const oy = neuronY(n, j, 'main');
+                            const weight = getWeight(`v${i}`, `ao${j}`);
+                            drawEdge(vx + 12, vy, layers.attnOut.x - 12, oy, weight, outAlpha * 0.4);
+                        }
+                    }
+
+                    for (let i = 0; i < n; i++) {
+                        const oy = neuronY(n, i, 'main');
+                        const val = Math.abs(Math.sin(i * 1.7 + 5));
+                        drawNeuron(layers.attnOut.x, oy, 12, layers.attnOut.color, outAlpha, val, frame - phases[3] < 35);
+                    }
+                    ndCtx.fillStyle = `rgba(224, 64, 251, ${outAlpha * 0.6})`;
+                    ndCtx.font = '9px sans-serif';
+                    ndCtx.textAlign = 'center';
+                    ndCtx.fillText('Attn Out', layers.attnOut.x, 500);
+                }
+            }
+
+            // Phase 4: Add & Norm 1
+            if (phase >= 4) {
+                const anAlpha = Math.min(1, (frame - phases[4]) / 25);
+                // Edges
+                for (let i = 0; i < n; i++) {
+                    const ay = neuronY(n, i, 'main');
+                    drawEdge(layers.attnOut.x + 12, ay, layers.addNorm1.x - 12, ay, 0.8, anAlpha * 0.5);
+                }
+                // Residual connection from input
+                for (let i = 0; i < n; i++) {
+                    const iy = neuronY(n, i, 'main');
+                    ndCtx.setLineDash([4, 4]);
+                    ndCtx.beginPath();
+                    ndCtx.moveTo(layers.input.x, iy - 16);
+                    ndCtx.lineTo(layers.input.x, 32);
+                    ndCtx.lineTo(layers.addNorm1.x, 32);
+                    ndCtx.lineTo(layers.addNorm1.x, iy - 16);
+                    ndCtx.strokeStyle = `rgba(255, 180, 0, ${anAlpha * 0.2})`;
+                    ndCtx.lineWidth = 1;
+                    ndCtx.stroke();
+                    ndCtx.setLineDash([]);
+                }
+                for (let i = 0; i < n; i++) {
+                    const y = neuronY(n, i, 'main');
+                    drawNeuron(layers.addNorm1.x, y, 11, layers.addNorm1.color, anAlpha, 0.6, false);
+                }
+                ndCtx.fillStyle = `rgba(255, 152, 0, ${anAlpha * 0.6})`;
+                ndCtx.font = '8px sans-serif';
+                ndCtx.textAlign = 'center';
+                ndCtx.fillText('Add&Norm', layers.addNorm1.x, 500);
+                ndCtx.fillStyle = `rgba(255, 180, 0, ${anAlpha * 0.4})`;
+                ndCtx.fillText('+ residual', layers.addNorm1.x, 512);
+            }
+
+            // Phase 5-6: FFN Layer 1 (expand) + Layer 2 (contract)
+            if (phase >= 5) {
+                const ffnAlpha = Math.min(1, (frame - phases[5]) / 30);
+                const nFFN = layers.ffn1.neurons;
+                // Edges: addNorm1 → FFN1
+                for (let i = 0; i < n; i++) {
+                    const iy = neuronY(n, i, 'main');
+                    for (let j = 0; j < nFFN; j++) {
+                        const jy = neuronY(nFFN, j, 'main');
+                        const wt = getWeight(`an1_${i}`, `ffn1_${j}`);
+                        drawEdge(layers.addNorm1.x + 12, iy, layers.ffn1.x - 12, jy, wt, ffnAlpha * 0.35);
+                    }
+                }
+                // FFN1 neurons
+                for (let j = 0; j < nFFN; j++) {
+                    const jy = neuronY(nFFN, j, 'main');
+                    drawNeuron(layers.ffn1.x, jy, 10, layers.ffn1.color, ffnAlpha, Math.random() * 0.5 + 0.3, frame - phases[5] < 35);
+                }
+                ndCtx.fillStyle = `rgba(0, 188, 212, ${ffnAlpha * 0.6})`;
+                ndCtx.font = '8px sans-serif';
+                ndCtx.textAlign = 'center';
+                ndCtx.fillText('FFN-1', layers.ffn1.x, 500);
+                ndCtx.fillText('(expand)', layers.ffn1.x, 512);
+            }
+            if (phase >= 6) {
+                const ff2Alpha = Math.min(1, (frame - phases[6]) / 30);
+                const nFFN = layers.ffn1.neurons;
+                for (let i = 0; i < nFFN; i++) {
+                    const iy = neuronY(nFFN, i, 'main');
+                    for (let j = 0; j < n; j++) {
+                        const jy = neuronY(n, j, 'main');
+                        const wt = getWeight(`ffn1_${i}`, `ffn2_${j}`);
+                        drawEdge(layers.ffn1.x + 10, iy, layers.ffn2.x - 12, jy, wt, ff2Alpha * 0.35);
+                    }
+                }
+                for (let j = 0; j < n; j++) {
+                    const jy = neuronY(n, j, 'main');
+                    drawNeuron(layers.ffn2.x, jy, 10, layers.ffn2.color, ff2Alpha, 0.6, frame - phases[6] < 30);
+                }
+                ndCtx.fillStyle = `rgba(0, 188, 212, ${ff2Alpha * 0.6})`;
+                ndCtx.font = '8px sans-serif';
+                ndCtx.textAlign = 'center';
+                ndCtx.fillText('FFN-2', layers.ffn2.x, 500);
+                ndCtx.fillText('(contract)', layers.ffn2.x, 512);
+            }
+
+            // Phase 7: Add & Norm 2
+            if (phase >= 7) {
+                const an2Alpha = Math.min(1, (frame - phases[7]) / 25);
+                for (let i = 0; i < n; i++) {
+                    const y = neuronY(n, i, 'main');
+                    drawEdge(layers.ffn2.x + 10, y, layers.addNorm2.x - 12, y, 0.8, an2Alpha * 0.5);
+                }
+                // Residual from addNorm1
+                ndCtx.setLineDash([4, 4]);
+                ndCtx.beginPath();
+                ndCtx.moveTo(layers.addNorm1.x, 525);
+                ndCtx.lineTo(layers.addNorm2.x, 525);
+                ndCtx.lineTo(layers.addNorm2.x, 500);
+                ndCtx.strokeStyle = `rgba(255, 180, 0, ${an2Alpha * 0.25})`;
+                ndCtx.lineWidth = 1;
+                ndCtx.stroke();
+                ndCtx.setLineDash([]);
+                ndCtx.fillStyle = `rgba(255, 180, 0, ${an2Alpha * 0.35})`;
+                ndCtx.font = '8px sans-serif';
+                ndCtx.textAlign = 'center';
+                ndCtx.fillText('+ residual', (layers.addNorm1.x + layers.addNorm2.x) / 2, 535);
+
+                for (let i = 0; i < n; i++) {
+                    const y = neuronY(n, i, 'main');
+                    drawNeuron(layers.addNorm2.x, y, 11, layers.addNorm2.color, an2Alpha, 0.6, false);
+                }
+                ndCtx.fillStyle = `rgba(255, 152, 0, ${an2Alpha * 0.6})`;
+                ndCtx.font = '8px sans-serif';
+                ndCtx.fillText('Add&Norm', layers.addNorm2.x, 500);
+            }
+
+            // Phase 8: Output
+            if (phase >= 8) {
+                const outAlpha = Math.min(1, (frame - phases[8]) / 25);
+                for (let i = 0; i < n; i++) {
+                    const y = neuronY(n, i, 'main');
+                    drawEdge(layers.addNorm2.x + 12, y, layers.output.x - 14, y, 0.8, outAlpha * 0.5);
+                }
+                for (let i = 0; i < n; i++) {
+                    const y = neuronY(n, i, 'main');
+                    drawNeuron(layers.output.x, y, 14, layers.output.color, outAlpha, 0.9, true);
+                    ndCtx.fillStyle = `rgba(255, 217, 61, ${outAlpha * 0.7})`;
+                    ndCtx.font = '9px monospace';
+                    ndCtx.textAlign = 'left';
+                    ndCtx.fillText(tokens[i] + "'", layers.output.x + 20, y + 3);
+                }
+                ndCtx.fillStyle = `rgba(255, 217, 61, ${outAlpha * 0.7})`;
+                ndCtx.font = '9px sans-serif';
+                ndCtx.textAlign = 'center';
+                ndCtx.fillText('Output', layers.output.x, 500);
+            }
+
+            // Animated signal particles flowing through network
+            if (frame % (slow ? 6 : 3) === 0 && phase > 0 && phase < 9) {
+                const fromLayers = [
+                    [layers.input.x, 'main'],
+                    [layers.wq.x, 'q'], [layers.wv.x + 110, 'v'],
+                    [layers.attnOut.x, 'main'],
+                    [layers.addNorm1.x, 'main'],
+                    [layers.ffn1.x, 'main'],
+                    [layers.ffn2.x, 'main'],
+                    [layers.addNorm2.x, 'main']
+                ];
+                const toLayers = [
+                    [layers.wq.x, 'q'],
+                    [350, 'main'], [layers.attnOut.x, 'main'],
+                    [layers.addNorm1.x, 'main'],
+                    [layers.ffn1.x, 'main'],
+                    [layers.ffn1.x, 'main'],
+                    [layers.addNorm2.x, 'main'],
+                    [layers.output.x, 'main']
+                ];
+                if (phase - 1 < fromLayers.length) {
+                    const fIdx = Math.floor(Math.random() * n);
+                    const fl = fromLayers[phase - 1];
+                    const tl = toLayers[phase - 1];
+                    signals.push({
+                        x: fl[0], y: neuronY(n, fIdx, fl[1]),
+                        tx: tl[0], ty: neuronY(n, Math.floor(Math.random() * n), tl[1]),
+                        progress: 0, speed: slow ? 0.025 : 0.05,
+                        color: ['#888', '#ff6b6b', '#2196f3', '#e040fb', '#ff9800', '#00bcd4', '#00bcd4', '#ff9800', '#ffd93d'][phase]
+                    });
+                }
+            }
+
+            // Draw and update signals
+            signals = signals.filter(s => s.progress <= 1);
+            signals.forEach(s => {
+                s.progress += s.speed;
+                const sx = s.x + (s.tx - s.x) * s.progress;
+                const sy = s.y + (s.ty - s.y) * s.progress;
+                ndCtx.beginPath();
+                ndCtx.arc(sx, sy, 4, 0, Math.PI * 2);
+                const g = ndCtx.createRadialGradient(sx, sy, 0, sx, sy, 6);
+                g.addColorStop(0, s.color);
+                g.addColorStop(1, s.color + '00');
+                ndCtx.fillStyle = g;
+                ndCtx.fill();
+            });
+
+            // Phase label
+            const phaseNames = ['Input Embedding', 'Q/K/V Projection', 'Q·K Attention', 'Attention × V', 'Add & Norm (1)', 'FFN Layer 1', 'FFN Layer 2', 'Add & Norm (2)', 'Output'];
+            if (phase < phaseNames.length) {
+                ndCtx.fillStyle = '#b535f6';
+                ndCtx.font = 'bold 13px sans-serif';
+                ndCtx.textAlign = 'center';
+                ndCtx.fillText(`Step ${phase + 1}: ${phaseNames[phase]}`, w / 2, h - 15);
+            }
+
+            // High-level mapping hint
+            ndCtx.fillStyle = 'rgba(200, 200, 200, 0.3)';
+            ndCtx.font = '9px sans-serif';
+            ndCtx.textAlign = 'center';
+            ndCtx.fillText('Setiap blok yang Anda lihat di paper = kumpulan neuron + edge di atas', w / 2, h - 2);
+
+            frame++;
+            if (frame < totalFrames) {
+                requestAnimationFrame(draw);
+            } else {
+                document.getElementById('neuronDetailStatus').textContent =
+                    `Selesai! ${tokens.length} token melewati semua neuron: Input → Q/K/V → Attention → Add&Norm → FFN → Add&Norm → Output. Ini SATU Transformer layer!`;
+            }
+        }
+
+        signals = [];
+        document.getElementById('neuronDetailStatus').textContent = slow ? 'Step-by-step mode: setiap fase ditampilkan perlahan...' : 'Memproses data melalui neuron-neuron Transformer...';
+        draw();
+    }
+
+    // ==================== Input Pipeline Animation ====================
+    const inputCanvas = document.getElementById('inputCanvas');
+    const iCtx = inputCanvas.getContext('2d');
+
+    function animateInput() {
+        const text = document.getElementById('inputText').value.trim();
+        if (!text) return;
+        const tokens = text.split(/\s+/);
+        const w = inputCanvas.width, h = inputCanvas.height;
+        let frame = 0;
+
+        function draw() {
+            iCtx.clearRect(0, 0, w, h);
+            const tokenW = Math.min(100, (w - 80) / tokens.length);
+            const startX = (w - tokenW * tokens.length) / 2;
+
+            // Phase labels
+            const phases = [
+                { y: 40, label: 'Raw Text', color: '#888' },
+                { y: 100, label: 'Step 1: Tokens', color: '#0090ff' },
+                { y: 170, label: 'Step 2: Token Embedding (vector per kata)', color: '#7b2ff7' },
+                { y: 250, label: 'Step 3: + Positional Encoding', color: '#ff6b6b' },
+                { y: 330, label: 'Final: Input ke Transformer', color: '#4caf50' }
+            ];
+
+            phases.forEach((phase, pi) => {
+                const phaseAlpha = Math.min(1, (frame - pi * 25) / 20);
+                if (phaseAlpha <= 0) return;
+
+                iCtx.fillStyle = phase.color + Math.floor(phaseAlpha * 180).toString(16).padStart(2, '0');
+                iCtx.font = '11px sans-serif';
+                iCtx.textAlign = 'left';
+                iCtx.fillText(phase.label, 15, phase.y);
+
+                tokens.forEach((token, ti) => {
+                    const x = startX + ti * tokenW + tokenW / 2;
+                    const tokenAlpha = Math.min(1, (frame - pi * 25 - ti * 3) / 15);
+                    if (tokenAlpha <= 0) return;
+
+                    if (pi === 0) {
+                        // Raw text
+                        iCtx.fillStyle = `rgba(255, 255, 255, ${tokenAlpha})`;
+                        iCtx.font = '13px sans-serif';
+                        iCtx.textAlign = 'center';
+                        iCtx.fillText(token, x, phase.y);
+                    } else if (pi === 1) {
+                        // Tokens with IDs
+                        iCtx.fillStyle = `rgba(0, 144, 255, ${tokenAlpha * 0.2})`;
+                        iCtx.strokeStyle = `rgba(0, 144, 255, ${tokenAlpha * 0.6})`;
+                        iCtx.lineWidth = 1;
+                        iCtx.beginPath();
+                        iCtx.roundRect(x - tokenW / 2 + 5, phase.y - 14, tokenW - 10, 28, 6);
+                        iCtx.fill();
+                        iCtx.stroke();
+                        iCtx.fillStyle = `rgba(255, 255, 255, ${tokenAlpha})`;
+                        iCtx.font = '11px monospace';
+                        iCtx.textAlign = 'center';
+                        iCtx.fillText(token, x, phase.y - 1);
+                        iCtx.fillStyle = `rgba(0, 144, 255, ${tokenAlpha * 0.7})`;
+                        iCtx.font = '9px monospace';
+                        iCtx.fillText(`ID:${(ti * 137 + 42) % 999}`, x, phase.y + 11);
+                    } else if (pi === 2) {
+                        // Embedding vectors
+                        const dims = 8;
+                        const barW = (tokenW - 14) / dims;
+                        for (let d = 0; d < dims; d++) {
+                            const val = Math.sin(ti * 2.5 + d * 0.8) * 0.5 + 0.5;
+                            iCtx.fillStyle = `rgba(123, 47, 247, ${tokenAlpha * val})`;
+                            iCtx.fillRect(x - tokenW / 2 + 7 + d * barW, phase.y - 10, barW - 1, 20);
+                        }
+                        iCtx.strokeStyle = `rgba(123, 47, 247, ${tokenAlpha * 0.3})`;
+                        iCtx.strokeRect(x - tokenW / 2 + 5, phase.y - 12, tokenW - 10, 24);
+                    } else if (pi === 3) {
+                        // Positional encoding overlay
+                        const dims = 8;
+                        const barW = (tokenW - 14) / dims;
+                        for (let d = 0; d < dims; d++) {
+                            const posVal = d % 2 === 0
+                                ? Math.sin(ti / Math.pow(10000, d / 8))
+                                : Math.cos(ti / Math.pow(10000, (d - 1) / 8));
+                            const normVal = (posVal + 1) / 2;
+                            iCtx.fillStyle = `rgba(255, 107, 107, ${tokenAlpha * normVal})`;
+                            iCtx.fillRect(x - tokenW / 2 + 7 + d * barW, phase.y - 10, barW - 1, 20);
+                        }
+                        iCtx.strokeStyle = `rgba(255, 107, 107, ${tokenAlpha * 0.3})`;
+                        iCtx.strokeRect(x - tokenW / 2 + 5, phase.y - 12, tokenW - 10, 24);
+                    } else if (pi === 4) {
+                        // Combined: embedding + positional
+                        const dims = 8;
+                        const barW = (tokenW - 14) / dims;
+                        for (let d = 0; d < dims; d++) {
+                            const embVal = Math.sin(ti * 2.5 + d * 0.8) * 0.5 + 0.5;
+                            const posVal = (Math.sin(ti / Math.pow(10000, d / 8)) + 1) / 2;
+                            const combined = (embVal + posVal * 0.3);
+                            iCtx.fillStyle = `rgba(76, 175, 80, ${tokenAlpha * Math.min(1, combined)})`;
+                            iCtx.fillRect(x - tokenW / 2 + 7 + d * barW, phase.y - 10, barW - 1, 20);
+                        }
+                        iCtx.strokeStyle = `rgba(76, 175, 80, ${tokenAlpha * 0.4})`;
+                        iCtx.strokeRect(x - tokenW / 2 + 5, phase.y - 12, tokenW - 10, 24);
+                    }
+
+                    // Arrows between phases
+                    if (pi > 0 && tokenAlpha > 0.5) {
+                        iCtx.strokeStyle = `rgba(255, 255, 255, ${tokenAlpha * 0.1})`;
+                        iCtx.beginPath();
+                        iCtx.moveTo(x, phases[pi - 1].y + 15);
+                        iCtx.lineTo(x, phase.y - 18);
+                        iCtx.stroke();
+                    }
+                });
+            });
+
+            frame++;
+            if (frame < 180) requestAnimationFrame(draw);
+            else {
+                document.getElementById('inputStatus').textContent =
+                    `Input siap! ${tokens.length} token → embedding + positional encoding → masuk ke Transformer`;
+            }
+        }
+        draw();
+    }
+
+    // ==================== Q, K, V Animation ====================
+    const qkvCanvas = document.getElementById('qkvCanvas');
+    const qCtx = qkvCanvas.getContext('2d');
+
+    function animateQKV() {
+        const text = document.getElementById('qkvInput').value.trim();
+        if (!text) return;
+        const tokens = text.split(/\s+/).slice(0, 7); // Limit for display
+        const w = qkvCanvas.width, h = qkvCanvas.height;
+        let frame = 0;
+
+        function draw() {
+            qCtx.clearRect(0, 0, w, h);
+            const tokenW = Math.min(110, (w - 200) / tokens.length);
+            const startX = 180;
+
+            // Title
+            qCtx.fillStyle = '#555';
+            qCtx.font = '12px sans-serif';
+            qCtx.textAlign = 'center';
+            qCtx.fillText('Self-Attention: Setiap token menghasilkan Query, Key, dan Value', w / 2, 20);
+
+            // Input embeddings row
+            const embY = 55;
+            qCtx.fillStyle = '#888';
+            qCtx.font = '11px sans-serif';
+            qCtx.textAlign = 'right';
+            qCtx.fillText('Input', 150, embY + 4);
+            qCtx.fillText('Embedding', 150, embY + 18);
+
+            tokens.forEach((token, ti) => {
+                const x = startX + ti * tokenW + tokenW / 2;
+                const alpha = Math.min(1, (frame - ti * 3) / 15);
+                if (alpha <= 0) return;
+
+                // Token box
+                iCtx;
+                qCtx.fillStyle = `rgba(150, 150, 150, ${alpha * 0.15})`;
+                qCtx.strokeStyle = `rgba(150, 150, 150, ${alpha * 0.3})`;
+                qCtx.lineWidth = 1;
+                qCtx.beginPath();
+                qCtx.roundRect(x - tokenW / 2 + 4, embY - 18, tokenW - 8, 36, 6);
+                qCtx.fill();
+                qCtx.stroke();
+                qCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                qCtx.font = '11px monospace';
+                qCtx.textAlign = 'center';
+                qCtx.fillText(token, x, embY + 6);
+            });
+
+            // Weight matrices (W_Q, W_K, W_V)
+            const matrices = [
+                { name: 'Query (Q)', desc: '"Apa yang saya cari?"', color: '#ff6b6b', y: 130 },
+                { name: 'Key (K)', desc: '"Ini tentang apa?"', color: '#4caf50', y: 220 },
+                { name: 'Value (V)', desc: '"Ini isi informasinya"', color: '#2196f3', y: 310 }
+            ];
+
+            const matrixPhase = Math.min(1, (frame - 30) / 40);
+
+            // Arrow from embedding to matrices
+            if (matrixPhase > 0) {
+                // W_Q, W_K, W_V labels
+                qCtx.fillStyle = `rgba(255, 255, 255, ${matrixPhase * 0.5})`;
+                qCtx.font = '10px sans-serif';
+                qCtx.textAlign = 'center';
+
+                matrices.forEach(mat => {
+                    qCtx.fillStyle = `rgba(200, 200, 200, ${matrixPhase * 0.3})`;
+                    qCtx.font = '9px monospace';
+                    qCtx.textAlign = 'right';
+                    qCtx.fillText(`× W_${mat.name[0]}`, 165, mat.y + 4);
+                });
+            }
+
+            matrices.forEach((mat, mi) => {
+                const mAlpha = Math.min(1, (frame - 40 - mi * 20) / 25);
+                if (mAlpha <= 0) return;
+
+                // Label
+                qCtx.fillStyle = mat.color + Math.floor(mAlpha * 220).toString(16).padStart(2, '0');
+                qCtx.font = 'bold 11px sans-serif';
+                qCtx.textAlign = 'right';
+                qCtx.fillText(mat.name, 150, mat.y - 22);
+                qCtx.fillStyle = `rgba(170, 170, 170, ${mAlpha * 0.7})`;
+                qCtx.font = '10px sans-serif';
+                qCtx.fillText(mat.desc, 150, mat.y - 8);
+
+                // Vector for each token
+                tokens.forEach((token, ti) => {
+                    const x = startX + ti * tokenW + tokenW / 2;
+                    const vAlpha = Math.min(1, (frame - 50 - mi * 20 - ti * 3) / 15);
+                    if (vAlpha <= 0) return;
+
+                    // Vector visualization
+                    const dims = 6;
+                    const barW = (tokenW - 12) / dims;
+                    for (let d = 0; d < dims; d++) {
+                        const val = Math.sin(ti * (mi + 1) * 1.7 + d * 1.2 + mi * 3) * 0.5 + 0.5;
+                        qCtx.fillStyle = mat.color + Math.floor(vAlpha * val * 200).toString(16).padStart(2, '0');
+                        qCtx.fillRect(x - tokenW / 2 + 6 + d * barW, mat.y - 10, barW - 1, 20);
+                    }
+
+                    qCtx.strokeStyle = mat.color + Math.floor(vAlpha * 60).toString(16).padStart(2, '0');
+                    qCtx.lineWidth = 1;
+                    qCtx.strokeRect(x - tokenW / 2 + 4, mat.y - 12, tokenW - 8, 24);
+
+                    // Arrow from embedding
+                    if (vAlpha > 0.3) {
+                        qCtx.strokeStyle = `rgba(255, 255, 255, ${vAlpha * 0.08})`;
+                        qCtx.beginPath();
+                        qCtx.moveTo(x, embY + 20);
+                        qCtx.lineTo(x, mat.y - 14);
+                        qCtx.stroke();
+                    }
+                });
+            });
+
+            // Summary at bottom
+            if (frame > 120) {
+                const sumAlpha = Math.min(1, (frame - 120) / 30);
+                qCtx.fillStyle = `rgba(200, 200, 200, ${sumAlpha})`;
+                qCtx.font = '11px sans-serif';
+                qCtx.textAlign = 'center';
+                qCtx.fillText('Setiap token sekarang punya 3 representasi: Q (apa yang dicari), K (apa yang ditawarkan), V (isi informasi)', w / 2, 380);
+
+                // Analogy recap
+                qCtx.fillStyle = `rgba(150, 150, 150, ${sumAlpha * 0.7})`;
+                qCtx.font = '10px sans-serif';
+                qCtx.fillText('Q×K^T = seberapa relevan setiap kata dengan kata lain → Softmax → Kalikan dengan V → Output baru yang "aware" konteks', w / 2, 400);
+            }
+
+            // Animated signals
+            if (frame > 30 && frame < 120) {
+                const signalProgress = ((frame - 30) % 20) / 20;
+                tokens.forEach((_, ti) => {
+                    const x = startX + ti * tokenW + tokenW / 2;
+                    const sy = embY + 20 + signalProgress * 250;
+                    if (sy < 370) {
+                        qCtx.beginPath();
+                        qCtx.arc(x, sy, 3, 0, Math.PI * 2);
+                        const g = qCtx.createRadialGradient(x, sy, 0, x, sy, 5);
+                        g.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
+                        g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                        qCtx.fillStyle = g;
+                        qCtx.fill();
+                    }
+                });
+            }
+
+            frame++;
+            if (frame < 170) requestAnimationFrame(draw);
+            else {
+                document.getElementById('qkvStatus').textContent =
+                    'Q, K, V berhasil dibuat! Klik "Hitung Attention" untuk melihat bagaimana attention scores dihitung.';
+            }
+        }
+        draw();
+    }
+
+    function animateAttention() {
+        const text = document.getElementById('qkvInput').value.trim();
+        if (!text) return;
+        const tokens = text.split(/\s+/).slice(0, 7);
+        const w = qkvCanvas.width, h = qkvCanvas.height;
+        let frame = 0;
+
+        // Generate random but plausible attention scores
+        const rawScores = [];
+        for (let i = 0; i < tokens.length; i++) {
+            const row = [];
+            for (let j = 0; j < tokens.length; j++) {
+                // Higher score for adjacent words and same words
+                let score = Math.random() * 2 - 1;
+                if (Math.abs(i - j) <= 1) score += 1.5;
+                if (i === j) score += 1;
+                row.push(score);
+            }
+            rawScores.push(row);
+        }
+
+        // Softmax
+        const attentionScores = rawScores.map(row => {
+            const maxVal = Math.max(...row);
+            const exps = row.map(v => Math.exp(v - maxVal));
+            const sum = exps.reduce((a, b) => a + b, 0);
+            return exps.map(e => e / sum);
+        });
+
+        function draw() {
+            qCtx.clearRect(0, 0, w, h);
+            const progress = Math.min(1, frame / 100);
+
+            // Title
+            qCtx.fillStyle = '#888';
+            qCtx.font = '12px sans-serif';
+            qCtx.textAlign = 'center';
+            qCtx.fillText('Attention Score Matrix: Q × K^T → Softmax → Attention Weights', w / 2, 20);
+
+            // Attention heatmap
+            const cellSize = Math.min(50, 300 / tokens.length);
+            const matrixX = (w - cellSize * tokens.length) / 2;
+            const matrixY = 60;
+
+            // Column headers (Keys)
+            tokens.forEach((token, j) => {
+                const x = matrixX + j * cellSize + cellSize / 2;
+                qCtx.save();
+                qCtx.translate(x, matrixY - 8);
+                qCtx.rotate(-0.5);
+                qCtx.fillStyle = '#4caf50';
+                qCtx.font = '10px monospace';
+                qCtx.textAlign = 'left';
+                qCtx.fillText(token, 0, 0);
+                qCtx.restore();
+            });
+
+            qCtx.fillStyle = '#4caf50';
+            qCtx.font = '9px sans-serif';
+            qCtx.textAlign = 'center';
+            qCtx.fillText('← Keys (K) →', matrixX + cellSize * tokens.length / 2, matrixY - 45);
+
+            // Row headers (Queries)
+            qCtx.fillStyle = '#ff6b6b';
+            qCtx.font = '9px sans-serif';
+            qCtx.textAlign = 'center';
+            qCtx.save();
+            qCtx.translate(matrixX - 40, matrixY + cellSize * tokens.length / 2);
+            qCtx.rotate(-Math.PI / 2);
+            qCtx.fillText('← Queries (Q) →', 0, 0);
+            qCtx.restore();
+
+            tokens.forEach((token, i) => {
+                const y = matrixY + i * cellSize + cellSize / 2;
+                qCtx.fillStyle = '#ff6b6b';
+                qCtx.font = '10px monospace';
+                qCtx.textAlign = 'right';
+                qCtx.fillText(token, matrixX - 8, y + 4);
+            });
+
+            // Draw heatmap cells
+            tokens.forEach((_, i) => {
+                tokens.forEach((_, j) => {
+                    const x = matrixX + j * cellSize;
+                    const y = matrixY + i * cellSize;
+                    const score = attentionScores[i][j];
+                    const cellProgress = Math.min(1, (frame - i * 5 - j * 3) / 20);
+
+                    if (cellProgress > 0) {
+                        const intensity = score * cellProgress;
+                        // Heatmap color
+                        const r = Math.floor(181 + (255 - 181) * intensity);
+                        const g = Math.floor(53 * (1 - intensity));
+                        const b = Math.floor(246 * (1 - intensity * 0.5));
+                        qCtx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.3 + intensity * 0.7})`;
+                        qCtx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
+
+                        // Score text
+                        if (cellSize >= 35) {
+                            qCtx.fillStyle = intensity > 0.4 ? '#fff' : '#aaa';
+                            qCtx.font = '9px monospace';
+                            qCtx.textAlign = 'center';
+                            qCtx.textBaseline = 'middle';
+                            qCtx.fillText((score * cellProgress).toFixed(2), x + cellSize / 2, y + cellSize / 2);
+                        }
+                    }
+                });
+            });
+
+            // Grid lines
+            qCtx.strokeStyle = 'rgba(255,255,255,0.1)';
+            qCtx.lineWidth = 0.5;
+            for (let i = 0; i <= tokens.length; i++) {
+                qCtx.beginPath();
+                qCtx.moveTo(matrixX, matrixY + i * cellSize);
+                qCtx.lineTo(matrixX + tokens.length * cellSize, matrixY + i * cellSize);
+                qCtx.stroke();
+                qCtx.beginPath();
+                qCtx.moveTo(matrixX + i * cellSize, matrixY);
+                qCtx.lineTo(matrixX + i * cellSize, matrixY + tokens.length * cellSize);
+                qCtx.stroke();
+            }
+
+            // Explanation
+            const expY = matrixY + tokens.length * cellSize + 30;
+            if (progress > 0.5) {
+                const expAlpha = (progress - 0.5) * 2;
+                qCtx.fillStyle = `rgba(200, 200, 200, ${expAlpha})`;
+                qCtx.font = '12px sans-serif';
+                qCtx.textAlign = 'center';
+                qCtx.textBaseline = 'top';
+                qCtx.fillText('Warna terang = attention score tinggi (kata saling memperhatikan)', w / 2, expY);
+                qCtx.fillText('Setiap baris menunjukkan kata mana yang "diperhatikan" oleh Query kata tersebut', w / 2, expY + 20);
+
+                // Color scale
+                const scaleX = w / 2 - 100;
+                const scaleY = expY + 50;
+                for (let i = 0; i < 100; i++) {
+                    const t = i / 100;
+                    const r = Math.floor(40 + 215 * t);
+                    const g = Math.floor(53 * (1 - t));
+                    const b = Math.floor(246 * (1 - t * 0.5));
+                    qCtx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+                    qCtx.fillRect(scaleX + i * 2, scaleY, 2, 12);
+                }
+                qCtx.fillStyle = '#888';
+                qCtx.font = '9px sans-serif';
+                qCtx.textAlign = 'left';
+                qCtx.fillText('Rendah', scaleX, scaleY + 22);
+                qCtx.textAlign = 'right';
+                qCtx.fillText('Tinggi', scaleX + 200, scaleY + 22);
+                qCtx.textAlign = 'center';
+                qCtx.fillText('Attention Score', scaleX + 100, scaleY + 35);
+            }
+
+            frame++;
+            if (frame < 140) requestAnimationFrame(draw);
+            else {
+                document.getElementById('qkvStatus').textContent =
+                    `Attention scores menunjukkan seberapa relevan setiap pasangan kata. Scores × V = output berbobot konteks.`;
+            }
+        }
+        draw();
+    }
+
+    // ==================== Multi-Head Attention ====================
+    const mhCanvas = document.getElementById('multiheadCanvas');
+    const mhCtx = mhCanvas.getContext('2d');
+
+    function animateMultiHead() {
+        const text = document.getElementById('mhInput').value.trim();
+        if (!text) return;
+        const tokens = text.split(/\s+/).slice(0, 8);
+        const w = mhCanvas.width, h = mhCanvas.height;
+        let frame = 0;
+
+        const headColors = ['#ff6b6b', '#4caf50', '#2196f3', '#ffd93d'];
+        const headNames = ['Head 1: Syntax', 'Head 2: Coref', 'Head 3: Causal', 'Head 4: Semantic'];
+
+        // Generate different attention patterns for each head
+        const headAttentions = headColors.map((_, hi) => {
+            return tokens.map((_, i) => {
+                return tokens.map((_, j) => {
+                    let score = Math.random() * 0.5;
+                    if (hi === 0 && Math.abs(i - j) === 1) score += 2;
+                    if (hi === 1 && tokens[i] === tokens[j] && i !== j) score += 3;
+                    if (hi === 2 && j < i) score += 1;
+                    if (hi === 3) score += Math.random();
+                    return score;
+                });
+            }).map(row => {
+                const maxVal = Math.max(...row);
+                const exps = row.map(v => Math.exp(v - maxVal));
+                const sum = exps.reduce((a, b) => a + b, 0);
+                return exps.map(e => e / sum);
+            });
+        });
+
+        function draw() {
+            mhCtx.clearRect(0, 0, w, h);
+
+            const tokenY = 30;
+            const tokenW = Math.min(90, (w - 40) / tokens.length);
+            const startX = (w - tokenW * tokens.length) / 2;
+
+            // Draw tokens
+            tokens.forEach((token, ti) => {
+                const x = startX + ti * tokenW + tokenW / 2;
+                mhCtx.fillStyle = 'rgba(150, 150, 150, 0.2)';
+                mhCtx.strokeStyle = 'rgba(150, 150, 150, 0.4)';
+                mhCtx.lineWidth = 1;
+                mhCtx.beginPath();
+                mhCtx.roundRect(x - tokenW / 2 + 4, tokenY - 12, tokenW - 8, 24, 4);
+                mhCtx.fill();
+                mhCtx.stroke();
+                mhCtx.fillStyle = '#ddd';
+                mhCtx.font = '10px monospace';
+                mhCtx.textAlign = 'center';
+                mhCtx.fillText(token, x, tokenY + 4);
+            });
+
+            // Draw 4 attention heads
+            const headH = 70;
+            headColors.forEach((color, hi) => {
+                const headAlpha = Math.min(1, (frame - hi * 20) / 30);
+                if (headAlpha <= 0) return;
+
+                const headY = 75 + hi * headH;
+
+                // Head label
+                mhCtx.fillStyle = color + Math.floor(headAlpha * 200).toString(16).padStart(2, '0');
+                mhCtx.font = 'bold 10px sans-serif';
+                mhCtx.textAlign = 'left';
+                mhCtx.fillText(headNames[hi], 10, headY + 10);
+
+                // Mini attention visualization - arcs between tokens
+                const attScores = headAttentions[hi];
+                for (let i = 0; i < tokens.length; i++) {
+                    for (let j = 0; j < tokens.length; j++) {
+                        if (i === j) continue;
+                        const score = attScores[i][j];
+                        if (score < 0.15) continue;
+
+                        const x1 = startX + i * tokenW + tokenW / 2;
+                        const x2 = startX + j * tokenW + tokenW / 2;
+                        const arcH = Math.abs(i - j) * 8 + 10;
+
+                        mhCtx.beginPath();
+                        mhCtx.moveTo(x1, headY + 20);
+                        const cp1x = (x1 + x2) / 2;
+                        const cp1y = headY + 20 + arcH;
+                        mhCtx.quadraticCurveTo(cp1x, cp1y, x2, headY + 20);
+                        mhCtx.strokeStyle = color + Math.floor(headAlpha * score * 200).toString(16).padStart(2, '0');
+                        mhCtx.lineWidth = score * 3;
+                        mhCtx.stroke();
+                    }
+                }
+
+                // Token dots on this head
+                tokens.forEach((_, ti) => {
+                    const x = startX + ti * tokenW + tokenW / 2;
+                    mhCtx.beginPath();
+                    mhCtx.arc(x, headY + 20, 3, 0, Math.PI * 2);
+                    mhCtx.fillStyle = color + Math.floor(headAlpha * 200).toString(16).padStart(2, '0');
+                    mhCtx.fill();
+                });
+            });
+
+            // Concat + Linear at bottom
+            const concatY = 360;
+            if (frame > 80) {
+                const cAlpha = Math.min(1, (frame - 80) / 30);
+                mhCtx.fillStyle = `rgba(123, 47, 247, ${cAlpha * 0.2})`;
+                mhCtx.strokeStyle = `rgba(123, 47, 247, ${cAlpha * 0.6})`;
+                mhCtx.lineWidth = 2;
+                mhCtx.beginPath();
+                mhCtx.roundRect(w / 2 - 120, concatY - 15, 240, 30, 8);
+                mhCtx.fill();
+                mhCtx.stroke();
+                mhCtx.fillStyle = `rgba(255, 255, 255, ${cAlpha})`;
+                mhCtx.font = 'bold 12px sans-serif';
+                mhCtx.textAlign = 'center';
+                mhCtx.fillText('Concat(H1, H2, H3, H4) × W_O', w / 2, concatY + 4);
+
+                // Arrows from heads to concat
+                headColors.forEach((color, hi) => {
+                    mhCtx.strokeStyle = color + '44';
+                    mhCtx.lineWidth = 1;
+                    mhCtx.beginPath();
+                    mhCtx.moveTo(w / 2, 75 + hi * headH + 40);
+                    mhCtx.lineTo(w / 2, concatY - 15);
+                    mhCtx.stroke();
+                });
+            }
+
+            frame++;
+            if (frame < 140) requestAnimationFrame(draw);
+            else {
+                document.getElementById('mhStatus').textContent =
+                    `${headColors.length} attention heads menangkap berbagai aspek hubungan antar kata, lalu digabung menjadi satu representasi kaya konteks.`;
+            }
+        }
+        draw();
+    }
+
+    // ==================== Full Architecture ====================
+    const archCanvas = document.getElementById('archCanvas');
+    const archCtx = archCanvas.getContext('2d');
+
+    function animateArchitecture() {
+        const w = archCanvas.width, h = archCanvas.height;
+        let frame = 0;
+
+        function drawBlock(ctx, x, y, bw, bh, label, color, alpha) {
+            ctx.fillStyle = color + Math.floor(alpha * 40).toString(16).padStart(2, '0');
+            ctx.strokeStyle = color + Math.floor(alpha * 180).toString(16).padStart(2, '0');
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(x, y, bw, bh, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.9})`;
+            ctx.font = '9px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const lines = label.split('\n');
+            lines.forEach((line, i) => {
+                ctx.fillText(line, x + bw / 2, y + bh / 2 + (i - (lines.length - 1) / 2) * 12);
+            });
+        }
+
+        function drawArrow(ctx, x1, y1, x2, y2, color, alpha) {
+            ctx.strokeStyle = color + Math.floor(alpha * 100).toString(16).padStart(2, '0');
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            // Arrowhead
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            ctx.fillStyle = color + Math.floor(alpha * 100).toString(16).padStart(2, '0');
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - 6 * Math.cos(angle - 0.4), y2 - 6 * Math.sin(angle - 0.4));
+            ctx.lineTo(x2 - 6 * Math.cos(angle + 0.4), y2 - 6 * Math.sin(angle + 0.4));
+            ctx.fill();
+        }
+
+        function draw() {
+            archCtx.clearRect(0, 0, w, h);
+            const progress = frame / 200;
+
+            // Title
+            archCtx.fillStyle = '#555';
+            archCtx.font = '13px sans-serif';
+            archCtx.textAlign = 'center';
+            archCtx.fillText('Transformer Architecture (Vaswani et al., 2017)', w / 2, 18);
+
+            const encX = 150, decX = 550;
+            const blockW = 200, blockH = 32;
+            const gap = 8;
+
+            // ENCODER STACK (left side)
+            const encAlpha = Math.min(1, progress * 3);
+            archCtx.fillStyle = `rgba(0, 144, 255, ${encAlpha * 0.05})`;
+            archCtx.fillRect(encX - 30, 30, blockW + 60, 460);
+            archCtx.fillStyle = '#0090ff';
+            archCtx.font = 'bold 14px sans-serif';
+            archCtx.textAlign = 'center';
+            archCtx.fillText('ENCODER', encX + blockW / 2, 52);
+            archCtx.fillStyle = '#666';
+            archCtx.font = '10px sans-serif';
+            archCtx.fillText('× N layers (N=6)', encX + blockW / 2, 66);
+
+            // Encoder blocks
+            let ey = 85;
+            const encBlocks = [
+                { label: 'Input Embedding\n+ Positional Encoding', color: '#666666' },
+                { label: 'Multi-Head\nSelf-Attention', color: '#0090ff' },
+                { label: 'Add & Norm', color: '#555555' },
+                { label: 'Feed Forward\nNetwork (FFN)', color: '#0090ff' },
+                { label: 'Add & Norm', color: '#555555' }
+            ];
+
+            encBlocks.forEach((block, i) => {
+                const bAlpha = Math.min(1, (progress - i * 0.06) * 4);
+                if (bAlpha > 0) {
+                    drawBlock(archCtx, encX, ey, blockW, blockH, block.label, block.color, bAlpha);
+                    if (i > 0) drawArrow(archCtx, encX + blockW / 2, ey - gap, encX + blockW / 2, ey, '#ffffff', bAlpha);
+
+                    // Residual connection arrows
+                    if (i === 2) {
+                        archCtx.strokeStyle = `rgba(255, 180, 0, ${bAlpha * 0.3})`;
+                        archCtx.setLineDash([3, 3]);
+                        archCtx.beginPath();
+                        archCtx.moveTo(encX - 15, ey - blockH - gap - blockH);
+                        archCtx.lineTo(encX - 15, ey + blockH / 2);
+                        archCtx.lineTo(encX, ey + blockH / 2);
+                        archCtx.stroke();
+                        archCtx.setLineDash([]);
+                        archCtx.fillStyle = `rgba(255, 180, 0, ${bAlpha * 0.5})`;
+                        archCtx.font = '8px sans-serif';
+                        archCtx.textAlign = 'right';
+                        archCtx.fillText('residual', encX - 18, ey - blockH / 2);
+                    }
+                    if (i === 4) {
+                        archCtx.strokeStyle = `rgba(255, 180, 0, ${bAlpha * 0.3})`;
+                        archCtx.setLineDash([3, 3]);
+                        archCtx.beginPath();
+                        archCtx.moveTo(encX - 15, ey - blockH - gap - blockH);
+                        archCtx.lineTo(encX - 15, ey + blockH / 2);
+                        archCtx.lineTo(encX, ey + blockH / 2);
+                        archCtx.stroke();
+                        archCtx.setLineDash([]);
+                    }
+                }
+                ey += blockH + gap;
+            });
+
+            // Repeat indicator
+            archCtx.strokeStyle = 'rgba(0, 144, 255, 0.2)';
+            archCtx.setLineDash([5, 5]);
+            archCtx.beginPath();
+            archCtx.roundRect(encX - 5, 80, blockW + 10, ey - 85);
+            archCtx.stroke();
+            archCtx.setLineDash([]);
+
+            // DECODER STACK (right side)
+            const decAlpha = Math.min(1, (progress - 0.3) * 3);
+            if (decAlpha > 0) {
+                archCtx.fillStyle = `rgba(76, 175, 80, ${decAlpha * 0.05})`;
+                archCtx.fillRect(decX - 30, 30, blockW + 60, 460);
+                archCtx.fillStyle = '#4caf50';
+                archCtx.font = 'bold 14px sans-serif';
+                archCtx.textAlign = 'center';
+                archCtx.fillText('DECODER', decX + blockW / 2, 52);
+                archCtx.fillStyle = '#666';
+                archCtx.font = '10px sans-serif';
+                archCtx.fillText('× N layers (N=6)', decX + blockW / 2, 66);
+
+                let dy = 85;
+                const decBlocks = [
+                    { label: 'Output Embedding\n+ Positional Encoding', color: '#666666' },
+                    { label: 'Masked Multi-Head\nSelf-Attention', color: '#4caf50' },
+                    { label: 'Add & Norm', color: '#555555' },
+                    { label: 'Multi-Head\nCross-Attention', color: '#ff9800' },
+                    { label: 'Add & Norm', color: '#555555' },
+                    { label: 'Feed Forward\nNetwork (FFN)', color: '#4caf50' },
+                    { label: 'Add & Norm', color: '#555555' }
+                ];
+
+                decBlocks.forEach((block, i) => {
+                    const bAlpha = Math.min(1, (progress - 0.3 - i * 0.05) * 4);
+                    if (bAlpha > 0) {
+                        drawBlock(archCtx, decX, dy, blockW, blockH, block.label, block.color, bAlpha);
+                        if (i > 0) drawArrow(archCtx, decX + blockW / 2, dy - gap, decX + blockW / 2, dy, '#ffffff', bAlpha);
+
+                        // Cross-attention arrow from encoder
+                        if (i === 3) {
+                            archCtx.strokeStyle = `rgba(255, 152, 0, ${bAlpha * 0.5})`;
+                            archCtx.lineWidth = 2;
+                            archCtx.beginPath();
+                            archCtx.moveTo(encX + blockW, 85 + 4 * (blockH + gap));
+                            archCtx.lineTo(decX, dy + blockH / 2);
+                            archCtx.stroke();
+                            archCtx.fillStyle = `rgba(255, 152, 0, ${bAlpha * 0.7})`;
+                            archCtx.font = '9px sans-serif';
+                            archCtx.textAlign = 'center';
+                            archCtx.fillText('K, V dari Encoder', (encX + blockW + decX) / 2, dy + blockH / 2 - 8);
+                        }
+                    }
+                    dy += blockH + gap;
+                });
+
+                // Output layer
+                if (progress > 0.7) {
+                    const outAlpha = (progress - 0.7) * 3;
+                    drawBlock(archCtx, decX, dy + 10, blockW, blockH, 'Linear + Softmax', '#ff6b6b', outAlpha);
+                    drawArrow(archCtx, decX + blockW / 2, dy, decX + blockW / 2, dy + 10, '#ffffff', outAlpha);
+
+                    archCtx.fillStyle = `rgba(255, 107, 107, ${outAlpha})`;
+                    archCtx.font = 'bold 11px sans-serif';
+                    archCtx.textAlign = 'center';
+                    archCtx.fillText('Output Probabilities', decX + blockW / 2, dy + 55);
+                }
+
+                archCtx.strokeStyle = 'rgba(76, 175, 80, 0.2)';
+                archCtx.setLineDash([5, 5]);
+                archCtx.beginPath();
+                archCtx.roundRect(decX - 5, 80, blockW + 10, dy - 75);
+                archCtx.stroke();
+                archCtx.setLineDash([]);
+            }
+
+            // Data flow animation
+            if (frame % 40 < 20) {
+                const pulse = (frame % 40) / 20;
+                // Encoder flow
+                const fy = 85 + pulse * (encBlocks.length * (blockH + gap));
+                if (fy < 85 + encBlocks.length * (blockH + gap)) {
+                    archCtx.beginPath();
+                    archCtx.arc(encX + blockW / 2, fy, 4, 0, Math.PI * 2);
+                    const g = archCtx.createRadialGradient(encX + blockW / 2, fy, 0, encX + blockW / 2, fy, 6);
+                    g.addColorStop(0, 'rgba(0, 210, 255, 0.8)');
+                    g.addColorStop(1, 'rgba(0, 210, 255, 0)');
+                    archCtx.fillStyle = g;
+                    archCtx.fill();
+                }
+            }
+
+            frame++;
+            if (frame < 220) requestAnimationFrame(draw);
+            else {
+                document.getElementById('archStatus').textContent =
+                    'Arsitektur lengkap! Encoder memproses input, Decoder menghasilkan output token per token, Cross-Attention menghubungkan keduanya.';
+            }
+        }
+        draw();
+    }
+
+    // Initial placeholders
+    [
+        [iCtx, inputCanvas, 'Klik "Proses Input" untuk melihat pipeline input Transformer'],
+        [qCtx, qkvCanvas, 'Klik "Animasi Q, K, V" untuk memahami Query, Key, Value'],
+        [mhCtx, mhCanvas, 'Klik "Animasi Multi-Head" untuk melihat multi-head attention'],
+        [archCtx, archCanvas, 'Klik "Animasi Arsitektur Lengkap" untuk melihat full Transformer']
+    ].forEach(([ctx, canvas, text]) => {
+        ctx.fillStyle = '#444';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+    });
+    </script>
+</body>
+</html>

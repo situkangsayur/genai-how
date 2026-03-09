@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1. Neural Network Dasar - AI Simulator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0a0a1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        nav {
+            background: rgba(15, 15, 30, 0.95);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        nav a {
+            color: #888;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+        nav a:hover { color: #7b2ff7; }
+        nav .brand { color: #fff; font-weight: bold; font-size: 1.1em; }
+        .nav-links { display: flex; gap: 20px; align-items: center; }
+        .nav-links .active { color: #7b2ff7; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        h1 {
+            text-align: center;
+            font-size: 2.2em;
+            margin: 30px 0 10px;
+            background: linear-gradient(135deg, #00d2ff, #0090ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-desc {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 1.05em;
+        }
+        .section {
+            background: rgba(20, 20, 40, 0.8);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .section h2 {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            color: #00d2ff;
+        }
+        .section h3 {
+            font-size: 1.1em;
+            margin: 15px 0 10px;
+            color: #7b9fff;
+        }
+        .section p, .section li {
+            color: #aaa;
+            line-height: 1.7;
+            font-size: 0.95em;
+        }
+        .section ul { padding-left: 20px; }
+        .section li { margin-bottom: 5px; }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 12px;
+            background: rgba(5, 5, 15, 0.8);
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+            align-items: center;
+        }
+        .controls label {
+            color: #aaa;
+            font-size: 0.9em;
+        }
+        input[type="number"], input[type="text"], select {
+            background: rgba(30, 30, 60, 0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            width: 80px;
+        }
+        input[type="text"] { width: 250px; }
+        select { width: 150px; }
+        input[type="range"] {
+            width: 120px;
+            accent-color: #7b2ff7;
+        }
+        button {
+            background: linear-gradient(135deg, #00d2ff, #0090ff);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 144, 255, 0.3);
+        }
+        button.secondary {
+            background: linear-gradient(135deg, #7b2ff7, #b535f6);
+        }
+        button.secondary:hover {
+            box-shadow: 0 4px 15px rgba(123, 47, 247, 0.3);
+        }
+        .info-box {
+            background: rgba(0, 144, 255, 0.08);
+            border-left: 3px solid #0090ff;
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+            font-size: 0.9em;
+            color: #8cbfff;
+            line-height: 1.6;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+        .status-bar {
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9em;
+            color: #7b9fff;
+            min-height: 40px;
+        }
+        .formula {
+            background: rgba(30, 30, 60, 0.6);
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            color: #00d2ff;
+            text-align: center;
+            margin: 10px 0;
+            font-size: 1.05em;
+        }
+        .next-page {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding: 20px 0;
+        }
+        .next-page a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #7b2ff7;
+            text-decoration: none;
+            font-size: 1.05em;
+            padding: 12px 24px;
+            border: 1px solid rgba(123, 47, 247, 0.3);
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+        .next-page a:hover {
+            background: rgba(123, 47, 247, 0.1);
+            border-color: rgba(123, 47, 247, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="brand">AI Simulator</a>
+        <div class="nav-links">
+            <a href="1-neural-network.html" class="active">1. NN</a>
+            <a href="2-rnn.html">2. RNN</a>
+            <a href="3-autoencoder.html">3. AE</a>
+            <a href="4-transformer.html">4. Transformer</a>
+            <a href="5-bert.html">5. BERT</a>
+            <a href="6-gpt.html">6. GPT</a>
+            <a href="7-llm-pipeline.html">7. LLM</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Neural Network Dasar</h1>
+        <p class="page-desc">Fondasi semua AI modern: bagaimana neuron buatan bekerja, dari satu neuron hingga jaringan kompleks</p>
+
+        <!-- Section 1: Single Neuron -->
+        <div class="section">
+            <h2>1. Neuron Tunggal (Perceptron)</h2>
+            <p>Neuron buatan meniru cara kerja neuron biologis otak. Ia menerima input, mengalikannya dengan bobot (weight), menjumlahkannya, menambahkan bias, lalu mengaktifkannya dengan fungsi aktivasi.</p>
+
+            <div class="formula">
+                output = activation( w1*x1 + w2*x2 + ... + wn*xn + bias )
+            </div>
+
+            <canvas id="neuronCanvas" width="700" height="350"></canvas>
+            <div class="controls">
+                <label>Input 1:</label>
+                <input type="range" id="input1" min="0" max="1" step="0.1" value="0.5">
+                <span id="input1Val">0.5</span>
+                <label>Input 2:</label>
+                <input type="range" id="input2" min="0" max="1" step="0.1" value="0.3">
+                <span id="input2Val">0.3</span>
+                <label>Input 3:</label>
+                <input type="range" id="input3" min="0" max="1" step="0.1" value="0.8">
+                <span id="input3Val">0.8</span>
+            </div>
+            <div class="controls">
+                <label>Aktivasi:</label>
+                <select id="activationFn">
+                    <option value="sigmoid">Sigmoid</option>
+                    <option value="relu">ReLU</option>
+                    <option value="tanh">Tanh</option>
+                </select>
+                <button onclick="animateNeuron()">Jalankan Forward Pass</button>
+            </div>
+            <div class="status-bar" id="neuronStatus"></div>
+
+            <div class="info-box">
+                <strong>Analogi:</strong> Bayangkan neuron seperti seseorang yang harus membuat keputusan.
+                Setiap input adalah pendapat dari teman berbeda. Weight menentukan seberapa dipercaya setiap teman.
+                Bias adalah kecenderungan bawaan orang tersebut. Fungsi aktivasi menentukan apakah dia akan "aktif" (setuju) atau tidak.
+            </div>
+        </div>
+
+        <!-- Section 2: Multi-Layer Network -->
+        <div class="section">
+            <h2>2. Jaringan Multi-Layer (Deep Neural Network)</h2>
+            <p>Dengan menghubungkan banyak neuron dalam beberapa layer, kita membuat jaringan yang mampu belajar pola kompleks. Setiap layer mendeteksi fitur yang semakin abstrak.</p>
+
+            <canvas id="networkCanvas" width="900" height="450"></canvas>
+            <div class="controls">
+                <label>Arsitektur (neuron per layer):</label>
+                <input type="text" id="archInput" value="3,5,4,2" placeholder="contoh: 3,5,4,2">
+                <button onclick="buildNetwork()">Bangun Network</button>
+                <button class="secondary" onclick="runForwardPass()">Forward Pass</button>
+            </div>
+            <div class="status-bar" id="networkStatus"></div>
+
+            <div class="grid-2">
+                <div class="info-box">
+                    <strong>Input Layer:</strong> Menerima data mentah (angka). Misalnya piksel gambar atau fitur teks yang sudah di-encode menjadi angka.
+                </div>
+                <div class="info-box">
+                    <strong>Hidden Layers:</strong> Layer tersembunyi yang belajar representasi. Layer pertama mendeteksi pola sederhana, layer berikutnya pola lebih kompleks.
+                </div>
+                <div class="info-box">
+                    <strong>Output Layer:</strong> Menghasilkan prediksi akhir. Bisa klasifikasi (kategori) atau regresi (angka kontinu).
+                </div>
+                <div class="info-box">
+                    <strong>Deep = Dalam:</strong> Semakin banyak hidden layer, semakin "dalam" jaringan, semakin kompleks pola yang bisa dipelajari.
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Backpropagation -->
+        <div class="section">
+            <h2>3. Training: Backpropagation</h2>
+            <p>Neural network belajar dengan menyesuaikan weights. Pertama, data mengalir maju (forward pass). Lalu error dihitung dan disebarkan mundur (backward pass) untuk memperbarui weights.</p>
+
+            <canvas id="backpropCanvas" width="900" height="400"></canvas>
+            <div class="controls">
+                <label>Target Output:</label>
+                <input type="number" id="targetOutput" value="0.8" min="0" max="1" step="0.1">
+                <label>Learning Rate:</label>
+                <input type="range" id="learningRate" min="0.01" max="1" step="0.01" value="0.1">
+                <span id="lrVal">0.1</span>
+                <button onclick="runBackprop()">Jalankan Training Step</button>
+                <button class="secondary" onclick="runMultipleSteps()">Train 10 Steps</button>
+            </div>
+            <div class="status-bar" id="backpropStatus"></div>
+
+            <div class="formula">
+                weight_baru = weight_lama - learning_rate * gradient
+            </div>
+
+            <div class="info-box">
+                <strong>Proses Training:</strong><br>
+                1. <strong>Forward Pass:</strong> Data mengalir dari input ke output<br>
+                2. <strong>Hitung Loss:</strong> Bandingkan output dengan target (seberapa salah?)<br>
+                3. <strong>Backward Pass:</strong> Hitung gradient (arah mana weight harus berubah)<br>
+                4. <strong>Update Weights:</strong> Sesuaikan weight menggunakan gradient descent<br>
+                5. <strong>Ulangi</strong> sampai loss cukup kecil
+            </div>
+        </div>
+
+        <!-- Section 4: Interactive NLP -->
+        <div class="section">
+            <h2>4. Neural Network untuk Teks (NLP Sederhana)</h2>
+            <p>Untuk memproses teks, kita perlu mengubah kata menjadi angka terlebih dahulu (encoding). Neural network kemudian memproses angka-angka ini.</p>
+
+            <canvas id="nlpCanvas" width="900" height="400"></canvas>
+            <div class="controls">
+                <label>Masukkan kalimat:</label>
+                <input type="text" id="nlpInput" value="saya suka belajar AI" placeholder="ketik kalimat...">
+                <button onclick="processNLP()">Proses Teks</button>
+            </div>
+            <div class="status-bar" id="nlpStatus"></div>
+
+            <div class="info-box">
+                <strong>Langkah-langkah:</strong><br>
+                1. <strong>Tokenization:</strong> Pecah kalimat menjadi kata-kata<br>
+                2. <strong>Encoding:</strong> Ubah setiap kata menjadi vektor angka (one-hot atau embedding)<br>
+                3. <strong>Forward Pass:</strong> Neural network memproses vektor<br>
+                4. <strong>Output:</strong> Klasifikasi sentimen (positif/negatif/netral)<br><br>
+                <strong>Masalah:</strong> Neural network biasa tidak memahami urutan kata! "kucing mengejar anjing" dan "anjing mengejar kucing" dianggap sama. Ini yang akan diselesaikan oleh RNN di halaman berikutnya.
+            </div>
+        </div>
+
+        <div class="next-page">
+            <a href="index.html">&#8592; Kembali</a>
+            <a href="2-rnn.html">Selanjutnya: RNN &#8594;</a>
+        </div>
+    </div>
+
+    <script>
+    // ==================== SECTION 1: Single Neuron ====================
+    const neuronCanvas = document.getElementById('neuronCanvas');
+    const nCtx = neuronCanvas.getContext('2d');
+    let neuronAnim = { phase: 0, active: false, signals: [], output: 0 };
+    const weights = [0.6, -0.4, 0.8];
+    const bias = 0.1;
+
+    function sigmoid(x) { return 1 / (1 + Math.exp(-x)); }
+    function relu(x) { return Math.max(0, x); }
+    function tanhFn(x) { return Math.tanh(x); }
+
+    function getActivation(name, x) {
+        if (name === 'sigmoid') return sigmoid(x);
+        if (name === 'relu') return Math.min(relu(x), 1);
+        return (tanhFn(x) + 1) / 2;
+    }
+
+    // Update slider labels
+    ['input1', 'input2', 'input3'].forEach(id => {
+        document.getElementById(id).addEventListener('input', e => {
+            document.getElementById(id + 'Val').textContent = e.target.value;
+            drawNeuronStatic();
+        });
+    });
+    document.getElementById('learningRate').addEventListener('input', e => {
+        document.getElementById('lrVal').textContent = e.target.value;
+    });
+
+    function drawNeuronStatic() {
+        const w = neuronCanvas.width, h = neuronCanvas.height;
+        nCtx.clearRect(0, 0, w, h);
+
+        const inputs = [
+            parseFloat(document.getElementById('input1').value),
+            parseFloat(document.getElementById('input2').value),
+            parseFloat(document.getElementById('input3').value)
+        ];
+
+        const inputPositions = [
+            { x: 100, y: 80 },
+            { x: 100, y: 175 },
+            { x: 100, y: 270 }
+        ];
+        const neuronPos = { x: 400, y: 175 };
+        const outputPos = { x: 600, y: 175 };
+
+        // Draw connections
+        inputPositions.forEach((pos, i) => {
+            const thickness = Math.abs(weights[i]) * 4 + 1;
+            const color = weights[i] > 0 ? `rgba(0, 210, 255, 0.6)` : `rgba(255, 100, 100, 0.6)`;
+            nCtx.beginPath();
+            nCtx.moveTo(pos.x + 30, pos.y);
+            nCtx.lineTo(neuronPos.x - 35, neuronPos.y);
+            nCtx.strokeStyle = color;
+            nCtx.lineWidth = thickness;
+            nCtx.stroke();
+
+            // Weight label
+            const mx = (pos.x + 30 + neuronPos.x - 35) / 2;
+            const my = (pos.y + neuronPos.y) / 2;
+            nCtx.fillStyle = '#fff';
+            nCtx.font = '12px monospace';
+            nCtx.textAlign = 'center';
+            nCtx.fillText(`w=${weights[i]}`, mx, my - 8);
+        });
+
+        // Output connection
+        nCtx.beginPath();
+        nCtx.moveTo(neuronPos.x + 35, neuronPos.y);
+        nCtx.lineTo(outputPos.x - 30, outputPos.y);
+        nCtx.strokeStyle = 'rgba(123, 47, 247, 0.6)';
+        nCtx.lineWidth = 2;
+        nCtx.stroke();
+
+        // Draw input nodes
+        inputPositions.forEach((pos, i) => {
+            nCtx.beginPath();
+            nCtx.arc(pos.x, pos.y, 28, 0, Math.PI * 2);
+            nCtx.fillStyle = `rgba(0, 144, 255, ${0.3 + inputs[i] * 0.5})`;
+            nCtx.fill();
+            nCtx.strokeStyle = '#0090ff';
+            nCtx.lineWidth = 2;
+            nCtx.stroke();
+            nCtx.fillStyle = '#fff';
+            nCtx.font = 'bold 14px sans-serif';
+            nCtx.textAlign = 'center';
+            nCtx.textBaseline = 'middle';
+            nCtx.fillText(`x${i + 1}`, pos.x, pos.y - 10);
+            nCtx.font = '12px monospace';
+            nCtx.fillText(inputs[i].toFixed(1), pos.x, pos.y + 10);
+        });
+
+        // Draw neuron
+        const gradient = nCtx.createRadialGradient(neuronPos.x, neuronPos.y, 0, neuronPos.x, neuronPos.y, 35);
+        gradient.addColorStop(0, 'rgba(123, 47, 247, 0.8)');
+        gradient.addColorStop(1, 'rgba(123, 47, 247, 0.2)');
+        nCtx.beginPath();
+        nCtx.arc(neuronPos.x, neuronPos.y, 35, 0, Math.PI * 2);
+        nCtx.fillStyle = gradient;
+        nCtx.fill();
+        nCtx.strokeStyle = '#7b2ff7';
+        nCtx.lineWidth = 2;
+        nCtx.stroke();
+        nCtx.fillStyle = '#fff';
+        nCtx.font = 'bold 11px sans-serif';
+        nCtx.fillText('Σ + bias', neuronPos.x, neuronPos.y - 8);
+        nCtx.font = '10px sans-serif';
+        nCtx.fillText(`b=${bias}`, neuronPos.x, neuronPos.y + 10);
+
+        // Activation function box
+        const actX = 500;
+        nCtx.fillStyle = 'rgba(0, 210, 255, 0.1)';
+        nCtx.strokeStyle = '#00d2ff';
+        nCtx.lineWidth = 1;
+        nCtx.beginPath();
+        nCtx.roundRect(actX - 30, neuronPos.y - 22, 60, 44, 8);
+        nCtx.fill();
+        nCtx.stroke();
+        nCtx.fillStyle = '#00d2ff';
+        nCtx.font = '10px sans-serif';
+        nCtx.fillText('σ(x)', actX, neuronPos.y + 4);
+
+        // Output node
+        nCtx.beginPath();
+        nCtx.arc(outputPos.x, outputPos.y, 28, 0, Math.PI * 2);
+        nCtx.fillStyle = 'rgba(255, 217, 61, 0.3)';
+        nCtx.fill();
+        nCtx.strokeStyle = '#ffd93d';
+        nCtx.lineWidth = 2;
+        nCtx.stroke();
+        nCtx.fillStyle = '#fff';
+        nCtx.font = 'bold 14px sans-serif';
+        nCtx.fillText('Output', outputPos.x, outputPos.y - 8);
+
+        // Labels
+        nCtx.fillStyle = '#666';
+        nCtx.font = '11px sans-serif';
+        nCtx.fillText('Input Layer', 100, 320);
+        nCtx.fillText('Neuron', 400, 250);
+        nCtx.fillText('Output', 600, 240);
+
+        // Animated signals
+        neuronAnim.signals.forEach(sig => {
+            nCtx.beginPath();
+            nCtx.arc(sig.x, sig.y, 6, 0, Math.PI * 2);
+            const g = nCtx.createRadialGradient(sig.x, sig.y, 0, sig.x, sig.y, 8);
+            g.addColorStop(0, `rgba(${sig.color}, 1)`);
+            g.addColorStop(1, `rgba(${sig.color}, 0)`);
+            nCtx.fillStyle = g;
+            nCtx.fill();
+        });
+    }
+
+    function animateNeuron() {
+        const inputs = [
+            parseFloat(document.getElementById('input1').value),
+            parseFloat(document.getElementById('input2').value),
+            parseFloat(document.getElementById('input3').value)
+        ];
+        const actFn = document.getElementById('activationFn').value;
+        const sum = inputs[0] * weights[0] + inputs[1] * weights[1] + inputs[2] * weights[2] + bias;
+        const output = getActivation(actFn, sum);
+
+        neuronAnim.signals = [];
+        const inputPositions = [{ x: 100, y: 80 }, { x: 100, y: 175 }, { x: 100, y: 270 }];
+        const neuronPos = { x: 400, y: 175 };
+        const outputPos = { x: 600, y: 175 };
+
+        // Create signals for each input
+        inputPositions.forEach((pos, i) => {
+            neuronAnim.signals.push({
+                x: pos.x + 30, y: pos.y,
+                targetX: neuronPos.x - 35, targetY: neuronPos.y,
+                progress: 0, speed: 0.02,
+                phase: 'toNeuron', index: i,
+                color: weights[i] > 0 ? '0, 210, 255' : '255, 100, 100'
+            });
+        });
+
+        document.getElementById('neuronStatus').textContent = 'Mengirim sinyal dari input ke neuron...';
+
+        function animate() {
+            let allDone = true;
+            neuronAnim.signals.forEach(sig => {
+                if (sig.progress < 1) {
+                    sig.progress += sig.speed;
+                    sig.x = sig.x + (sig.targetX - sig.x) * sig.speed * 2;
+                    sig.y = sig.y + (sig.targetY - sig.y) * sig.speed * 2;
+                    allDone = false;
+                } else if (sig.phase === 'toNeuron' && !sig.movedToOutput) {
+                    sig.movedToOutput = true;
+                    sig.x = neuronPos.x + 35;
+                    sig.y = neuronPos.y;
+                    sig.targetX = outputPos.x - 30;
+                    sig.targetY = outputPos.y;
+                    sig.progress = 0;
+                    sig.speed = 0.03;
+                    sig.phase = 'toOutput';
+                    sig.color = '123, 47, 247';
+                    allDone = false;
+                }
+            });
+
+            drawNeuronStatic();
+
+            if (!allDone) {
+                requestAnimationFrame(animate);
+            } else {
+                const status = `Selesai! Sum = ${inputs.map((v, i) => `${v}×${weights[i]}`).join(' + ')} + ${bias} = ${sum.toFixed(3)} → ${actFn}(${sum.toFixed(3)}) = ${output.toFixed(4)}`;
+                document.getElementById('neuronStatus').textContent = status;
+                neuronAnim.signals = [];
+                drawNeuronStatic();
+                // Draw output value
+                nCtx.fillStyle = '#ffd93d';
+                nCtx.font = 'bold 14px monospace';
+                nCtx.textAlign = 'center';
+                nCtx.fillText(output.toFixed(4), 600, 175 + 10);
+            }
+        }
+        animate();
+    }
+
+    drawNeuronStatic();
+
+    // ==================== SECTION 2: Multi-Layer Network ====================
+    const netCanvas = document.getElementById('networkCanvas');
+    const netCtx = netCanvas.getContext('2d');
+    let network = { layers: [3, 5, 4, 2], positions: [], animating: false, signals: [] };
+
+    function buildNetwork() {
+        const archStr = document.getElementById('archInput').value;
+        const layers = archStr.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0 && n <= 10);
+        if (layers.length < 2) {
+            document.getElementById('networkStatus').textContent = 'Minimal 2 layer (input dan output)';
+            return;
+        }
+        network.layers = layers;
+        network.signals = [];
+        network.animating = false;
+        calculatePositions();
+        drawNetwork();
+        document.getElementById('networkStatus').textContent = `Network: ${layers.join(' → ')} (${layers.length} layers, ${layers.reduce((a, b) => a + b, 0)} neurons)`;
+    }
+
+    function calculatePositions() {
+        const w = netCanvas.width, h = netCanvas.height;
+        const padding = 60;
+        network.positions = [];
+        const layerSpacing = (w - padding * 2) / (network.layers.length - 1);
+
+        network.layers.forEach((count, li) => {
+            const x = padding + layerSpacing * li;
+            const nodeSpacing = (h - padding * 2) / (count + 1);
+            const layerPos = [];
+            for (let i = 0; i < count; i++) {
+                layerPos.push({
+                    x, y: padding + nodeSpacing * (i + 1),
+                    value: Math.random(),
+                    activated: false
+                });
+            }
+            network.positions.push(layerPos);
+        });
+    }
+
+    function drawNetwork(highlightLayer = -1, progress = 0) {
+        const w = netCanvas.width, h = netCanvas.height;
+        netCtx.clearRect(0, 0, w, h);
+
+        // Draw connections
+        for (let li = 0; li < network.positions.length - 1; li++) {
+            for (let i = 0; i < network.positions[li].length; i++) {
+                for (let j = 0; j < network.positions[li + 1].length; j++) {
+                    const from = network.positions[li][i];
+                    const to = network.positions[li + 1][j];
+                    const isActive = li < highlightLayer;
+                    const isTransition = li === highlightLayer - 1;
+
+                    netCtx.beginPath();
+                    netCtx.moveTo(from.x, from.y);
+                    netCtx.lineTo(to.x, to.y);
+
+                    if (isActive) {
+                        netCtx.strokeStyle = `rgba(0, 210, 255, 0.3)`;
+                        netCtx.lineWidth = 1.5;
+                    } else if (isTransition) {
+                        netCtx.strokeStyle = `rgba(0, 210, 255, ${0.1 + progress * 0.3})`;
+                        netCtx.lineWidth = 1 + progress;
+                    } else {
+                        netCtx.strokeStyle = 'rgba(255,255,255,0.05)';
+                        netCtx.lineWidth = 0.5;
+                    }
+                    netCtx.stroke();
+                }
+            }
+        }
+
+        // Draw neurons
+        network.positions.forEach((layer, li) => {
+            layer.forEach((node, ni) => {
+                const isActive = li <= highlightLayer;
+                const isCurrentLayer = li === highlightLayer;
+                const radius = isCurrentLayer ? 14 + Math.sin(Date.now() / 200 + ni) * 2 : 12;
+
+                // Glow
+                if (isActive) {
+                    const glow = netCtx.createRadialGradient(node.x, node.y, 0, node.x, node.y, radius * 2.5);
+                    const hue = 200 + li * 30;
+                    glow.addColorStop(0, `hsla(${hue}, 80%, 60%, 0.3)`);
+                    glow.addColorStop(1, `hsla(${hue}, 80%, 60%, 0)`);
+                    netCtx.beginPath();
+                    netCtx.arc(node.x, node.y, radius * 2.5, 0, Math.PI * 2);
+                    netCtx.fillStyle = glow;
+                    netCtx.fill();
+                }
+
+                netCtx.beginPath();
+                netCtx.arc(node.x, node.y, radius, 0, Math.PI * 2);
+                const hue = 200 + li * 30;
+                if (isActive) {
+                    netCtx.fillStyle = `hsla(${hue}, 70%, ${40 + node.value * 30}%, 0.9)`;
+                    netCtx.strokeStyle = `hsla(${hue}, 80%, 60%, 0.8)`;
+                } else {
+                    netCtx.fillStyle = 'rgba(40, 40, 60, 0.8)';
+                    netCtx.strokeStyle = 'rgba(255,255,255,0.1)';
+                }
+                netCtx.lineWidth = 1.5;
+                netCtx.fill();
+                netCtx.stroke();
+
+                // Value text
+                if (isActive) {
+                    netCtx.fillStyle = '#fff';
+                    netCtx.font = '9px monospace';
+                    netCtx.textAlign = 'center';
+                    netCtx.textBaseline = 'middle';
+                    netCtx.fillText(node.value.toFixed(2), node.x, node.y);
+                }
+            });
+        });
+
+        // Layer labels
+        const labels = network.layers.map((_, i) => {
+            if (i === 0) return 'Input';
+            if (i === network.layers.length - 1) return 'Output';
+            return `Hidden ${i}`;
+        });
+        network.positions.forEach((layer, li) => {
+            netCtx.fillStyle = '#555';
+            netCtx.font = '11px sans-serif';
+            netCtx.textAlign = 'center';
+            netCtx.fillText(labels[li], layer[0].x, 30);
+            netCtx.fillText(`(${network.layers[li]} neurons)`, layer[0].x, 44);
+        });
+
+        // Draw animated signals
+        network.signals.forEach(sig => {
+            netCtx.beginPath();
+            netCtx.arc(sig.x, sig.y, 5, 0, Math.PI * 2);
+            const g = netCtx.createRadialGradient(sig.x, sig.y, 0, sig.x, sig.y, 8);
+            g.addColorStop(0, 'rgba(0, 210, 255, 1)');
+            g.addColorStop(1, 'rgba(0, 210, 255, 0)');
+            netCtx.fillStyle = g;
+            netCtx.fill();
+        });
+    }
+
+    function runForwardPass() {
+        if (network.animating) return;
+        network.animating = true;
+        let currentLayer = 0;
+
+        // Set random values for input
+        network.positions[0].forEach(n => n.value = Math.random());
+
+        function animateLayer() {
+            if (currentLayer >= network.positions.length) {
+                network.animating = false;
+                document.getElementById('networkStatus').textContent =
+                    `Forward pass selesai! Output: [${network.positions[network.positions.length - 1].map(n => n.value.toFixed(3)).join(', ')}]`;
+                return;
+            }
+
+            // Calculate values for next layer
+            if (currentLayer > 0) {
+                network.positions[currentLayer].forEach(node => {
+                    let sum = 0;
+                    network.positions[currentLayer - 1].forEach(prev => {
+                        sum += prev.value * (Math.random() * 2 - 1);
+                    });
+                    node.value = sigmoid(sum);
+                });
+            }
+
+            let frame = 0;
+            const totalFrames = 30;
+            function step() {
+                frame++;
+                drawNetwork(currentLayer, frame / totalFrames);
+                if (frame < totalFrames) {
+                    requestAnimationFrame(step);
+                } else {
+                    currentLayer++;
+                    document.getElementById('networkStatus').textContent =
+                        `Processing layer ${currentLayer} of ${network.positions.length}...`;
+                    setTimeout(animateLayer, 100);
+                }
+            }
+            step();
+        }
+
+        document.getElementById('networkStatus').textContent = 'Memulai forward pass...';
+        animateLayer();
+    }
+
+    calculatePositions();
+    drawNetwork();
+
+    // ==================== SECTION 3: Backpropagation ====================
+    const bpCanvas = document.getElementById('backpropCanvas');
+    const bpCtx = bpCanvas.getContext('2d');
+    let bpNetwork = {
+        layers: [2, 3, 1],
+        weights: [],
+        biases: [],
+        values: [],
+        gradients: [],
+        loss: 1,
+        epoch: 0,
+        lossHistory: []
+    };
+
+    function initBPNetwork() {
+        bpNetwork.weights = [];
+        bpNetwork.biases = [];
+        for (let i = 0; i < bpNetwork.layers.length - 1; i++) {
+            const w = [];
+            for (let j = 0; j < bpNetwork.layers[i]; j++) {
+                const row = [];
+                for (let k = 0; k < bpNetwork.layers[i + 1]; k++) {
+                    row.push((Math.random() - 0.5) * 2);
+                }
+                w.push(row);
+            }
+            bpNetwork.weights.push(w);
+            bpNetwork.biases.push(Array(bpNetwork.layers[i + 1]).fill(0).map(() => (Math.random() - 0.5)));
+        }
+        bpNetwork.epoch = 0;
+        bpNetwork.lossHistory = [];
+    }
+
+    function bpForward(inputs) {
+        bpNetwork.values = [inputs];
+        let current = inputs;
+        for (let l = 0; l < bpNetwork.weights.length; l++) {
+            const next = [];
+            for (let j = 0; j < bpNetwork.layers[l + 1]; j++) {
+                let sum = bpNetwork.biases[l][j];
+                for (let i = 0; i < current.length; i++) {
+                    sum += current[i] * bpNetwork.weights[l][i][j];
+                }
+                next.push(sigmoid(sum));
+            }
+            bpNetwork.values.push(next);
+            current = next;
+        }
+        return current;
+    }
+
+    function bpBackward(target, lr) {
+        const L = bpNetwork.weights.length;
+        const output = bpNetwork.values[L];
+        let deltas = output.map((o, i) => (o - target) * o * (1 - o));
+
+        for (let l = L - 1; l >= 0; l--) {
+            const prevValues = bpNetwork.values[l];
+            const nextDeltas = [];
+
+            for (let i = 0; i < prevValues.length; i++) {
+                let error = 0;
+                for (let j = 0; j < deltas.length; j++) {
+                    error += deltas[j] * bpNetwork.weights[l][i][j];
+                    bpNetwork.weights[l][i][j] -= lr * deltas[j] * prevValues[i];
+                }
+                nextDeltas.push(error * prevValues[i] * (1 - prevValues[i]));
+            }
+
+            for (let j = 0; j < deltas.length; j++) {
+                bpNetwork.biases[l][j] -= lr * deltas[j];
+            }
+
+            deltas = nextDeltas;
+        }
+    }
+
+    function drawBPNetwork(phase = 'idle', progress = 0) {
+        const w = bpCanvas.width, h = bpCanvas.height;
+        bpCtx.clearRect(0, 0, w, h);
+
+        const positions = [];
+        const layerX = [120, 350, 580];
+
+        bpNetwork.layers.forEach((count, li) => {
+            const nodeSpacing = (h - 120) / (count + 1);
+            const layerPos = [];
+            for (let i = 0; i < count; i++) {
+                layerPos.push({ x: layerX[li], y: 60 + nodeSpacing * (i + 1) });
+            }
+            positions.push(layerPos);
+        });
+
+        // Draw connections with weights
+        for (let l = 0; l < positions.length - 1; l++) {
+            for (let i = 0; i < positions[l].length; i++) {
+                for (let j = 0; j < positions[l + 1].length; j++) {
+                    const from = positions[l][i];
+                    const to = positions[l + 1][j];
+                    const wt = bpNetwork.weights[l] ? bpNetwork.weights[l][i][j] : 0;
+                    const thickness = Math.abs(wt) * 3 + 0.5;
+                    const isForward = phase === 'forward' && l < Math.floor(progress * positions.length);
+                    const isBackward = phase === 'backward' && l >= Math.floor((1 - progress) * (positions.length - 1));
+
+                    nCtx;
+                    bpCtx.beginPath();
+                    bpCtx.moveTo(from.x + 20, from.y);
+                    bpCtx.lineTo(to.x - 20, to.y);
+
+                    if (isForward) {
+                        bpCtx.strokeStyle = wt > 0 ? `rgba(0, 210, 255, 0.7)` : `rgba(255, 100, 100, 0.7)`;
+                    } else if (isBackward) {
+                        bpCtx.strokeStyle = wt > 0 ? `rgba(255, 180, 0, 0.7)` : `rgba(255, 80, 80, 0.7)`;
+                    } else {
+                        bpCtx.strokeStyle = wt > 0 ? `rgba(0, 210, 255, 0.2)` : `rgba(255, 100, 100, 0.2)`;
+                    }
+                    bpCtx.lineWidth = thickness;
+                    bpCtx.stroke();
+                }
+            }
+        }
+
+        // Draw neurons
+        positions.forEach((layer, li) => {
+            layer.forEach((pos, ni) => {
+                const val = bpNetwork.values[li] ? bpNetwork.values[li][ni] : 0;
+                bpCtx.beginPath();
+                bpCtx.arc(pos.x, pos.y, 20, 0, Math.PI * 2);
+                const brightness = 30 + val * 50;
+                bpCtx.fillStyle = `hsla(${200 + li * 40}, 70%, ${brightness}%, 0.9)`;
+                bpCtx.fill();
+                bpCtx.strokeStyle = `hsla(${200 + li * 40}, 80%, 60%, 0.6)`;
+                bpCtx.lineWidth = 2;
+                bpCtx.stroke();
+
+                bpCtx.fillStyle = '#fff';
+                bpCtx.font = '10px monospace';
+                bpCtx.textAlign = 'center';
+                bpCtx.textBaseline = 'middle';
+                bpCtx.fillText(val.toFixed(2), pos.x, pos.y);
+            });
+        });
+
+        // Labels
+        bpCtx.fillStyle = '#555';
+        bpCtx.font = '11px sans-serif';
+        bpCtx.textAlign = 'center';
+        bpCtx.fillText('Input', layerX[0], 35);
+        bpCtx.fillText('Hidden', layerX[1], 35);
+        bpCtx.fillText('Output', layerX[2], 35);
+
+        // Phase indicator
+        if (phase === 'forward') {
+            bpCtx.fillStyle = '#00d2ff';
+            bpCtx.font = 'bold 14px sans-serif';
+            bpCtx.fillText('→ FORWARD PASS →', w / 2, h - 20);
+        } else if (phase === 'backward') {
+            bpCtx.fillStyle = '#ffb400';
+            bpCtx.font = 'bold 14px sans-serif';
+            bpCtx.fillText('← BACKWARD PASS ←', w / 2, h - 20);
+        }
+
+        // Loss history chart
+        if (bpNetwork.lossHistory.length > 1) {
+            const chartX = 680, chartY = 50, chartW = 180, chartH = 100;
+            bpCtx.fillStyle = 'rgba(20, 20, 40, 0.8)';
+            bpCtx.fillRect(chartX, chartY, chartW, chartH);
+            bpCtx.strokeStyle = 'rgba(255,255,255,0.1)';
+            bpCtx.strokeRect(chartX, chartY, chartW, chartH);
+
+            bpCtx.fillStyle = '#888';
+            bpCtx.font = '10px sans-serif';
+            bpCtx.textAlign = 'center';
+            bpCtx.fillText('Loss History', chartX + chartW / 2, chartY - 5);
+
+            const maxLoss = Math.max(...bpNetwork.lossHistory, 0.01);
+            const points = bpNetwork.lossHistory.slice(-50);
+            bpCtx.beginPath();
+            points.forEach((loss, i) => {
+                const px = chartX + (i / (points.length - 1)) * chartW;
+                const py = chartY + chartH - (loss / maxLoss) * chartH;
+                if (i === 0) bpCtx.moveTo(px, py);
+                else bpCtx.lineTo(px, py);
+            });
+            bpCtx.strokeStyle = '#ff6b6b';
+            bpCtx.lineWidth = 2;
+            bpCtx.stroke();
+        }
+    }
+
+    function runBackprop() {
+        const target = parseFloat(document.getElementById('targetOutput').value);
+        const lr = parseFloat(document.getElementById('learningRate').value);
+        const inputs = [0.5, 0.8];
+
+        // Forward
+        const output = bpForward(inputs);
+        const loss = 0.5 * Math.pow(output[0] - target, 2);
+        bpNetwork.lossHistory.push(loss);
+
+        let frame = 0;
+        function animateForward() {
+            frame++;
+            drawBPNetwork('forward', frame / 30);
+            if (frame < 30) requestAnimationFrame(animateForward);
+            else {
+                frame = 0;
+                animateBackward();
+            }
+        }
+
+        function animateBackward() {
+            frame++;
+            drawBPNetwork('backward', frame / 30);
+            if (frame < 30) requestAnimationFrame(animateBackward);
+            else {
+                bpBackward(target, lr);
+                bpNetwork.epoch++;
+                drawBPNetwork('idle');
+                document.getElementById('backpropStatus').textContent =
+                    `Epoch ${bpNetwork.epoch} | Loss: ${loss.toFixed(6)} | Output: ${output[0].toFixed(4)} | Target: ${target}`;
+            }
+        }
+
+        document.getElementById('backpropStatus').textContent = 'Running forward pass...';
+        animateForward();
+    }
+
+    function runMultipleSteps() {
+        const target = parseFloat(document.getElementById('targetOutput').value);
+        const lr = parseFloat(document.getElementById('learningRate').value);
+        const inputs = [0.5, 0.8];
+
+        let step = 0;
+        function doStep() {
+            if (step >= 10) {
+                const output = bpForward(inputs);
+                const loss = 0.5 * Math.pow(output[0] - target, 2);
+                drawBPNetwork('idle');
+                document.getElementById('backpropStatus').textContent =
+                    `Training 10 steps selesai! Epoch ${bpNetwork.epoch} | Loss: ${loss.toFixed(6)} | Output: ${output[0].toFixed(4)} | Target: ${target}`;
+                return;
+            }
+            const output = bpForward(inputs);
+            const loss = 0.5 * Math.pow(output[0] - target, 2);
+            bpNetwork.lossHistory.push(loss);
+            bpBackward(target, lr);
+            bpNetwork.epoch++;
+            drawBPNetwork('idle');
+            step++;
+            setTimeout(doStep, 100);
+        }
+        doStep();
+    }
+
+    initBPNetwork();
+    bpForward([0.5, 0.8]);
+    drawBPNetwork('idle');
+
+    // ==================== SECTION 4: NLP ====================
+    const nlpCanvas = document.getElementById('nlpCanvas');
+    const nlpCtx = nlpCanvas.getContext('2d');
+
+    // Simple vocabulary for demo
+    const vocab = {};
+    let vocabSize = 0;
+
+    function tokenize(text) {
+        return text.toLowerCase().split(/\s+/).filter(w => w.length > 0);
+    }
+
+    function getOneHot(word) {
+        if (!(word in vocab)) {
+            vocab[word] = vocabSize++;
+        }
+        const vec = new Array(Math.max(vocabSize, 10)).fill(0);
+        vec[vocab[word]] = 1;
+        return vec;
+    }
+
+    function processNLP() {
+        const text = document.getElementById('nlpInput').value.trim();
+        if (!text) return;
+
+        const tokens = tokenize(text);
+        const w = nlpCanvas.width, h = nlpCanvas.height;
+
+        let phase = 0; // 0: tokenize, 1: encode, 2: process, 3: output
+        let frame = 0;
+
+        // Sentiment keywords (simplified)
+        const positive = ['suka', 'senang', 'bagus', 'baik', 'hebat', 'love', 'good', 'great', 'happy', 'like', 'amazing', 'keren'];
+        const negative = ['benci', 'buruk', 'jelek', 'sedih', 'marah', 'hate', 'bad', 'sad', 'angry', 'terrible', 'awful'];
+
+        let score = 0;
+        tokens.forEach(t => {
+            if (positive.includes(t)) score += 1;
+            if (negative.includes(t)) score -= 1;
+        });
+        const sentiment = score > 0 ? 'Positif' : score < 0 ? 'Negatif' : 'Netral';
+        const sentColor = score > 0 ? '#4caf50' : score < 0 ? '#ff5252' : '#ffd93d';
+
+        function animate() {
+            nlpCtx.clearRect(0, 0, w, h);
+
+            // Phase 0: Show tokens
+            const tokenY = 50;
+            nlpCtx.fillStyle = '#555';
+            nlpCtx.font = '12px sans-serif';
+            nlpCtx.textAlign = 'center';
+            nlpCtx.fillText('Step 1: Tokenization', w / 2, 20);
+
+            const tokenWidth = Math.min(90, (w - 40) / tokens.length);
+            const startX = (w - tokenWidth * tokens.length) / 2;
+
+            tokens.forEach((token, i) => {
+                const x = startX + i * tokenWidth + tokenWidth / 2;
+                const alpha = phase >= 0 ? Math.min(1, (frame - i * 5) / 15) : 0;
+                if (alpha > 0) {
+                    nlpCtx.fillStyle = `rgba(0, 144, 255, ${alpha * 0.2})`;
+                    nlpCtx.strokeStyle = `rgba(0, 144, 255, ${alpha * 0.6})`;
+                    nlpCtx.lineWidth = 1;
+                    nlpCtx.beginPath();
+                    nlpCtx.roundRect(x - 35, tokenY - 15, 70, 30, 6);
+                    nlpCtx.fill();
+                    nlpCtx.stroke();
+                    nlpCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                    nlpCtx.font = '12px monospace';
+                    nlpCtx.fillText(token, x, tokenY + 3);
+                }
+            });
+
+            // Phase 1: Show encoding
+            if (phase >= 1) {
+                nlpCtx.fillStyle = '#555';
+                nlpCtx.font = '12px sans-serif';
+                nlpCtx.fillText('Step 2: Encoding (One-Hot → Embedding)', w / 2, 100);
+
+                tokens.forEach((token, i) => {
+                    const x = startX + i * tokenWidth + tokenWidth / 2;
+                    const encAlpha = Math.min(1, (frame - 30 - i * 5) / 15);
+                    if (encAlpha > 0) {
+                        // Draw small vector representation
+                        const vec = getOneHot(token);
+                        const vecH = 60;
+                        const barW = 4;
+                        const vecStartX = x - (Math.min(vec.length, 8) * barW) / 2;
+
+                        for (let v = 0; v < Math.min(vec.length, 8); v++) {
+                            const barH = vec[v] * vecH;
+                            nlpCtx.fillStyle = vec[v] > 0
+                                ? `rgba(123, 47, 247, ${encAlpha})`
+                                : `rgba(40, 40, 60, ${encAlpha * 0.5})`;
+                            nlpCtx.fillRect(vecStartX + v * barW, 120 + vecH - barH, barW - 1, barH);
+                        }
+
+                        // Arrow down
+                        nlpCtx.strokeStyle = `rgba(123, 47, 247, ${encAlpha * 0.5})`;
+                        nlpCtx.beginPath();
+                        nlpCtx.moveTo(x, tokenY + 15);
+                        nlpCtx.lineTo(x, 115);
+                        nlpCtx.stroke();
+                    }
+                });
+            }
+
+            // Phase 2: Neural network processing
+            if (phase >= 2) {
+                nlpCtx.fillStyle = '#555';
+                nlpCtx.font = '12px sans-serif';
+                nlpCtx.fillText('Step 3: Neural Network Processing', w / 2, 210);
+
+                const nnY = 240;
+                const nnLayers = [tokens.length, 4, 3, 2];
+                const nnW = 300;
+                const nnStartX = (w - nnW) / 2;
+                const nnLayerSpacing = nnW / (nnLayers.length - 1);
+
+                const nnPositions = [];
+                nnLayers.forEach((count, li) => {
+                    const lx = nnStartX + li * nnLayerSpacing;
+                    const spacing = 100 / (count + 1);
+                    const lp = [];
+                    for (let i = 0; i < count; i++) {
+                        lp.push({ x: lx, y: nnY + spacing * (i + 1) });
+                    }
+                    nnPositions.push(lp);
+                });
+
+                // Connections
+                for (let l = 0; l < nnPositions.length - 1; l++) {
+                    const processAlpha = Math.min(1, (frame - 60 - l * 15) / 15);
+                    if (processAlpha > 0) {
+                        for (let i = 0; i < nnPositions[l].length; i++) {
+                            for (let j = 0; j < nnPositions[l + 1].length; j++) {
+                                nlpCtx.beginPath();
+                                nlpCtx.moveTo(nnPositions[l][i].x, nnPositions[l][i].y);
+                                nlpCtx.lineTo(nnPositions[l + 1][j].x, nnPositions[l + 1][j].y);
+                                nlpCtx.strokeStyle = `rgba(0, 210, 255, ${processAlpha * 0.15})`;
+                                nlpCtx.lineWidth = 0.5;
+                                nlpCtx.stroke();
+                            }
+                        }
+                    }
+                }
+
+                // Neurons
+                nnPositions.forEach((layer, li) => {
+                    const processAlpha = Math.min(1, (frame - 60 - li * 15) / 15);
+                    if (processAlpha > 0) {
+                        layer.forEach(pos => {
+                            nlpCtx.beginPath();
+                            nlpCtx.arc(pos.x, pos.y, 8, 0, Math.PI * 2);
+                            const hue = 200 + li * 30;
+                            nlpCtx.fillStyle = `hsla(${hue}, 70%, 50%, ${processAlpha})`;
+                            nlpCtx.fill();
+                        });
+                    }
+                });
+            }
+
+            // Phase 3: Output
+            if (phase >= 3) {
+                const outAlpha = Math.min(1, (frame - 120) / 20);
+                nlpCtx.fillStyle = '#555';
+                nlpCtx.font = '12px sans-serif';
+                nlpCtx.textAlign = 'center';
+                nlpCtx.fillText('Step 4: Output (Sentiment)', w / 2, 370);
+
+                nlpCtx.fillStyle = sentColor;
+                nlpCtx.globalAlpha = outAlpha;
+                nlpCtx.font = `bold 24px sans-serif`;
+                nlpCtx.fillText(sentiment, w / 2, 395);
+                nlpCtx.globalAlpha = 1;
+
+                // Score bar
+                const barX = w / 2 - 60;
+                nlpCtx.fillStyle = 'rgba(40, 40, 60, 0.5)';
+                nlpCtx.fillRect(barX, 370, 120, 8);
+                const scoreNorm = (score / Math.max(tokens.length, 1) + 1) / 2;
+                const scoreWidth = scoreNorm * 120;
+                nlpCtx.fillStyle = sentColor;
+                nlpCtx.fillRect(barX, 370, scoreWidth * outAlpha, 8);
+            }
+
+            frame++;
+
+            if (frame === 25) phase = 1;
+            if (frame === 55) phase = 2;
+            if (frame === 115) phase = 3;
+
+            if (frame < 160) {
+                requestAnimationFrame(animate);
+            } else {
+                document.getElementById('nlpStatus').textContent =
+                    `"${text}" → ${tokens.length} token → Sentimen: ${sentiment} (skor: ${score})`;
+            }
+        }
+
+        document.getElementById('nlpStatus').textContent = 'Memproses teks...';
+        Object.keys(vocab).forEach(k => delete vocab[k]);
+        vocabSize = 0;
+        phase = 0;
+        frame = 0;
+        animate();
+    }
+
+    // Initial NLP draw
+    nlpCtx.fillStyle = '#444';
+    nlpCtx.font = '14px sans-serif';
+    nlpCtx.textAlign = 'center';
+    nlpCtx.fillText('Masukkan kalimat dan klik "Proses Teks" untuk melihat animasi', nlpCanvas.width / 2, nlpCanvas.height / 2);
+    </script>
+</body>
+</html>

@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2. Recurrent Neural Network - AI Simulator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; }
+        nav { background: rgba(15,15,30,0.95); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+        nav a { color: #888; text-decoration: none; font-size: 0.9em; transition: color 0.3s; }
+        nav a:hover { color: #7b2ff7; }
+        nav .brand { color: #fff; font-weight: bold; font-size: 1.1em; }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links .active { color: #7b2ff7; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; font-size: 2.2em; margin: 30px 0 10px; background: linear-gradient(135deg, #0090ff, #4e54c8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .page-desc { text-align: center; color: #888; margin-bottom: 30px; font-size: 1.05em; }
+        .section { background: rgba(20,20,40,0.8); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 25px; margin-bottom: 25px; }
+        .section h2 { font-size: 1.4em; margin-bottom: 15px; color: #4e54c8; }
+        .section p { color: #aaa; line-height: 1.7; font-size: 0.95em; }
+        canvas { display: block; margin: 0 auto; border-radius: 12px; background: rgba(5,5,15,0.8); }
+        .controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 20px 0; align-items: center; }
+        .controls label { color: #aaa; font-size: 0.9em; }
+        input[type="text"] { background: rgba(30,30,60,0.8); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 0.9em; width: 300px; }
+        select { background: rgba(30,30,60,0.8); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 0.9em; }
+        button { background: linear-gradient(135deg, #4e54c8, #7b2ff7); color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-size: 0.95em; cursor: pointer; transition: transform 0.2s; font-weight: 600; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(78,84,200,0.3); }
+        .status-bar { text-align: center; padding: 10px; font-size: 0.9em; color: #7b9fff; min-height: 40px; }
+        .info-box { background: rgba(78,84,200,0.08); border-left: 3px solid #4e54c8; padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 15px 0; font-size: 0.9em; color: #8c9fff; line-height: 1.6; }
+        .formula { background: rgba(30,30,60,0.6); padding: 12px 20px; border-radius: 8px; font-family: 'Courier New', monospace; color: #4e94ff; text-align: center; margin: 10px 0; font-size: 1em; }
+        .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
+        .comparison > div { background: rgba(30,30,50,0.5); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); }
+        .comparison h3 { margin-bottom: 10px; font-size: 1.1em; }
+        @media (max-width: 768px) { .comparison { grid-template-columns: 1fr; } }
+        .next-page { display: flex; justify-content: space-between; margin-top: 40px; padding: 20px 0; }
+        .next-page a { display: inline-flex; align-items: center; gap: 8px; color: #7b2ff7; text-decoration: none; font-size: 1.05em; padding: 12px 24px; border: 1px solid rgba(123,47,247,0.3); border-radius: 12px; transition: all 0.3s; }
+        .next-page a:hover { background: rgba(123,47,247,0.1); border-color: rgba(123,47,247,0.6); }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="brand">AI Simulator</a>
+        <div class="nav-links">
+            <a href="1-neural-network.html">1. NN</a>
+            <a href="2-rnn.html" class="active">2. RNN</a>
+            <a href="3-autoencoder.html">3. AE</a>
+            <a href="4-transformer.html">4. Transformer</a>
+            <a href="5-bert.html">5. BERT</a>
+            <a href="6-gpt.html">6. GPT</a>
+            <a href="7-llm-pipeline.html">7. LLM</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Recurrent Neural Network (RNN)</h1>
+        <p class="page-desc">Neural Network yang punya "memori" - mampu memproses data sekuensial seperti teks, kata per kata</p>
+
+        <!-- Why RNN -->
+        <div class="section">
+            <h2>Mengapa RNN? Masalah dengan Neural Network Biasa</h2>
+            <div class="comparison">
+                <div>
+                    <h3 style="color: #ff6b6b;">Neural Network Biasa (Feedforward)</h3>
+                    <p>- Memproses semua input sekaligus<br>
+                    - Tidak mengerti urutan<br>
+                    - "kucing makan ikan" = "ikan makan kucing"<br>
+                    - Input harus ukuran tetap</p>
+                </div>
+                <div>
+                    <h3 style="color: #4caf50;">RNN</h3>
+                    <p>- Memproses input satu per satu (sekuensial)<br>
+                    - Mengingat konteks sebelumnya via hidden state<br>
+                    - Memahami urutan kata<br>
+                    - Bisa menerima input panjang bervariasi</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- RNN Basic -->
+        <div class="section">
+            <h2>1. RNN Dasar - Memproses Kata per Kata</h2>
+            <p>RNN membaca kata satu per satu. Setiap langkah, ia menggabungkan kata baru dengan "memori" dari kata-kata sebelumnya (hidden state).</p>
+
+            <div class="formula">
+                h_t = tanh( W_hh * h_(t-1) + W_xh * x_t + b_h )<br>
+                y_t = W_hy * h_t + b_y
+            </div>
+
+            <canvas id="rnnCanvas" width="900" height="420"></canvas>
+            <div class="controls">
+                <label>Masukkan kalimat:</label>
+                <input type="text" id="rnnInput" value="saya sedang belajar deep learning">
+                <button onclick="animateRNN()">Proses dengan RNN</button>
+            </div>
+            <div class="status-bar" id="rnnStatus"></div>
+
+            <div class="info-box">
+                <strong>Hidden State = Memori:</strong> Bayangkan Anda membaca buku. Setiap kata yang Anda baca, otak Anda menggabungkan kata baru dengan pemahaman kalimat sejauh ini. Hidden state adalah "pemahaman sejauh ini" dari RNN.
+            </div>
+        </div>
+
+        <!-- LSTM -->
+        <div class="section">
+            <h2>2. LSTM - Long Short-Term Memory</h2>
+            <p>RNN biasa punya masalah: ia melupakan informasi dari kata-kata yang jauh (vanishing gradient). LSTM menyelesaikan ini dengan "gerbang" yang mengontrol apa yang diingat dan dilupakan.</p>
+
+            <canvas id="lstmCanvas" width="900" height="450"></canvas>
+            <div class="controls">
+                <label>Kalimat:</label>
+                <input type="text" id="lstmInput" value="kucing yang duduk di atas meja itu sedang tidur">
+                <button onclick="animateLSTM()">Proses dengan LSTM</button>
+            </div>
+            <div class="status-bar" id="lstmStatus"></div>
+
+            <div class="info-box">
+                <strong>3 Gerbang LSTM:</strong><br>
+                1. <strong>Forget Gate (Gerbang Lupa):</strong> Memutuskan informasi apa yang harus dilupakan dari memori lama<br>
+                2. <strong>Input Gate (Gerbang Input):</strong> Memutuskan informasi baru apa yang disimpan ke memori<br>
+                3. <strong>Output Gate (Gerbang Output):</strong> Memutuskan bagian memori mana yang menjadi output<br><br>
+                <strong>Analogi:</strong> Seperti menulis catatan. Forget gate = menghapus catatan lama yang tidak relevan. Input gate = menulis catatan baru. Output gate = memilih catatan mana yang dibaca saat ini.
+            </div>
+        </div>
+
+        <!-- Seq2Seq -->
+        <div class="section">
+            <h2>3. Sequence-to-Sequence: Fondasi Menuju Transformer</h2>
+            <p>Dengan menggabungkan dua RNN (encoder + decoder), kita bisa mengubah satu sekuens ke sekuens lain - misalnya terjemahan bahasa. Ini adalah cikal bakal arsitektur encoder-decoder.</p>
+
+            <canvas id="seq2seqCanvas" width="900" height="400"></canvas>
+            <div class="controls">
+                <label>Input:</label>
+                <input type="text" id="seq2seqInput" value="saya suka kucing">
+                <button onclick="animateSeq2Seq()">Jalankan Seq2Seq</button>
+            </div>
+            <div class="status-bar" id="seq2seqStatus"></div>
+
+            <div class="info-box">
+                <strong>Masalah Seq2Seq:</strong> Semua informasi input dikompresi menjadi satu vektor (bottleneck). Untuk kalimat panjang, informasi bisa hilang. Ini yang memotivasi penemuan <strong>Attention Mechanism</strong> dan akhirnya <strong>Transformer</strong> di halaman berikutnya!
+            </div>
+        </div>
+
+        <div class="next-page">
+            <a href="1-neural-network.html">&#8592; Neural Network</a>
+            <a href="3-autoencoder.html">Selanjutnya: Autoencoder &#8594;</a>
+        </div>
+    </div>
+
+    <script>
+    // ==================== RNN Animation ====================
+    const rnnCanvas = document.getElementById('rnnCanvas');
+    const rCtx = rnnCanvas.getContext('2d');
+
+    function animateRNN() {
+        const text = document.getElementById('rnnInput').value.trim();
+        if (!text) return;
+        const tokens = text.split(/\s+/);
+        const w = rnnCanvas.width, h = rnnCanvas.height;
+
+        let step = -1;
+        let frame = 0;
+        const framesPerStep = 60;
+        let hiddenValues = new Array(4).fill(0);
+
+        function draw() {
+            rCtx.clearRect(0, 0, w, h);
+
+            const cellWidth = Math.min(120, (w - 60) / tokens.length);
+            const startX = (w - cellWidth * tokens.length) / 2;
+            const cellY = 180;
+            const cellSize = 60;
+
+            // Title
+            rCtx.fillStyle = '#555';
+            rCtx.font = '12px sans-serif';
+            rCtx.textAlign = 'center';
+            rCtx.fillText('RNN Unrolled - Setiap cell memproses 1 kata dan meneruskan hidden state', w / 2, 25);
+
+            // Draw each RNN cell
+            tokens.forEach((token, i) => {
+                const cx = startX + i * cellWidth + cellWidth / 2;
+                const isProcessed = i <= step;
+                const isCurrent = i === step;
+
+                // Input token (bottom)
+                const tokenAlpha = isProcessed ? 1 : 0.3;
+                rCtx.fillStyle = `rgba(0, 144, 255, ${tokenAlpha * 0.2})`;
+                rCtx.strokeStyle = `rgba(0, 144, 255, ${tokenAlpha * 0.5})`;
+                rCtx.lineWidth = 1;
+                rCtx.beginPath();
+                rCtx.roundRect(cx - 40, 330, 80, 35, 6);
+                rCtx.fill();
+                rCtx.stroke();
+                rCtx.fillStyle = `rgba(255, 255, 255, ${tokenAlpha})`;
+                rCtx.font = '12px monospace';
+                rCtx.textAlign = 'center';
+                rCtx.fillText(token, cx, 352);
+
+                // Arrow from token to cell
+                rCtx.strokeStyle = `rgba(0, 144, 255, ${tokenAlpha * 0.4})`;
+                rCtx.beginPath();
+                rCtx.moveTo(cx, 330);
+                rCtx.lineTo(cx, cellY + cellSize + 5);
+                rCtx.stroke();
+                // Arrowhead
+                rCtx.fillStyle = `rgba(0, 144, 255, ${tokenAlpha * 0.4})`;
+                rCtx.beginPath();
+                rCtx.moveTo(cx - 5, cellY + cellSize + 5);
+                rCtx.lineTo(cx + 5, cellY + cellSize + 5);
+                rCtx.lineTo(cx, cellY + cellSize - 2);
+                rCtx.fill();
+
+                // x_t label
+                rCtx.fillStyle = `rgba(150, 150, 150, ${tokenAlpha})`;
+                rCtx.font = '10px sans-serif';
+                rCtx.fillText(`x_${i}`, cx - 30, 345);
+
+                // RNN Cell
+                const glow = isCurrent ? 0.8 : (isProcessed ? 0.5 : 0.15);
+                rCtx.fillStyle = `rgba(78, 84, 200, ${glow * 0.3})`;
+                rCtx.strokeStyle = `rgba(78, 84, 200, ${glow})`;
+                rCtx.lineWidth = isCurrent ? 2.5 : 1.5;
+                rCtx.beginPath();
+                rCtx.roundRect(cx - cellSize / 2, cellY, cellSize, cellSize, 10);
+                rCtx.fill();
+                rCtx.stroke();
+
+                // Cell label
+                rCtx.fillStyle = `rgba(255, 255, 255, ${glow + 0.2})`;
+                rCtx.font = 'bold 11px sans-serif';
+                rCtx.fillText('RNN', cx, cellY + 25);
+                rCtx.font = '9px monospace';
+                rCtx.fillText('tanh', cx, cellY + 42);
+
+                // Hidden state arrow (horizontal)
+                if (i < tokens.length - 1) {
+                    const nextCx = startX + (i + 1) * cellWidth + cellWidth / 2;
+                    const arrowAlpha = isProcessed ? 0.6 : 0.1;
+                    rCtx.strokeStyle = `rgba(255, 180, 0, ${arrowAlpha})`;
+                    rCtx.lineWidth = 2;
+                    rCtx.beginPath();
+                    rCtx.moveTo(cx + cellSize / 2, cellY + cellSize / 2);
+                    rCtx.lineTo(nextCx - cellSize / 2, cellY + cellSize / 2);
+                    rCtx.stroke();
+                    // Arrowhead
+                    rCtx.fillStyle = `rgba(255, 180, 0, ${arrowAlpha})`;
+                    rCtx.beginPath();
+                    rCtx.moveTo(nextCx - cellSize / 2, cellY + cellSize / 2 - 5);
+                    rCtx.lineTo(nextCx - cellSize / 2, cellY + cellSize / 2 + 5);
+                    rCtx.lineTo(nextCx - cellSize / 2 + 7, cellY + cellSize / 2);
+                    rCtx.fill();
+
+                    // h_t label
+                    if (isProcessed) {
+                        rCtx.fillStyle = 'rgba(255, 180, 0, 0.7)';
+                        rCtx.font = '10px sans-serif';
+                        rCtx.fillText(`h_${i}`, (cx + nextCx) / 2, cellY + cellSize / 2 - 10);
+                    }
+                }
+
+                // Output arrow (top)
+                if (isProcessed) {
+                    rCtx.strokeStyle = 'rgba(76, 175, 80, 0.4)';
+                    rCtx.lineWidth = 1.5;
+                    rCtx.beginPath();
+                    rCtx.moveTo(cx, cellY);
+                    rCtx.lineTo(cx, cellY - 40);
+                    rCtx.stroke();
+
+                    // Output node
+                    rCtx.fillStyle = 'rgba(76, 175, 80, 0.2)';
+                    rCtx.strokeStyle = 'rgba(76, 175, 80, 0.5)';
+                    rCtx.lineWidth = 1;
+                    rCtx.beginPath();
+                    rCtx.arc(cx, cellY - 55, 15, 0, Math.PI * 2);
+                    rCtx.fill();
+                    rCtx.stroke();
+                    rCtx.fillStyle = 'rgba(76, 175, 80, 0.8)';
+                    rCtx.font = '9px sans-serif';
+                    rCtx.fillText(`y_${i}`, cx, cellY - 52);
+                }
+
+                // Animated signal
+                if (isCurrent && frame % framesPerStep < framesPerStep) {
+                    const progress = (frame % framesPerStep) / framesPerStep;
+                    // Signal from input to cell
+                    if (progress < 0.5) {
+                        const p = progress * 2;
+                        const sy = 330 - p * (330 - cellY - cellSize);
+                        rCtx.beginPath();
+                        rCtx.arc(cx, sy, 6, 0, Math.PI * 2);
+                        const g = rCtx.createRadialGradient(cx, sy, 0, cx, sy, 8);
+                        g.addColorStop(0, 'rgba(0, 210, 255, 1)');
+                        g.addColorStop(1, 'rgba(0, 210, 255, 0)');
+                        rCtx.fillStyle = g;
+                        rCtx.fill();
+                    }
+                    // Hidden state signal to next cell
+                    if (progress > 0.5 && i < tokens.length - 1) {
+                        const p = (progress - 0.5) * 2;
+                        const nextCx = startX + (i + 1) * cellWidth + cellWidth / 2;
+                        const sx = cx + cellSize / 2 + p * (nextCx - cellSize / 2 - cx - cellSize / 2);
+                        rCtx.beginPath();
+                        rCtx.arc(sx, cellY + cellSize / 2, 6, 0, Math.PI * 2);
+                        const g = rCtx.createRadialGradient(sx, cellY + cellSize / 2, 0, sx, cellY + cellSize / 2, 8);
+                        g.addColorStop(0, 'rgba(255, 180, 0, 1)');
+                        g.addColorStop(1, 'rgba(255, 180, 0, 0)');
+                        rCtx.fillStyle = g;
+                        rCtx.fill();
+                    }
+                }
+            });
+
+            // Hidden state visualization on right
+            rCtx.fillStyle = '#555';
+            rCtx.font = '11px sans-serif';
+            rCtx.textAlign = 'left';
+            rCtx.fillText('Hidden State:', w - 140, 50);
+
+            for (let i = 0; i < 4; i++) {
+                const val = hiddenValues[i];
+                const barWidth = Math.abs(val) * 50;
+                const barY = 60 + i * 18;
+                rCtx.fillStyle = 'rgba(40, 40, 60, 0.5)';
+                rCtx.fillRect(w - 140, barY, 100, 12);
+                rCtx.fillStyle = val > 0 ? 'rgba(0, 210, 255, 0.7)' : 'rgba(255, 100, 100, 0.7)';
+                rCtx.fillRect(w - 90, barY, barWidth * Math.sign(val), 12);
+                rCtx.fillStyle = '#888';
+                rCtx.font = '9px monospace';
+                rCtx.textAlign = 'right';
+                rCtx.fillText(val.toFixed(2), w - 145, barY + 10);
+            }
+
+            // Legend
+            rCtx.textAlign = 'left';
+            rCtx.font = '10px sans-serif';
+            const legendY = 390;
+            rCtx.fillStyle = '#0090ff';
+            rCtx.fillRect(20, legendY, 12, 12);
+            rCtx.fillStyle = '#888';
+            rCtx.fillText('Input (x_t)', 38, legendY + 10);
+
+            rCtx.fillStyle = '#ffb400';
+            rCtx.fillRect(130, legendY, 12, 12);
+            rCtx.fillStyle = '#888';
+            rCtx.fillText('Hidden State (h_t)', 148, legendY + 10);
+
+            rCtx.fillStyle = '#4caf50';
+            rCtx.fillRect(290, legendY, 12, 12);
+            rCtx.fillStyle = '#888';
+            rCtx.fillText('Output (y_t)', 308, legendY + 10);
+
+            frame++;
+            if (frame % framesPerStep === 0) {
+                step++;
+                // Update hidden values
+                hiddenValues = hiddenValues.map(v => Math.tanh(v + (Math.random() - 0.3) * 0.8));
+            }
+
+            if (step < tokens.length) {
+                requestAnimationFrame(draw);
+            } else {
+                document.getElementById('rnnStatus').textContent =
+                    `Selesai! "${text}" diproses ${tokens.length} langkah. Hidden state final mengandung "pemahaman" seluruh kalimat.`;
+            }
+        }
+
+        step = 0;
+        frame = 0;
+        hiddenValues = new Array(4).fill(0);
+        document.getElementById('rnnStatus').textContent = 'Memproses kata per kata...';
+        draw();
+    }
+
+    // ==================== LSTM Animation ====================
+    const lstmCanvas = document.getElementById('lstmCanvas');
+    const lCtx = lstmCanvas.getContext('2d');
+
+    function animateLSTM() {
+        const text = document.getElementById('lstmInput').value.trim();
+        if (!text) return;
+        const tokens = text.split(/\s+/);
+        const w = lstmCanvas.width, h = lstmCanvas.height;
+
+        let currentToken = -1;
+        let frame = 0;
+        const framesPerToken = 80;
+        let cellState = 0.5;
+        let hiddenState = 0.3;
+        let forgetVal = 0, inputVal = 0, outputVal = 0;
+
+        function draw() {
+            lCtx.clearRect(0, 0, w, h);
+
+            // Draw LSTM cell detail in center
+            const cx = 450, cy = 200;
+            const cellW = 300, cellH = 200;
+
+            // Cell background
+            lCtx.fillStyle = 'rgba(20, 20, 50, 0.8)';
+            lCtx.strokeStyle = 'rgba(78, 84, 200, 0.4)';
+            lCtx.lineWidth = 2;
+            lCtx.beginPath();
+            lCtx.roundRect(cx - cellW / 2, cy - cellH / 2, cellW, cellH, 16);
+            lCtx.fill();
+            lCtx.stroke();
+
+            lCtx.fillStyle = '#fff';
+            lCtx.font = 'bold 14px sans-serif';
+            lCtx.textAlign = 'center';
+            lCtx.fillText('LSTM Cell', cx, cy - cellH / 2 - 10);
+
+            // Cell state line (top horizontal)
+            const csY = cy - 60;
+            lCtx.strokeStyle = 'rgba(255, 180, 0, 0.6)';
+            lCtx.lineWidth = 3;
+            lCtx.beginPath();
+            lCtx.moveTo(cx - cellW / 2, csY);
+            lCtx.lineTo(cx + cellW / 2, csY);
+            lCtx.stroke();
+            lCtx.fillStyle = '#ffb400';
+            lCtx.font = '11px sans-serif';
+            lCtx.fillText('Cell State (c_t) - memori jangka panjang', cx, csY - 12);
+
+            // Cell state value bar
+            lCtx.fillStyle = 'rgba(40, 40, 60, 0.5)';
+            lCtx.fillRect(cx - 60, csY + 5, 120, 10);
+            lCtx.fillStyle = 'rgba(255, 180, 0, 0.7)';
+            lCtx.fillRect(cx - 60, csY + 5, cellState * 120, 10);
+
+            // Gate positions
+            const gates = [
+                { name: 'Forget\nGate', symbol: 'f_t', x: cx - 90, y: cy + 10, color: '#ff6b6b', val: forgetVal },
+                { name: 'Input\nGate', symbol: 'i_t', x: cx, y: cy + 10, color: '#4caf50', val: inputVal },
+                { name: 'Output\nGate', symbol: 'o_t', x: cx + 90, y: cy + 10, color: '#2196f3', val: outputVal }
+            ];
+
+            gates.forEach(gate => {
+                // Gate circle
+                const glow = gate.val;
+                lCtx.fillStyle = `${gate.color}${Math.floor(glow * 80 + 30).toString(16).padStart(2, '0')}`;
+                lCtx.strokeStyle = gate.color;
+                lCtx.lineWidth = 2;
+                lCtx.beginPath();
+                lCtx.arc(gate.x, gate.y, 25, 0, Math.PI * 2);
+                lCtx.fill();
+                lCtx.stroke();
+
+                // Gate label
+                lCtx.fillStyle = '#fff';
+                lCtx.font = 'bold 10px sans-serif';
+                lCtx.fillText(gate.symbol, gate.x, gate.y - 5);
+                lCtx.font = '9px monospace';
+                lCtx.fillText(gate.val.toFixed(2), gate.x, gate.y + 10);
+
+                // Gate name below
+                lCtx.fillStyle = '#888';
+                lCtx.font = '9px sans-serif';
+                const lines = gate.name.split('\n');
+                lines.forEach((line, li) => {
+                    lCtx.fillText(line, gate.x, gate.y + 40 + li * 12);
+                });
+
+                // Connection to cell state
+                lCtx.strokeStyle = `${gate.color}66`;
+                lCtx.lineWidth = 1;
+                lCtx.setLineDash([3, 3]);
+                lCtx.beginPath();
+                lCtx.moveTo(gate.x, gate.y - 25);
+                lCtx.lineTo(gate.x, csY);
+                lCtx.stroke();
+                lCtx.setLineDash([]);
+            });
+
+            // Hidden state output
+            lCtx.fillStyle = 'rgba(123, 47, 247, 0.3)';
+            lCtx.strokeStyle = 'rgba(123, 47, 247, 0.6)';
+            lCtx.lineWidth = 2;
+            lCtx.beginPath();
+            lCtx.roundRect(cx + cellW / 2 + 30, cy - 25, 80, 50, 8);
+            lCtx.fill();
+            lCtx.stroke();
+            lCtx.fillStyle = '#b388ff';
+            lCtx.font = '11px sans-serif';
+            lCtx.fillText('h_t', cx + cellW / 2 + 70, cy - 5);
+            lCtx.font = '12px monospace';
+            lCtx.fillText(hiddenState.toFixed(3), cx + cellW / 2 + 70, cy + 12);
+
+            // Arrow from cell to h_t
+            lCtx.strokeStyle = 'rgba(123, 47, 247, 0.4)';
+            lCtx.lineWidth = 2;
+            lCtx.beginPath();
+            lCtx.moveTo(cx + cellW / 2, cy);
+            lCtx.lineTo(cx + cellW / 2 + 30, cy);
+            lCtx.stroke();
+
+            // Current input (left)
+            lCtx.fillStyle = 'rgba(0, 144, 255, 0.3)';
+            lCtx.strokeStyle = 'rgba(0, 144, 255, 0.6)';
+            lCtx.lineWidth = 2;
+            lCtx.beginPath();
+            lCtx.roundRect(cx - cellW / 2 - 110, cy - 25, 80, 50, 8);
+            lCtx.fill();
+            lCtx.stroke();
+            lCtx.fillStyle = '#fff';
+            lCtx.font = '11px sans-serif';
+            lCtx.fillText('x_t', cx - cellW / 2 - 70, cy - 5);
+            if (currentToken >= 0 && currentToken < tokens.length) {
+                lCtx.font = 'bold 12px monospace';
+                lCtx.fillText(tokens[currentToken], cx - cellW / 2 - 70, cy + 12);
+            }
+
+            // Arrow from input to cell
+            lCtx.strokeStyle = 'rgba(0, 144, 255, 0.4)';
+            lCtx.lineWidth = 2;
+            lCtx.beginPath();
+            lCtx.moveTo(cx - cellW / 2 - 30, cy);
+            lCtx.lineTo(cx - cellW / 2, cy);
+            lCtx.stroke();
+
+            // Token sequence at bottom
+            const seqY = h - 50;
+            lCtx.fillStyle = '#555';
+            lCtx.font = '12px sans-serif';
+            lCtx.textAlign = 'center';
+            lCtx.fillText('Input Sequence:', 60, seqY);
+
+            const maxShow = Math.min(tokens.length, 12);
+            const tokenW = Math.min(80, (w - 140) / maxShow);
+            tokens.slice(0, maxShow).forEach((token, i) => {
+                const tx = 120 + i * tokenW + tokenW / 2;
+                const isActive = i === currentToken;
+                const isDone = i < currentToken;
+
+                lCtx.fillStyle = isActive ? 'rgba(0, 210, 255, 0.3)' : isDone ? 'rgba(76, 175, 80, 0.15)' : 'rgba(40, 40, 60, 0.3)';
+                lCtx.strokeStyle = isActive ? '#00d2ff' : isDone ? '#4caf5066' : 'rgba(255,255,255,0.05)';
+                lCtx.lineWidth = isActive ? 2 : 1;
+                lCtx.beginPath();
+                lCtx.roundRect(tx - tokenW / 2 + 4, seqY - 15, tokenW - 8, 28, 4);
+                lCtx.fill();
+                lCtx.stroke();
+
+                lCtx.fillStyle = isActive ? '#fff' : isDone ? '#4caf50' : '#555';
+                lCtx.font = '10px monospace';
+                lCtx.fillText(token.length > 8 ? token.substring(0, 7) + '..' : token, tx, seqY + 3);
+            });
+
+            frame++;
+            const tokenFrame = frame % framesPerToken;
+
+            if (tokenFrame === 0 && frame > 0) {
+                currentToken++;
+            }
+
+            if (currentToken >= 0 && currentToken < tokens.length) {
+                // Animate gate values
+                const t = tokenFrame / framesPerToken;
+                forgetVal = 0.3 + Math.sin(t * Math.PI) * 0.5 + Math.random() * 0.1;
+                inputVal = 0.4 + Math.sin(t * Math.PI + 1) * 0.4 + Math.random() * 0.1;
+                outputVal = 0.5 + Math.sin(t * Math.PI + 2) * 0.3 + Math.random() * 0.1;
+
+                // Update cell and hidden state
+                cellState = cellState * forgetVal + inputVal * Math.tanh(Math.random());
+                cellState = Math.max(-1, Math.min(1, cellState));
+                hiddenState = outputVal * Math.tanh(cellState);
+            }
+
+            if (currentToken < tokens.length) {
+                requestAnimationFrame(draw);
+            } else {
+                document.getElementById('lstmStatus').textContent =
+                    `Selesai! ${tokens.length} kata diproses. LSTM bisa mengingat konteks penting dari awal kalimat hingga akhir berkat mekanisme gerbangnya.`;
+            }
+        }
+
+        currentToken = 0;
+        frame = 0;
+        cellState = 0.5;
+        hiddenState = 0.3;
+        document.getElementById('lstmStatus').textContent = 'Memproses dengan LSTM...';
+        draw();
+    }
+
+    // ==================== Seq2Seq Animation ====================
+    const s2sCanvas = document.getElementById('seq2seqCanvas');
+    const s2sCtx = s2sCanvas.getContext('2d');
+
+    // Simple mock translation
+    const mockTranslation = {
+        'saya': 'I', 'suka': 'like', 'kucing': 'cats',
+        'belajar': 'study', 'makan': 'eat', 'nasi': 'rice',
+        'itu': 'that', 'ini': 'this', 'dan': 'and',
+        'sedang': 'am', 'besar': 'big', 'kecil': 'small'
+    };
+
+    function animateSeq2Seq() {
+        const text = document.getElementById('seq2seqInput').value.trim();
+        if (!text) return;
+        const tokens = text.split(/\s+/);
+        const translated = tokens.map(t => mockTranslation[t.toLowerCase()] || t);
+        const w = s2sCanvas.width, h = s2sCanvas.height;
+
+        let phase = 0; // 0: encoding, 1: bottleneck, 2: decoding
+        let step = -1;
+        let frame = 0;
+        const framesPerStep = 50;
+        let contextVector = [];
+
+        function draw() {
+            s2sCtx.clearRect(0, 0, w, h);
+
+            const encoderX = 80;
+            const decoderX = w - 80;
+            const bottleneckX = w / 2;
+            const cellY = 160;
+            const cellSize = 50;
+
+            // Title
+            s2sCtx.fillStyle = '#555';
+            s2sCtx.font = '12px sans-serif';
+            s2sCtx.textAlign = 'center';
+            s2sCtx.fillText('Sequence-to-Sequence (Encoder-Decoder) Architecture', w / 2, 20);
+
+            // Encoder section
+            s2sCtx.fillStyle = 'rgba(0, 144, 255, 0.05)';
+            s2sCtx.fillRect(20, 40, w / 2 - 60, h - 80);
+            s2sCtx.fillStyle = '#0090ff';
+            s2sCtx.font = 'bold 13px sans-serif';
+            s2sCtx.textAlign = 'center';
+            s2sCtx.fillText('ENCODER (RNN)', w / 4, 60);
+
+            // Encoder cells
+            const encSpacing = Math.min(90, (w / 2 - 120) / tokens.length);
+            tokens.forEach((token, i) => {
+                const cx = encoderX + i * encSpacing;
+                const isActive = phase === 0 && i <= step;
+                const isCurrent = phase === 0 && i === step;
+
+                // Cell
+                s2sCtx.fillStyle = isActive ? 'rgba(0, 144, 255, 0.3)' : 'rgba(40, 40, 60, 0.3)';
+                s2sCtx.strokeStyle = isCurrent ? '#00d2ff' : isActive ? '#0090ff66' : 'rgba(255,255,255,0.05)';
+                s2sCtx.lineWidth = isCurrent ? 2 : 1;
+                s2sCtx.beginPath();
+                s2sCtx.roundRect(cx - 25, cellY, cellSize, cellSize, 8);
+                s2sCtx.fill();
+                s2sCtx.stroke();
+
+                // Token below
+                s2sCtx.fillStyle = isActive ? '#fff' : '#555';
+                s2sCtx.font = '10px monospace';
+                s2sCtx.fillText(token, cx, cellY + cellSize + 20);
+
+                // Connection to next
+                if (i < tokens.length - 1) {
+                    s2sCtx.strokeStyle = isActive ? 'rgba(0, 210, 255, 0.4)' : 'rgba(255,255,255,0.05)';
+                    s2sCtx.lineWidth = 1;
+                    s2sCtx.beginPath();
+                    s2sCtx.moveTo(cx + 25, cellY + cellSize / 2);
+                    s2sCtx.lineTo(cx + encSpacing - 25, cellY + cellSize / 2);
+                    s2sCtx.stroke();
+                }
+            });
+
+            // Bottleneck / Context Vector
+            const bAlpha = phase >= 1 ? 1 : 0.2;
+            s2sCtx.fillStyle = `rgba(123, 47, 247, ${bAlpha * 0.3})`;
+            s2sCtx.strokeStyle = `rgba(123, 47, 247, ${bAlpha * 0.8})`;
+            s2sCtx.lineWidth = 2;
+            s2sCtx.beginPath();
+            s2sCtx.arc(bottleneckX, cellY + cellSize / 2, 30, 0, Math.PI * 2);
+            s2sCtx.fill();
+            s2sCtx.stroke();
+            s2sCtx.fillStyle = `rgba(255, 255, 255, ${bAlpha})`;
+            s2sCtx.font = 'bold 10px sans-serif';
+            s2sCtx.fillText('Context', bottleneckX, cellY + cellSize / 2 - 5);
+            s2sCtx.fillText('Vector', bottleneckX, cellY + cellSize / 2 + 8);
+
+            // Arrow from encoder to bottleneck
+            if (phase >= 1) {
+                s2sCtx.strokeStyle = 'rgba(123, 47, 247, 0.5)';
+                s2sCtx.lineWidth = 2;
+                s2sCtx.beginPath();
+                s2sCtx.moveTo(encoderX + (tokens.length - 1) * encSpacing + 25, cellY + cellSize / 2);
+                s2sCtx.lineTo(bottleneckX - 30, cellY + cellSize / 2);
+                s2sCtx.stroke();
+            }
+
+            // Decoder section
+            s2sCtx.fillStyle = 'rgba(76, 175, 80, 0.03)';
+            s2sCtx.fillRect(w / 2 + 40, 40, w / 2 - 60, h - 80);
+            s2sCtx.fillStyle = '#4caf50';
+            s2sCtx.font = 'bold 13px sans-serif';
+            s2sCtx.fillText('DECODER (RNN)', 3 * w / 4, 60);
+
+            // Decoder cells
+            const decStartX = bottleneckX + 80;
+            const decSpacing = Math.min(90, (w - decStartX - 40) / translated.length);
+            translated.forEach((token, i) => {
+                const cx = decStartX + i * decSpacing;
+                const decStep = step - tokens.length;
+                const isActive = phase === 2 && i <= decStep;
+                const isCurrent = phase === 2 && i === decStep;
+
+                // Cell
+                s2sCtx.fillStyle = isActive ? 'rgba(76, 175, 80, 0.3)' : 'rgba(40, 40, 60, 0.3)';
+                s2sCtx.strokeStyle = isCurrent ? '#4caf50' : isActive ? '#4caf5066' : 'rgba(255,255,255,0.05)';
+                s2sCtx.lineWidth = isCurrent ? 2 : 1;
+                s2sCtx.beginPath();
+                s2sCtx.roundRect(cx - 25, cellY, cellSize, cellSize, 8);
+                s2sCtx.fill();
+                s2sCtx.stroke();
+
+                // Output token above
+                if (isActive) {
+                    s2sCtx.fillStyle = '#4caf50';
+                    s2sCtx.font = 'bold 11px monospace';
+                    s2sCtx.fillText(token, cx, cellY - 15);
+                }
+
+                // Connection to next
+                if (i < translated.length - 1) {
+                    s2sCtx.strokeStyle = isActive ? 'rgba(76, 175, 80, 0.4)' : 'rgba(255,255,255,0.05)';
+                    s2sCtx.lineWidth = 1;
+                    s2sCtx.beginPath();
+                    s2sCtx.moveTo(cx + 25, cellY + cellSize / 2);
+                    s2sCtx.lineTo(cx + decSpacing - 25, cellY + cellSize / 2);
+                    s2sCtx.stroke();
+                }
+            });
+
+            // Arrow from bottleneck to decoder
+            if (phase >= 2) {
+                s2sCtx.strokeStyle = 'rgba(76, 175, 80, 0.5)';
+                s2sCtx.lineWidth = 2;
+                s2sCtx.beginPath();
+                s2sCtx.moveTo(bottleneckX + 30, cellY + cellSize / 2);
+                s2sCtx.lineTo(decStartX - 25, cellY + cellSize / 2);
+                s2sCtx.stroke();
+            }
+
+            // Bottleneck warning
+            s2sCtx.fillStyle = '#ff6b6b';
+            s2sCtx.font = '10px sans-serif';
+            s2sCtx.fillText('Bottleneck!', bottleneckX, cellY + cellSize / 2 + 50);
+            s2sCtx.fillStyle = '#888';
+            s2sCtx.font = '9px sans-serif';
+            s2sCtx.fillText('Semua info dikompresi', bottleneckX, cellY + cellSize / 2 + 65);
+            s2sCtx.fillText('ke 1 vektor saja', bottleneckX, cellY + cellSize / 2 + 78);
+
+            frame++;
+            if (frame % framesPerStep === 0) {
+                step++;
+                if (step === tokens.length) phase = 1;
+                if (step === tokens.length + 1) phase = 2;
+            }
+
+            const totalSteps = tokens.length + 1 + translated.length;
+            if (step < totalSteps) {
+                requestAnimationFrame(draw);
+            } else {
+                document.getElementById('seq2seqStatus').textContent =
+                    `Selesai! "${text}" → "${translated.join(' ')}" | Masalah: semua informasi harus melewati 1 context vector (bottleneck)`;
+            }
+        }
+
+        phase = 0;
+        step = 0;
+        frame = 0;
+        document.getElementById('seq2seqStatus').textContent = 'Encoding input sequence...';
+        draw();
+    }
+
+    // Initial placeholder
+    rCtx.fillStyle = '#444';
+    rCtx.font = '14px sans-serif';
+    rCtx.textAlign = 'center';
+    rCtx.fillText('Masukkan kalimat dan klik "Proses dengan RNN"', rnnCanvas.width / 2, rnnCanvas.height / 2);
+
+    lCtx.fillStyle = '#444';
+    lCtx.font = '14px sans-serif';
+    lCtx.textAlign = 'center';
+    lCtx.fillText('Masukkan kalimat dan klik "Proses dengan LSTM"', lstmCanvas.width / 2, lstmCanvas.height / 2);
+
+    s2sCtx.fillStyle = '#444';
+    s2sCtx.font = '14px sans-serif';
+    s2sCtx.textAlign = 'center';
+    s2sCtx.fillText('Masukkan kalimat dan klik "Jalankan Seq2Seq"', s2sCanvas.width / 2, s2sCanvas.height / 2);
+    </script>
+</body>
+</html>

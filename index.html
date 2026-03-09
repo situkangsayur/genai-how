@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Simulator - Dari Neural Network hingga LLM</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0a0a1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            padding: 60px 20px 40px;
+        }
+        header h1 {
+            font-size: 3em;
+            background: linear-gradient(135deg, #00d2ff, #7b2ff7, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+        header p {
+            font-size: 1.2em;
+            color: #888;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        .subtitle {
+            display: inline-block;
+            background: rgba(123, 47, 247, 0.15);
+            border: 1px solid rgba(123, 47, 247, 0.3);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #b388ff;
+            margin-top: 15px;
+        }
+        .roadmap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 0;
+            position: relative;
+        }
+        .roadmap::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, #00d2ff, #7b2ff7, #ff6b6b, #ffd93d);
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        .step {
+            position: relative;
+            width: 90%;
+            max-width: 500px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .step:hover {
+            transform: scale(1.03);
+        }
+        .step:nth-child(odd) { align-self: flex-start; margin-left: 5%; }
+        .step:nth-child(even) { align-self: flex-end; margin-right: 5%; }
+        .step-card {
+            background: rgba(20, 20, 40, 0.9);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 25px 30px;
+            backdrop-filter: blur(10px);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .step:hover .step-card {
+            border-color: rgba(123, 47, 247, 0.5);
+            box-shadow: 0 8px 32px rgba(123, 47, 247, 0.2);
+        }
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 12px;
+        }
+        .step:nth-child(1) .step-number { background: linear-gradient(135deg, #00d2ff, #0090ff); }
+        .step:nth-child(2) .step-number { background: linear-gradient(135deg, #0090ff, #4e54c8); }
+        .step:nth-child(3) .step-number { background: linear-gradient(135deg, #4e54c8, #7b2ff7); }
+        .step:nth-child(4) .step-number { background: linear-gradient(135deg, #7b2ff7, #b535f6); }
+        .step:nth-child(5) .step-number { background: linear-gradient(135deg, #b535f6, #e040fb); }
+        .step:nth-child(6) .step-number { background: linear-gradient(135deg, #e040fb, #ff6b6b); }
+        .step:nth-child(7) .step-number { background: linear-gradient(135deg, #ff6b6b, #ffd93d); }
+        .step-card h3 {
+            font-size: 1.3em;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+        .step-card p {
+            font-size: 0.95em;
+            color: #999;
+            line-height: 1.5;
+        }
+        .step-card .tags {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .tag {
+            background: rgba(255,255,255,0.06);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            color: #aaa;
+        }
+        .arrow-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.4em;
+            color: rgba(255,255,255,0.2);
+            transition: color 0.3s, transform 0.3s;
+        }
+        .step:hover .arrow-icon {
+            color: rgba(123, 47, 247, 0.8);
+            transform: translateY(-50%) translateX(5px);
+        }
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #555;
+            font-size: 0.9em;
+        }
+        a { text-decoration: none; color: inherit; }
+        @media (max-width: 768px) {
+            header h1 { font-size: 2em; }
+            .step:nth-child(odd), .step:nth-child(even) {
+                align-self: center;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .roadmap::before { left: 20px; }
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float linear infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+        .hero-visual {
+            width: 100%;
+            max-width: 600px;
+            height: 200px;
+            margin: 30px auto;
+            position: relative;
+        }
+        #heroCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+        }
+    </style>
+</head>
+<body>
+    <canvas class="bg-animation" id="bgCanvas"></canvas>
+
+    <div class="container">
+        <header>
+            <h1>Simulasi & Animasi AI</h1>
+            <p>Pelajari arsitektur AI dari yang paling dasar hingga Large Language Model secara visual dan interaktif</p>
+            <div class="subtitle">Dari Neuron Tunggal hingga GPT & LLM</div>
+
+            <div class="hero-visual">
+                <canvas id="heroCanvas"></canvas>
+            </div>
+        </header>
+
+        <div class="roadmap">
+            <a href="1-neural-network.html" class="step">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Neural Network Dasar</h3>
+                    <p>Pahami neuron, layer, weights, bias, dan activation function. Lihat bagaimana data mengalir dari input ke output.</p>
+                    <div class="tags">
+                        <span class="tag">Perceptron</span>
+                        <span class="tag">Forward Pass</span>
+                        <span class="tag">Backpropagation</span>
+                        <span class="tag">Activation</span>
+                    </div>
+                    <span class="arrow-icon">&#8594;</span>
+                </div>
+            </a>
+
+            <a href="2-rnn.html" class="step">
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Recurrent Neural Network (RNN)</h3>
+                    <p>Lihat bagaimana RNN memproses data sekuensial. Pahami hidden state, LSTM, dan mengapa RNN penting untuk teks.</p>
+                    <div class="tags">
+                        <span class="tag">Sequence</span>
+                        <span class="tag">Hidden State</span>
+                        <span class="tag">LSTM</span>
+                        <span class="tag">Memory</span>
+                    </div>
+                    <span class="arrow-icon">&#8594;</span>
+                </div>
+            </a>
+
+            <a href="3-autoencoder.html" class="step">
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Autoencoder</h3>
+                    <p>Pelajari konsep encoding-decoding, kompresi representasi, dan latent space yang menjadi fondasi arsitektur modern.</p>
+                    <div class="tags">
+                        <span class="tag">Encoder</span>
+                        <span class="tag">Decoder</span>
+                        <span class="tag">Latent Space</span>
+                        <span class="tag">Representation</span>
+                    </div>
+                    <span class="arrow-icon">&#8594;</span>
+                </div>
+            </a>
+
+            <a href="4-transformer.html" class="step">
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h3>Transformer Architecture</h3>
+                    <p>Revolusi AI! Pahami Self-Attention, Multi-Head Attention, Positional Encoding, dan arsitektur Encoder-Decoder.</p>
+                    <div class="tags">
+                        <span class="tag">Self-Attention</span>
+                        <span class="tag">Q, K, V</span>
+                        <span class="tag">Multi-Head</span>
+                        <span class="tag">Positional Encoding</span>
+                    </div>
+                    <span class="arrow-icon">&#8594;</span>
+                </div>
+            </a>
+
+            <a href="5-bert.html" class="step">
+                <div class="step-card">
+                    <div class="step-number">5</div>
+                    <h3>BERT</h3>
+                    <p>Transformer Encoder untuk understanding. Lihat Masked Language Model, bidirectional context, dan fine-tuning.</p>
+                    <div class="tags">
+                        <span class="tag">Bidirectional</span>
+                        <span class="tag">MLM</span>
+                        <span class="tag">Fine-tuning</span>
+                        <span class="tag">Classification</span>
+                    </div>
+                    <span class="arrow-icon">&#8594;</span>
+                </div>
+            </a>
+
+            <a href="6-gpt.html" class="step">
+                <div class="step-card">
+                    <div class="step-number">6</div>
+                    <h3>GPT (Generative Pre-trained Transformer)</h3>
+                    <p>Transformer Decoder untuk generation. Pahami autoregressive, causal masking, dan next-token prediction.</p>
+                    <div class="tags">
+                        <span class="tag">Autoregressive</span>
+                        <span class="tag">Causal Mask</span>
+                        <span class="tag">Generation</span>
+                        <span class="tag">Temperature</span>
+                    </div>
+                    <span class="arrow-icon">&#8594;</span>
+                </div>
+            </a>
+
+            <a href="7-llm-pipeline.html" class="step">
+                <div class="step-card">
+                    <div class="step-number">7</div>
+                    <h3>Full Pipeline: Training hingga LLM</h3>
+                    <p>Lihat proses lengkap: data collection, tokenization, pre-training, fine-tuning, RLHF, hingga deployment model siap pakai.</p>
+                    <div class="tags">
+                        <span class="tag">Pre-training</span>
+                        <span class="tag">Fine-tuning</span>
+                        <span class="tag">RLHF</span>
+                        <span class="tag">SLM/LLM</span>
+                    </div>
+                    <span class="arrow-icon">&#8594;</span>
+                </div>
+            </a>
+        </div>
+
+        <footer>
+            <p>AI Simulator &mdash; Tazkia University College of Islamic Economics &mdash; 2026</p>
+        </footer>
+    </div>
+
+    <script>
+        // Background particle animation
+        const bgCanvas = document.getElementById('bgCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let particles = [];
+
+        function resizeBg() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        resizeBg();
+        window.addEventListener('resize', resizeBg);
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * bgCanvas.width;
+                this.y = Math.random() * bgCanvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.hue = Math.random() * 60 + 220;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > bgCanvas.width || this.y < 0 || this.y > bgCanvas.height) {
+                    this.reset();
+                }
+            }
+            draw() {
+                bgCtx.beginPath();
+                bgCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                bgCtx.fillStyle = `hsla(${this.hue}, 80%, 60%, ${this.opacity})`;
+                bgCtx.fill();
+            }
+        }
+
+        for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+        function drawConnections() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        bgCtx.beginPath();
+                        bgCtx.moveTo(particles[i].x, particles[i].y);
+                        bgCtx.lineTo(particles[j].x, particles[j].y);
+                        bgCtx.strokeStyle = `rgba(123, 47, 247, ${0.08 * (1 - dist / 120)})`;
+                        bgCtx.lineWidth = 0.5;
+                        bgCtx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            drawConnections();
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+
+        // Hero canvas - animated neural network
+        const heroCanvas = document.getElementById('heroCanvas');
+        const heroCtx = heroCanvas.getContext('2d');
+
+        function resizeHero() {
+            const rect = heroCanvas.parentElement.getBoundingClientRect();
+            heroCanvas.width = rect.width;
+            heroCanvas.height = rect.height;
+        }
+        resizeHero();
+        window.addEventListener('resize', resizeHero);
+
+        const layers = [3, 5, 6, 5, 4, 2];
+        let heroTime = 0;
+
+        function drawHeroNN() {
+            heroCtx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
+            const w = heroCanvas.width;
+            const h = heroCanvas.height;
+            const layerSpacing = w / (layers.length + 1);
+            const positions = [];
+
+            layers.forEach((count, li) => {
+                const x = layerSpacing * (li + 1);
+                const nodeSpacing = h / (count + 1);
+                const layerPos = [];
+                for (let i = 0; i < count; i++) {
+                    layerPos.push({ x, y: nodeSpacing * (i + 1) });
+                }
+                positions.push(layerPos);
+            });
+
+            // Draw connections
+            for (let li = 0; li < positions.length - 1; li++) {
+                for (let i = 0; i < positions[li].length; i++) {
+                    for (let j = 0; j < positions[li + 1].length; j++) {
+                        const from = positions[li][i];
+                        const to = positions[li + 1][j];
+                        const pulse = Math.sin(heroTime * 2 + li * 0.8 + i * 0.3 + j * 0.2) * 0.5 + 0.5;
+                        heroCtx.beginPath();
+                        heroCtx.moveTo(from.x, from.y);
+                        heroCtx.lineTo(to.x, to.y);
+                        heroCtx.strokeStyle = `rgba(123, 47, 247, ${0.05 + pulse * 0.15})`;
+                        heroCtx.lineWidth = 0.5 + pulse;
+                        heroCtx.stroke();
+                    }
+                }
+            }
+
+            // Draw neurons
+            positions.forEach((layer, li) => {
+                layer.forEach((pos, ni) => {
+                    const pulse = Math.sin(heroTime * 3 + li * 1.5 + ni * 0.7) * 0.5 + 0.5;
+                    const radius = 4 + pulse * 4;
+                    const gradient = heroCtx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, radius * 2);
+                    const hue = 220 + li * 25;
+                    gradient.addColorStop(0, `hsla(${hue}, 80%, 70%, ${0.8 + pulse * 0.2})`);
+                    gradient.addColorStop(1, `hsla(${hue}, 80%, 50%, 0)`);
+                    heroCtx.beginPath();
+                    heroCtx.arc(pos.x, pos.y, radius * 2, 0, Math.PI * 2);
+                    heroCtx.fillStyle = gradient;
+                    heroCtx.fill();
+                    heroCtx.beginPath();
+                    heroCtx.arc(pos.x, pos.y, radius * 0.6, 0, Math.PI * 2);
+                    heroCtx.fillStyle = `hsla(${hue}, 80%, 80%, 0.9)`;
+                    heroCtx.fill();
+                });
+            });
+
+            heroTime += 0.016;
+            requestAnimationFrame(drawHeroNN);
+        }
+        drawHeroNN();
+    </script>
+</body>
+</html>
