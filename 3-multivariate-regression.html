@@ -486,23 +486,59 @@
 
         const w1 = getW1(), w2 = getW2(), b = getB();
 
-        // Draw axes
-        ctx.strokeStyle = 'rgba(0,0,0,0.2)';
-        ctx.lineWidth = 1;
+        // Draw axes (extended for visibility)
         const origin = project(0, 0, 0);
-        const axX1 = project(4, 0, 0);
-        const axX2 = project(0, 4, 0);
-        const axY = project(0, 0, 4);
+        const axX1 = project(5, 0, 0);
+        const axX2 = project(0, 5, 0);
+        const axY = project(0, 0, 5);
 
+        // Draw axis lines with stronger visibility
+        ctx.lineWidth = 2.5;
+
+        // X1 axis - red
+        ctx.strokeStyle = '#d32f2f';
         ctx.beginPath(); ctx.moveTo(origin.px, origin.py); ctx.lineTo(axX1.px, axX1.py); ctx.stroke();
+        // X2 axis - blue
+        ctx.strokeStyle = '#1565c0';
         ctx.beginPath(); ctx.moveTo(origin.px, origin.py); ctx.lineTo(axX2.px, axX2.py); ctx.stroke();
+        // Y axis - green
+        ctx.strokeStyle = '#2e7d32';
         ctx.beginPath(); ctx.moveTo(origin.px, origin.py); ctx.lineTo(axY.px, axY.py); ctx.stroke();
 
-        ctx.fillStyle = '#333';
-        ctx.font = '13px Segoe UI';
-        ctx.fillText('x\u2081', axX1.px + 5, axX1.py);
-        ctx.fillText('x\u2082', axX2.px + 5, axX2.py);
-        ctx.fillText('y', axY.px - 15, axY.py - 5);
+        // Arrowheads on axes
+        function drawAxisArrow(ex, ey, ox, oy, color) {
+            const dx = ex - ox, dy = ey - oy;
+            const len = Math.sqrt(dx*dx + dy*dy);
+            const ux = dx/len, uy = dy/len;
+            ctx.beginPath();
+            ctx.moveTo(ex, ey);
+            ctx.lineTo(ex - ux*10 + uy*5, ey - uy*10 - ux*5);
+            ctx.lineTo(ex - ux*10 - uy*5, ey - uy*10 + ux*5);
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+        drawAxisArrow(axX1.px, axX1.py, origin.px, origin.py, '#d32f2f');
+        drawAxisArrow(axX2.px, axX2.py, origin.px, origin.py, '#1565c0');
+        drawAxisArrow(axY.px, axY.py, origin.px, origin.py, '#2e7d32');
+
+        // Axis labels with background for readability
+        ctx.font = 'bold 15px Segoe UI';
+        ctx.textAlign = 'center';
+
+        // X1 label (red)
+        ctx.fillStyle = '#d32f2f';
+        ctx.fillText('x\u2081', axX1.px + 12, axX1.py + 5);
+
+        // X2 label (blue)
+        ctx.fillStyle = '#1565c0';
+        ctx.fillText('x\u2082', axX2.px + 12, axX2.py + 5);
+
+        // Y label (green)
+        ctx.fillStyle = '#2e7d32';
+        ctx.fillText('y', axY.px - 15, axY.py - 8);
+
+        ctx.textAlign = 'left'; // reset
 
         // Draw plane (grid)
         const gridN = 8;

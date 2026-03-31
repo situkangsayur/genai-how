@@ -584,37 +584,62 @@
             ctx.fill();
         }
 
-        function drawCurvedArrow(fx, fy, tx, ty, color, curveDir) {
-            const mx = (fx + tx) / 2;
-            const my = (fy + ty) / 2 + curveDir * 40;
-
+        function drawCurvedArrow(fx, fy, tx, ty, color, cpx, cpy) {
             ctx.beginPath();
             ctx.moveTo(fx, fy);
-            ctx.quadraticCurveTo(mx, my, tx, ty);
+            ctx.quadraticCurveTo(cpx, cpy, tx, ty);
             ctx.strokeStyle = color + '55';
             ctx.lineWidth = 2;
             ctx.setLineDash([5, 5]);
             ctx.stroke();
             ctx.setLineDash([]);
+
+            // Arrowhead: tangent at the end of quadratic curve
+            // Tangent = 2*(1-1)*(cp - start) + 2*1*(end - cp) = 2*(end - cp)
+            const tdx = tx - cpx, tdy = ty - cpy;
+            const tlen = Math.sqrt(tdx*tdx + tdy*tdy);
+            const ux = tdx/tlen, uy = tdy/tlen;
+            const aSize = 8;
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(tx - ux*aSize + uy*aSize*0.5, ty - uy*aSize - ux*aSize*0.5);
+            ctx.lineTo(tx - ux*aSize - uy*aSize*0.5, ty - uy*aSize + ux*aSize*0.5);
+            ctx.closePath();
+            ctx.fillStyle = color + '88';
+            ctx.fill();
         }
 
         function animate() {
             ctx.clearRect(0, 0, W, H);
             animTime += 0.016;
 
-            // Draw arrows E -> A -> T
-            drawArrow(nodes[0].x + 55, nodes[0].y, nodes[1].x - 55, nodes[1].y, '#2e7d32');
-            drawArrow(nodes[1].x + 55, nodes[1].y, nodes[2].x - 55, nodes[2].y, '#1565c0');
+            // Draw arrows E -> A -> T (start/end at circle edges, r=50)
+            drawArrow(nodes[0].x + 50, nodes[0].y, nodes[1].x - 50, nodes[1].y, '#2e7d32');
+            drawArrow(nodes[1].x + 50, nodes[1].y, nodes[2].x - 50, nodes[2].y, '#1565c0');
 
             // Draw feedback arrows: T -> P, P -> A
-            drawCurvedArrow(nodes[2].x, nodes[2].y + 50, pNode.x + 50, pNode.y, '#c62828', 1);
-            drawCurvedArrow(pNode.x - 50, pNode.y, nodes[1].x, nodes[1].y + 50, '#c62828', 1);
+            // T(570,110,r50) → P(350,210,r28): edge-to-edge with proper angles
+            // Angle T→P: atan2(100,-220) ≈ 2.714 rad
+            const tpAng = Math.atan2(pNode.y - nodes[2].y, pNode.x - nodes[2].x);
+            const tpFx = nodes[2].x + 50 * Math.cos(tpAng);
+            const tpFy = nodes[2].y + 50 * Math.sin(tpAng);
+            const tpTx = pNode.x + 28 * Math.cos(tpAng + Math.PI);
+            const tpTy = pNode.y + 28 * Math.sin(tpAng + Math.PI);
+            drawCurvedArrow(tpFx, tpFy, tpTx, tpTy, '#c62828', 490, 240);
+
+            // P(350,210,r28) → A(350,110,r50): curve to the left
+            const paFx = pNode.x - 28;   // left edge of P
+            const paFy = pNode.y;
+            const paAng = Math.atan2(pNode.y - nodes[1].y, (pNode.x - 28) - nodes[1].x);
+            const paTx = nodes[1].x + 50 * Math.cos(paAng);
+            const paTy = nodes[1].y + 50 * Math.sin(paAng);
+            drawCurvedArrow(paFx, paFy, paTx, paTy, '#c62828', 265, 185);
 
             // P label "feedback"
             ctx.fillStyle = '#c62828';
             ctx.font = '10px Segoe UI, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('feedback', 460, 205);
+            ctx.fillText('feedback', 480, 235);
 
             // Draw nodes
             nodes.forEach(drawNode);
