@@ -3,40 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>7. Full LLM Pipeline - AI Simulator</title>
+    <title>13. Full LLM Pipeline - AI Simulator</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; }
-        nav { background: rgba(15,15,30,0.95); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
-        nav a { color: #888; text-decoration: none; font-size: 0.9em; transition: color 0.3s; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f7fa; color: #333333; min-height: 100vh; }
+        nav { background: rgba(255,255,255,0.97); border-bottom: 1px solid rgba(0,0,0,0.08); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+        nav a { color: #666; text-decoration: none; font-size: 0.9em; transition: color 0.3s; }
         nav a:hover { color: #7b2ff7; }
-        nav .brand { color: #fff; font-weight: bold; font-size: 1.1em; }
+        nav .brand { color: #222; font-weight: bold; font-size: 1.1em; }
         .nav-links { display: flex; gap: 20px; }
         .nav-links .active { color: #ffd93d; }
         .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
         h1 { text-align: center; font-size: 2.2em; margin: 30px 0 10px; background: linear-gradient(135deg, #ff6b6b, #ffd93d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-        .page-desc { text-align: center; color: #888; margin-bottom: 30px; font-size: 1.05em; }
-        .section { background: rgba(20,20,40,0.8); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 25px; margin-bottom: 25px; }
+        .page-desc { text-align: center; color: #666; margin-bottom: 30px; font-size: 1.05em; }
+        .section { background: rgba(255,255,255,0.95); border: 1px solid rgba(0,0,0,0.08); border-radius: 16px; padding: 25px; margin-bottom: 25px; }
         .section h2 { font-size: 1.4em; margin-bottom: 15px; color: #ffd93d; }
         .section h3 { font-size: 1.1em; margin: 15px 0 10px; color: #ffe082; }
-        .section p, .section li { color: #aaa; line-height: 1.7; font-size: 0.95em; }
+        .section p, .section li { color: #666; line-height: 1.7; font-size: 0.95em; }
         .section ul { padding-left: 20px; margin: 10px 0; }
-        canvas { display: block; margin: 0 auto; border-radius: 12px; background: rgba(5,5,15,0.8); }
+        canvas { display: block; margin: 0 auto; border-radius: 12px; background: rgba(240,242,248,0.95); }
         .controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 20px 0; align-items: center; }
         button { background: linear-gradient(135deg, #ffd93d, #ff6b6b); color: #000; border: none; padding: 10px 24px; border-radius: 8px; font-size: 0.95em; cursor: pointer; transition: transform 0.2s; font-weight: 600; }
         button:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(255,217,61,0.3); }
         button.alt { background: linear-gradient(135deg, #7b2ff7, #b535f6); color: #fff; }
         .status-bar { text-align: center; padding: 10px; font-size: 0.9em; color: #ffe082; min-height: 40px; }
-        .info-box { background: rgba(255,217,61,0.06); border-left: 3px solid #ffd93d; padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 15px 0; font-size: 0.9em; color: #ffe8a8; line-height: 1.6; }
-        .formula { background: rgba(30,30,60,0.6); padding: 12px 20px; border-radius: 8px; font-family: 'Courier New', monospace; color: #ffd93d; text-align: center; margin: 10px 0; font-size: 1em; }
+        .info-box { background: rgba(255,217,61,0.06); border-left: 3px solid #ffd93d; padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 15px 0; font-size: 0.9em; color: #b8860b; line-height: 1.6; }
+        .formula { background: rgba(240,242,248,0.8); padding: 12px 20px; border-radius: 8px; font-family: 'Courier New', monospace; color: #ffd93d; text-align: center; margin: 10px 0; font-size: 1em; }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
         @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
         .next-page { display: flex; justify-content: space-between; margin-top: 40px; padding: 20px 0; }
         .next-page a { display: inline-flex; align-items: center; gap: 8px; color: #7b2ff7; text-decoration: none; font-size: 1.05em; padding: 12px 24px; border: 1px solid rgba(123,47,247,0.3); border-radius: 12px; transition: all 0.3s; }
         .next-page a:hover { background: rgba(123,47,247,0.1); }
-        .ref-box { background: rgba(40,40,70,0.4); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 12px 16px; margin-top: 20px; font-size: 0.82em; color: #777; line-height: 1.6; }
-        .ref-box strong { color: #999; }
+        .ref-box { background: rgba(240,242,248,0.8); border: 1px solid rgba(0,0,0,0.08); border-radius: 8px; padding: 12px 16px; margin-top: 20px; font-size: 0.82em; color: #666; line-height: 1.6; }
+        .ref-box strong { color: #666; }
         .ref-box a { color: #ffd93d; }
         .timeline { position: relative; padding: 20px 0; }
         .timeline::before { content: ''; position: absolute; left: 30px; top: 0; bottom: 0; width: 3px; background: linear-gradient(to bottom, #ffd93d, #ff6b6b, #7b2ff7); }
@@ -48,22 +48,29 @@
         .timeline-item:nth-child(4)::before { border-color: #e040fb; background: #e040fb44; }
         .timeline-item:nth-child(5)::before { border-color: #7b2ff7; background: #7b2ff744; }
         .timeline-item:nth-child(6)::before { border-color: #4caf50; background: #4caf5044; }
-        .timeline-item h3 { color: #fff; font-size: 1.1em; margin-bottom: 5px; }
-        .timeline-item p { color: #999; font-size: 0.9em; line-height: 1.5; }
-        input[type="text"] { background: rgba(30,30,60,0.8); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 0.9em; width: 350px; }
+        .timeline-item h3 { color: #333; font-size: 1.1em; margin-bottom: 5px; }
+        .timeline-item p { color: #666; font-size: 0.9em; line-height: 1.5; }
+        input[type="text"] { background: rgba(255,255,255,0.9); border: 1px solid rgba(0,0,0,0.15); color: #333; padding: 8px 14px; border-radius: 8px; font-size: 0.9em; width: 350px; }
     </style>
 </head>
 <body>
     <nav>
         <a href="index.html" class="brand">AI Simulator</a>
         <div class="nav-links">
-            <a href="1-neural-network.html">1. NN</a>
-            <a href="2-rnn.html">2. RNN</a>
-            <a href="3-autoencoder.html">3. AE</a>
-            <a href="4-transformer.html">4. Transformer</a>
-            <a href="5-bert.html">5. BERT</a>
-            <a href="6-gpt.html">6. GPT</a>
-            <a href="7-llm-pipeline.html" class="active">7. LLM</a>
+            <a href="1-data-ml.html">1. Data</a>
+            <a href="2-linear-equation.html">2. Linear</a>
+            <a href="3-multivariate-regression.html">3. Multi-Reg</a>
+            <a href="4-logistic-regression.html">4. Logistik</a>
+            <a href="5-gradient-descent.html">5. Gradient</a>
+            <a href="6-preprocessing.html">6. Preproc</a>
+            <a href="7-neural-network.html">7. NN</a>
+            <a href="8-rnn.html">8. RNN</a>
+            <a href="9-autoencoder.html">9. AE</a>
+            <a href="10-transformer.html">10. Transformer</a>
+            <a href="11-bert.html">11. BERT</a>
+            <a href="12-gpt.html">12. GPT</a>
+            <a href="13-llm-pipeline.html" class="active">13. LLM</a>
+            <a href="references.html">Ref</a>
         </div>
     </nav>
 
@@ -220,7 +227,7 @@
         </div>
 
         <div class="next-page">
-            <a href="6-gpt.html">&#8592; GPT</a>
+            <a href="12-gpt.html">&#8592; GPT</a>
             <a href="references.html">Referensi Lengkap &#8594;</a>
         </div>
     </div>

@@ -6,48 +6,115 @@
     <title>Referensi - AI Simulator</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; }
-        nav { background: rgba(15,15,30,0.95); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
-        nav a { color: #888; text-decoration: none; font-size: 0.9em; transition: color 0.3s; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f7fa; color: #333333; min-height: 100vh; }
+        nav { background: rgba(255,255,255,0.97); border-bottom: 1px solid rgba(0,0,0,0.08); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+        nav a { color: #666; text-decoration: none; font-size: 0.9em; transition: color 0.3s; }
         nav a:hover { color: #7b2ff7; }
-        nav .brand { color: #fff; font-weight: bold; font-size: 1.1em; }
+        nav .brand { color: #222; font-weight: bold; font-size: 1.1em; }
         .nav-links { display: flex; gap: 20px; }
         .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
         h1 { text-align: center; font-size: 2.2em; margin: 30px 0 10px; background: linear-gradient(135deg, #00d2ff, #7b2ff7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-        .page-desc { text-align: center; color: #888; margin-bottom: 40px; font-size: 1.05em; }
-        .ref-section { background: rgba(20,20,40,0.8); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 25px; margin-bottom: 25px; }
-        .ref-section h2 { font-size: 1.3em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
-        .ref-item { margin-bottom: 18px; padding: 12px 16px; background: rgba(30,30,50,0.4); border-radius: 8px; border-left: 3px solid; line-height: 1.6; }
+        .page-desc { text-align: center; color: #666; margin-bottom: 40px; font-size: 1.05em; }
+        .ref-section { background: rgba(255,255,255,0.95); border: 1px solid rgba(0,0,0,0.08); border-radius: 16px; padding: 25px; margin-bottom: 25px; }
+        .ref-section h2 { font-size: 1.3em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid rgba(0,0,0,0.08); }
+        .ref-item { margin-bottom: 18px; padding: 12px 16px; background: rgba(245,247,252,0.9); border-radius: 8px; border-left: 3px solid; line-height: 1.6; }
         .ref-item .ref-num { font-weight: bold; color: #7b2ff7; margin-right: 8px; }
-        .ref-item .ref-text { color: #bbb; font-size: 0.9em; }
-        .ref-item .ref-text em { color: #999; }
+        .ref-item .ref-text { color: #555; font-size: 0.9em; }
+        .ref-item .ref-text em { color: #666; }
         .ref-item .ref-link { display: inline-block; margin-top: 5px; color: #00d2ff; font-size: 0.82em; text-decoration: none; word-break: break-all; }
         .ref-item .ref-link:hover { text-decoration: underline; }
-        .ref-item .ref-pages { color: #888; font-size: 0.85em; }
+        .ref-item .ref-pages { color: #666; font-size: 0.85em; }
         .tag { display: inline-block; background: rgba(123,47,247,0.15); color: #b388ff; padding: 2px 8px; border-radius: 10px; font-size: 0.75em; margin-left: 8px; }
         .next-page { display: flex; justify-content: center; margin-top: 40px; padding: 20px 0; }
         .next-page a { display: inline-flex; align-items: center; gap: 8px; color: #7b2ff7; text-decoration: none; font-size: 1.05em; padding: 12px 24px; border: 1px solid rgba(123,47,247,0.3); border-radius: 12px; transition: all 0.3s; }
         .next-page a:hover { background: rgba(123,47,247,0.1); }
-        footer { text-align: center; padding: 30px; color: #555; font-size: 0.85em; }
+        footer { text-align: center; padding: 30px; color: #666; font-size: 0.85em; }
     </style>
 </head>
 <body>
     <nav>
         <a href="index.html" class="brand">AI Simulator</a>
         <div class="nav-links">
-            <a href="1-neural-network.html">1. NN</a>
-            <a href="2-rnn.html">2. RNN</a>
-            <a href="3-autoencoder.html">3. AE</a>
-            <a href="4-transformer.html">4. Transformer</a>
-            <a href="5-bert.html">5. BERT</a>
-            <a href="6-gpt.html">6. GPT</a>
-            <a href="7-llm-pipeline.html">7. LLM</a>
+            <a href="1-data-ml.html">1. Data</a>
+            <a href="2-linear-equation.html">2. Linear</a>
+            <a href="3-multivariate-regression.html">3. Multi-Reg</a>
+            <a href="4-logistic-regression.html">4. Logistik</a>
+            <a href="5-gradient-descent.html">5. Gradient</a>
+            <a href="6-preprocessing.html">6. Preproc</a>
+            <a href="7-neural-network.html">7. NN</a>
+            <a href="8-rnn.html">8. RNN</a>
+            <a href="9-autoencoder.html">9. AE</a>
+            <a href="10-transformer.html">10. Transformer</a>
+            <a href="11-bert.html">11. BERT</a>
+            <a href="12-gpt.html">12. GPT</a>
+            <a href="13-llm-pipeline.html">13. LLM</a>
+            <a href="references.html" class="active">Ref</a>
         </div>
     </nav>
 
     <div class="container">
         <h1>Daftar Referensi</h1>
         <p class="page-desc">Paper, proceeding, dan buku yang menjadi rujukan materi dalam simulator ini (IEEE Style)</p>
+
+        <!-- Foundational ML & Statistics -->
+        <div class="ref-section">
+            <h2 style="color: #2e7d32;">Fondasi Machine Learning & Statistika</h2>
+
+            <div class="ref-item" style="border-left-color: #2e7d32;">
+                <span class="ref-num">[F1]</span>
+                <span class="ref-text">T. M. Mitchell, <em>Machine Learning</em>. New York, NY, USA: McGraw-Hill, 1997.</span>
+                <span class="tag">ML Definition</span>
+                <br><span class="ref-pages">Definisi ML: halaman 2</span>
+            </div>
+
+            <div class="ref-item" style="border-left-color: #2e7d32;">
+                <span class="ref-num">[F2]</span>
+                <span class="ref-text">C. M. Bishop, <em>Pattern Recognition and Machine Learning</em>. New York, NY, USA: Springer, 2006.</span>
+                <span class="tag">ML & Pattern Recognition</span>
+                <br><a class="ref-link" href="https://www.microsoft.com/en-us/research/publication/pattern-recognition-machine-learning/">https://www.microsoft.com/en-us/research/publication/pattern-recognition-machine-learning/</a>
+            </div>
+
+            <div class="ref-item" style="border-left-color: #2e7d32;">
+                <span class="ref-num">[F3]</span>
+                <span class="ref-text">T. Hastie, R. Tibshirani, and J. Friedman, <em>The Elements of Statistical Learning: Data Mining, Inference, and Prediction</em>, 2nd ed. New York, NY, USA: Springer, 2009.</span>
+                <span class="tag">Statistical Learning</span>
+                <br><a class="ref-link" href="https://hastie.su.domains/ElemStatLearn/">https://hastie.su.domains/ElemStatLearn/ (free online)</a>
+            </div>
+
+            <div class="ref-item" style="border-left-color: #2e7d32;">
+                <span class="ref-num">[F4]</span>
+                <span class="ref-text">D. R. Cox, "The regression analysis of binary sequences," <em>Journal of the Royal Statistical Society: Series B</em>, vol. 20, no. 2, pp. 215-242, 1958.</span>
+                <span class="tag">Logistic Regression</span>
+                <br><a class="ref-link" href="https://doi.org/10.1111/j.2517-6161.1958.tb00292.x">https://doi.org/10.1111/j.2517-6161.1958.tb00292.x</a>
+            </div>
+
+            <div class="ref-item" style="border-left-color: #2e7d32;">
+                <span class="ref-num">[F5]</span>
+                <span class="ref-text">S. Ruder, "An overview of gradient descent optimization algorithms," <em>arXiv preprint arXiv:1609.04747</em>, 2016.</span>
+                <span class="tag">Gradient Descent</span>
+                <br><a class="ref-link" href="https://arxiv.org/abs/1609.04747">https://arxiv.org/abs/1609.04747</a>
+            </div>
+
+            <div class="ref-item" style="border-left-color: #2e7d32;">
+                <span class="ref-num">[F6]</span>
+                <span class="ref-text">L. Bottou, "Large-scale machine learning with stochastic gradient descent," in <em>Proc. COMPSTAT</em>, 2010, pp. 177-186.</span>
+                <span class="tag">SGD</span>
+                <br><a class="ref-link" href="https://doi.org/10.1007/978-3-7908-2604-3_16">https://doi.org/10.1007/978-3-7908-2604-3_16</a>
+            </div>
+
+            <div class="ref-item" style="border-left-color: #2e7d32;">
+                <span class="ref-num">[F7]</span>
+                <span class="ref-text">S. García, J. Luengo, and F. Herrera, <em>Data Preprocessing in Data Mining</em>. Cham, Switzerland: Springer, 2015.</span>
+                <span class="tag">Preprocessing</span>
+                <br><a class="ref-link" href="https://doi.org/10.1007/978-3-319-10247-4">https://doi.org/10.1007/978-3-319-10247-4</a>
+            </div>
+
+            <div class="ref-item" style="border-left-color: #2e7d32;">
+                <span class="ref-num">[F8]</span>
+                <span class="ref-text">A. Zheng and A. Casari, <em>Feature Engineering for Machine Learning: Principles and Techniques for Data Scientists</em>. Sebastopol, CA, USA: O'Reilly Media, 2018.</span>
+                <span class="tag">Feature Engineering</span>
+            </div>
+        </div>
 
         <!-- Neural Network Foundations -->
         <div class="ref-section">

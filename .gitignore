@@ -1,0 +1,25 @@
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Node (if ever added)
+node_modules/
+.npm
+.env
+.env.local
+
+# Vercel
+.vercel/
+
+# Logs
+*.log
+npm-debug.log*

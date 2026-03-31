@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5. Gradient Descent - AI Simulator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f5f7fa;
+            color: #333333;
+            min-height: 100vh;
+        }
+        nav {
+            background: rgba(255,255,255,0.97);
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        nav a {
+            color: #666;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+        nav a:hover { color: #7b1fa2; }
+        nav .brand { color: #222; font-weight: bold; font-size: 1.1em; }
+        .nav-links { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+        .nav-links .active { color: #7b1fa2; font-weight: 600; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        h1 {
+            text-align: center;
+            font-size: 2.2em;
+            margin: 30px 0 10px;
+            background: linear-gradient(135deg, #4a148c, #7b1fa2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-desc {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.05em;
+        }
+        .section {
+            background: rgba(255,255,255,0.95);
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .section h2 {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            color: #4a148c;
+        }
+        .section h3 {
+            font-size: 1.1em;
+            margin: 15px 0 10px;
+            color: #7b1fa2;
+        }
+        .section p, .section li {
+            color: #666;
+            line-height: 1.7;
+            font-size: 0.95em;
+        }
+        .section ul, .section ol { padding-left: 20px; }
+        .section li { margin-bottom: 5px; }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 12px;
+            background: rgba(240,242,248,0.95);
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+            align-items: center;
+        }
+        .controls label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        input[type="number"], input[type="text"], select {
+            background: rgba(255,255,255,0.9);
+            border: 1px solid rgba(0,0,0,0.15);
+            color: #333;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            width: 80px;
+        }
+        select { width: 150px; }
+        input[type="range"] {
+            width: 120px;
+            accent-color: #7b1fa2;
+        }
+        button {
+            background: linear-gradient(135deg, #4a148c, #7b1fa2);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(74, 20, 140, 0.3);
+        }
+        button.secondary {
+            background: linear-gradient(135deg, #7b1fa2, #ab47bc);
+        }
+        button.secondary:hover {
+            box-shadow: 0 4px 15px rgba(123, 31, 162, 0.3);
+        }
+        .info-box {
+            background: rgba(74, 20, 140, 0.06);
+            border-left: 3px solid #7b1fa2;
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+            font-size: 0.9em;
+            color: #4a148c;
+            line-height: 1.6;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+        .status-bar {
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9em;
+            color: #7b1fa2;
+            min-height: 40px;
+        }
+        .formula {
+            background: rgba(74, 20, 140, 0.06);
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            color: #4a148c;
+            text-align: center;
+            margin: 10px 0;
+            font-size: 1.05em;
+            border: 1px solid rgba(74, 20, 140, 0.12);
+        }
+        .next-page {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 40px 0;
+        }
+        .next-page a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #7b1fa2;
+            text-decoration: none;
+            font-size: 1.05em;
+            padding: 12px 24px;
+            border: 1px solid rgba(123, 31, 162, 0.3);
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+        .next-page a:hover {
+            background: rgba(123, 31, 162, 0.1);
+            border-color: rgba(123, 31, 162, 0.6);
+        }
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-size: 0.85em;
+            border-top: 1px solid rgba(0,0,0,0.06);
+            margin-top: 40px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.9em;
+        }
+        th, td {
+            padding: 10px 14px;
+            border: 1px solid rgba(0,0,0,0.1);
+            text-align: left;
+            color: #555;
+        }
+        th {
+            background: rgba(74, 20, 140, 0.08);
+            color: #4a148c;
+            font-weight: 600;
+        }
+        .ref-list { list-style: none; padding-left: 0; }
+        .ref-list li { margin-bottom: 8px; font-size: 0.88em; color: #777; }
+        .metrics-display {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+        .metric {
+            background: rgba(74, 20, 140, 0.05);
+            border-radius: 10px;
+            padding: 10px 18px;
+            text-align: center;
+            min-width: 110px;
+        }
+        .metric .label { font-size: 0.78em; color: #888; }
+        .metric .value { font-size: 1.15em; font-weight: 700; color: #4a148c; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="brand">AI Simulator</a>
+        <div class="nav-links">
+            <a href="1-data-ml.html">1. Data</a>
+            <a href="2-linear-equation.html">2. Linear</a>
+            <a href="3-multivariate-regression.html">3. Multi-Reg</a>
+            <a href="4-logistic-regression.html">4. Logistik</a>
+            <a href="5-gradient-descent.html" class="active">5. Gradient</a>
+            <a href="6-preprocessing.html">6. Preproc</a>
+            <a href="7-neural-network.html">7. NN</a>
+            <a href="8-rnn.html">8. RNN</a>
+            <a href="9-autoencoder.html">9. AE</a>
+            <a href="10-transformer.html">10. Transformer</a>
+            <a href="11-bert.html">11. BERT</a>
+            <a href="12-gpt.html">12. GPT</a>
+            <a href="13-llm-pipeline.html">13. LLM</a>
+            <a href="references.html">Ref</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Bab 5: Gradient Descent</h1>
+        <p class="page-desc">Algoritma optimasi inti di balik semua pembelajaran mesin modern</p>
+
+        <!-- Section 1: Masalah Optimasi -->
+        <div class="section">
+            <h2>1. Masalah Optimasi</h2>
+            <p>Dari bab-bab sebelumnya, kita sudah mengenal <strong>fungsi loss</strong> (cost function) yang mengukur seberapa buruk prediksi model kita:</p>
+            <ul>
+                <li><strong>Regresi:</strong> Mean Squared Error (MSE) &mdash; mengukur rata-rata kuadrat selisih antara prediksi dan nilai aktual.</li>
+                <li><strong>Klasifikasi:</strong> Binary Cross-Entropy (BCE) &mdash; mengukur seberapa jauh probabilitas prediksi dari label asli.</li>
+            </ul>
+            <p style="margin-top:12px;"><strong>Tujuan utama:</strong> mencari nilai <em>weight</em> (W) dan <em>bias</em> (b) yang <strong>meminimalkan</strong> fungsi loss tersebut.</p>
+
+            <div class="info-box">
+                <strong>Mengapa tidak langsung selesaikan secara analitik?</strong><br>
+                Untuk kasus sederhana (1-2 parameter), kita bisa menggunakan solusi analitik seperti <em>Ordinary Least Squares</em> (OLS). Namun, untuk kasus kompleks seperti neural network dengan <strong>jutaan parameter</strong>, solusi analitik tidak mungkin &mdash; kita membutuhkan metode <strong>iteratif</strong>.
+            </div>
+
+            <h3>Analogi: Tersesat di Gunung Berkabut</h3>
+            <p>Bayangkan Anda berdiri di puncak gunung dalam keadaan kabut tebal. Anda tidak bisa melihat keseluruhan lanskap, tapi Anda ingin turun ke lembah (titik terendah). Apa yang Anda lakukan?</p>
+            <ol>
+                <li>Rasakan kemiringan tanah di bawah kaki Anda.</li>
+                <li>Ambil langkah kecil ke arah yang <strong>paling menurun</strong>.</li>
+                <li>Ulangi sampai Anda merasa sudah di titik paling rendah.</li>
+            </ol>
+            <p style="margin-top:10px;">Inilah esensi <strong>Gradient Descent</strong> &mdash; bergerak selangkah demi selangkah menuju nilai minimum fungsi loss.</p>
+        </div>
+
+        <!-- Section 2: Intuisi Gradient Descent -->
+        <div class="section">
+            <h2>2. Intuisi Gradient Descent</h2>
+            <p>Klik di mana saja pada kurva untuk menempatkan titik awal, lalu tekan tombol untuk melihat bagaimana gradient descent bekerja. Coba ubah <em>learning rate</em> untuk melihat efeknya!</p>
+
+            <canvas id="canvas1" width="800" height="400"></canvas>
+
+            <div class="metrics-display" id="metrics1">
+                <div class="metric"><div class="label">w (bobot)</div><div class="value" id="m1w">-</div></div>
+                <div class="metric"><div class="label">Gradient</div><div class="value" id="m1grad">-</div></div>
+                <div class="metric"><div class="label">Loss L(w)</div><div class="value" id="m1loss">-</div></div>
+                <div class="metric"><div class="label">Iterasi</div><div class="value" id="m1iter">0</div></div>
+            </div>
+
+            <div class="controls">
+                <label>Learning Rate (&alpha;): <span id="lrDisplay1">0.15</span></label>
+                <input type="range" id="lrSlider1" min="0.01" max="1.0" step="0.01" value="0.15">
+                <button id="btnStart1">Start Gradient Descent</button>
+                <button id="btnReset1" class="secondary">Reset</button>
+            </div>
+
+            <div class="info-box">
+                <strong>Perhatikan efek learning rate:</strong><br>
+                &bull; Terlalu kecil (0.01-0.05): konvergensi sangat lambat, butuh banyak iterasi.<br>
+                &bull; Tepat (0.1-0.3): konvergensi mulus dan cepat.<br>
+                &bull; Terlalu besar (0.7-1.0): osilasi atau bahkan divergensi &mdash; bola melompat-lompat!
+            </div>
+        </div>
+
+        <!-- Section 3: Rumus Gradient Descent -->
+        <div class="section">
+            <h2>3. Rumus Gradient Descent</h2>
+            <p>Aturan pembaruan (<em>update rule</em>) gradient descent sangat sederhana:</p>
+
+            <div class="formula" style="font-size:1.2em; padding:20px;">
+                w<sub>baru</sub> = w<sub>lama</sub> &minus; &alpha; &middot; &part;L/&part;w
+            </div>
+
+            <ul style="margin-top:15px;">
+                <li><strong>&alpha; (alpha)</strong> = learning rate, ukuran langkah. Menentukan seberapa besar pembaruan di setiap iterasi.</li>
+                <li><strong>&part;L/&part;w</strong> = gradient (turunan parsial), arah kemiringan paling curam <em>ke atas</em>.</li>
+                <li><strong>Negatif gradient</strong> = arah kemiringan paling curam <em>ke bawah</em> (descent).</li>
+            </ul>
+
+            <h3>Contoh Numerik Langkah demi Langkah</h3>
+            <p>Fungsi loss: L(w) = (w &minus; 3)&sup2; + 1. Minimum di w = 3.</p>
+            <p>Gradient: &part;L/&part;w = 2(w &minus; 3)</p>
+            <p style="margin-top:10px;">Mulai dari w = 0, learning rate &alpha; = 0.2:</p>
+
+            <table>
+                <tr><th>Iterasi</th><th>w</th><th>Gradient 2(w-3)</th><th>&alpha; &times; gradient</th><th>w baru</th><th>Loss</th></tr>
+                <tr><td>0</td><td>0.00</td><td>-6.00</td><td>-1.20</td><td>1.20</td><td>10.00</td></tr>
+                <tr><td>1</td><td>1.20</td><td>-3.60</td><td>-0.72</td><td>1.92</td><td>4.24</td></tr>
+                <tr><td>2</td><td>1.92</td><td>-2.16</td><td>-0.43</td><td>2.35</td><td>2.17</td></tr>
+                <tr><td>3</td><td>2.35</td><td>-1.30</td><td>-0.26</td><td>2.61</td><td>1.42</td></tr>
+                <tr><td>4</td><td>2.61</td><td>-0.78</td><td>-0.16</td><td>2.77</td><td>1.15</td></tr>
+                <tr><td>5</td><td>2.77</td><td>-0.47</td><td>-0.09</td><td>2.86</td><td>1.06</td></tr>
+            </table>
+
+            <p style="margin-top:10px;">Perhatikan: loss terus berkurang dan w mendekati nilai optimal (w = 3). Setiap iterasi, langkah menjadi lebih kecil karena gradient semakin mendekati nol di titik minimum.</p>
+        </div>
+
+        <!-- Section 4: GD untuk Linear Regression -->
+        <div class="section">
+            <h2>4. Gradient Descent untuk Linear Regression</h2>
+            <p>Untuk model y = wx + b dengan loss MSE, gradient terhadap masing-masing parameter:</p>
+
+            <div class="formula">
+                &part;L/&part;w = &minus;(2/n) &Sigma; x<sub>i</sub>(y<sub>i</sub> &minus; y&#770;<sub>i</sub>)
+            </div>
+            <div class="formula">
+                &part;L/&part;b = &minus;(2/n) &Sigma; (y<sub>i</sub> &minus; y&#770;<sub>i</sub>)
+            </div>
+
+            <p style="margin-top:12px;">Panel kiri: <strong>scatter plot</strong> dengan garis regresi yang bergerak. Panel kanan: <strong>contour plot</strong> dari loss sebagai fungsi w dan b.</p>
+
+            <div class="grid-2">
+                <div>
+                    <canvas id="canvas2a" width="500" height="400"></canvas>
+                    <div class="status-bar" id="status2a">Scatter plot + garis regresi</div>
+                </div>
+                <div>
+                    <canvas id="canvas2b" width="500" height="400"></canvas>
+                    <div class="status-bar" id="status2b">Contour plot loss landscape</div>
+                </div>
+            </div>
+
+            <div class="metrics-display" id="metrics2">
+                <div class="metric"><div class="label">Epoch</div><div class="value" id="m2epoch">0</div></div>
+                <div class="metric"><div class="label">w</div><div class="value" id="m2w">0.00</div></div>
+                <div class="metric"><div class="label">b</div><div class="value" id="m2b">0.00</div></div>
+                <div class="metric"><div class="label">Loss (MSE)</div><div class="value" id="m2loss">-</div></div>
+            </div>
+
+            <div class="controls">
+                <label>Learning Rate: <span id="lrDisplay2">0.02</span></label>
+                <input type="range" id="lrSlider2" min="0.001" max="0.1" step="0.001" value="0.02">
+                <button id="btnStart2">Run Gradient Descent</button>
+                <button id="btnReset2" class="secondary">Reset</button>
+            </div>
+        </div>
+
+        <!-- Section 5: Jenis-Jenis Gradient Descent -->
+        <div class="section">
+            <h2>5. Jenis-Jenis Gradient Descent</h2>
+            <p>Tiga varian utama gradient descent berbeda dalam jumlah data yang digunakan untuk menghitung gradient di setiap langkah:</p>
+
+            <table>
+                <tr><th>Varian</th><th>Data per Update</th><th>Kecepatan per Iterasi</th><th>Stabilitas</th><th>Kasus Penggunaan</th></tr>
+                <tr><td><strong>Batch GD</strong></td><td>Seluruh dataset</td><td>Lambat</td><td>Sangat stabil</td><td>Dataset kecil</td></tr>
+                <tr><td><strong>Stochastic GD (SGD)</strong></td><td>1 sampel acak</td><td>Sangat cepat</td><td>Sangat tidak stabil (noisy)</td><td>Online learning</td></tr>
+                <tr><td><strong>Mini-batch GD</strong></td><td>Batch kecil (misal 32)</td><td>Cepat</td><td>Cukup stabil</td><td>Deep learning (standar)</td></tr>
+            </table>
+
+            <p style="margin-top:15px;">Animasi berikut menunjukkan ketiga varian secara bersamaan pada loss landscape yang sama. Perhatikan perbedaan lintasannya!</p>
+
+            <canvas id="canvas3" width="800" height="450"></canvas>
+
+            <div class="metrics-display" id="metrics3">
+                <div class="metric" style="border-left:3px solid #e91e63"><div class="label">Batch GD</div><div class="value" id="m3batch">-</div></div>
+                <div class="metric" style="border-left:3px solid #2196f3"><div class="label">SGD</div><div class="value" id="m3sgd">-</div></div>
+                <div class="metric" style="border-left:3px solid #4caf50"><div class="label">Mini-batch</div><div class="value" id="m3mini">-</div></div>
+            </div>
+
+            <div class="controls">
+                <button id="btnStart3">Mulai Ketiga Varian</button>
+                <button id="btnReset3" class="secondary">Reset</button>
+            </div>
+        </div>
+
+        <!-- Section 6: Hubungan dengan Neural Network -->
+        <div class="section">
+            <h2>6. Hubungan dengan Neural Network</h2>
+            <p>Gradient descent adalah <strong>jantung</strong> dari semua deep learning. Begini hubungannya:</p>
+
+            <ul>
+                <li><strong>Backpropagation</strong> menghitung gradient (turunan) loss terhadap setiap weight di seluruh jaringan, dari output layer kembali ke input layer.</li>
+                <li><strong>Gradient Descent</strong> menggunakan gradient tersebut untuk memperbarui (update) setiap weight agar loss berkurang.</li>
+            </ul>
+
+            <div class="formula" style="font-size:1.1em;">
+                Backpropagation (hitung gradient) + Gradient Descent (update weight) = Pembelajaran Neural Network
+            </div>
+
+            <div class="info-box" style="margin-top:15px;">
+                <strong>Preview: Loss Landscape Neural Network</strong><br>
+                Dalam neural network, loss landscape jauh lebih kompleks dibanding parabola sederhana di atas. Landscape-nya bersifat <strong>non-convex</strong> dengan banyak:<br>
+                &bull; <strong>Local minima</strong> &mdash; titik rendah yang bukan global minimum.<br>
+                &bull; <strong>Saddle point</strong> &mdash; titik yang datar tapi bukan minimum.<br>
+                &bull; <strong>Plateau</strong> &mdash; daerah datar yang memperlambat pembelajaran.<br><br>
+                Inilah mengapa teknik-teknik canggih seperti <em>Adam</em>, <em>RMSprop</em>, dan <em>learning rate scheduling</em> dikembangkan &mdash; untuk mengatasi tantangan landscape yang kompleks ini.
+            </div>
+
+            <p style="margin-top:12px;">Gradient descent (dengan berbagai variannya) adalah <strong>algoritma optimasi inti</strong> di balik semua model deep learning &mdash; dari neural network sederhana hingga GPT dan model bahasa besar lainnya.</p>
+        </div>
+
+        <!-- References -->
+        <div class="section">
+            <h2>Referensi</h2>
+            <ol class="ref-list">
+                <li>[1] S. Ruder, "An overview of gradient descent optimization algorithms," <em>arXiv:1609.04747</em>, 2016.</li>
+                <li>[2] D. E. Rumelhart, G. E. Hinton, R. J. Williams, "Learning representations by back-propagating errors," <em>Nature</em>, vol. 323, pp. 533-536, 1986.</li>
+                <li>[3] L. Bottou, "Large-scale machine learning with stochastic gradient descent," in <em>Proc. COMPSTAT</em>, 2010.</li>
+                <li>[4] I. Goodfellow et al., <em>Deep Learning</em>. MIT Press, 2016, Ch. 8.</li>
+            </ol>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="next-page" style="display:flex;justify-content:center;gap:20px;margin:40px 0;">
+            <a href="4-logistic-regression.html">&#8592; Regresi Logistik</a>
+            <a href="6-preprocessing.html">Preprocessing &#8594;</a>
+        </div>
+    </div>
+
+    <footer><p>AI Simulator &mdash; Tazkia University College of Islamic Economics &mdash; 2026</p></footer>
+
+    <script>
+    // =====================================================
+    // SECTION 2: Intuisi Gradient Descent (2D loss curve)
+    // =====================================================
+    (function() {
+        const canvas = document.getElementById('canvas1');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+
+        // Loss function: L(w) = (w-3)^2 + 1
+        function loss(w) { return (w - 3) * (w - 3) + 1; }
+        function gradient(w) { return 2 * (w - 3); }
+
+        // Coordinate mapping
+        const wMin = -2, wMax = 8;
+        const lMin = 0, lMax = 28;
+        const padL = 60, padR = 30, padT = 30, padB = 50;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        function w2x(w) { return padL + (w - wMin) / (wMax - wMin) * plotW; }
+        function l2y(l) { return padT + plotH - (l - lMin) / (lMax - lMin) * plotH; }
+        function x2w(x) { return wMin + (x - padL) / plotW * (wMax - wMin); }
+
+        let currentW = -1;
+        let trail = [];
+        let animating = false;
+        let animFrame = null;
+        let iterCount = 0;
+
+        function drawCurve() {
+            ctx.clearRect(0, 0, W, H);
+
+            // Grid
+            ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+            ctx.lineWidth = 1;
+            for (let w = Math.ceil(wMin); w <= wMax; w++) {
+                const x = w2x(w);
+                ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+            }
+            for (let l = 0; l <= lMax; l += 5) {
+                const y = l2y(l);
+                ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+            }
+
+            // Axes labels
+            ctx.fillStyle = '#999';
+            ctx.font = '12px Segoe UI';
+            ctx.textAlign = 'center';
+            for (let w = Math.ceil(wMin); w <= wMax; w++) {
+                ctx.fillText(w, w2x(w), H - padB + 18);
+            }
+            ctx.fillText('w (bobot)', W / 2, H - 5);
+            ctx.textAlign = 'right';
+            for (let l = 0; l <= lMax; l += 5) {
+                ctx.fillText(l, padL - 8, l2y(l) + 4);
+            }
+            ctx.save();
+            ctx.translate(15, H / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.textAlign = 'center';
+            ctx.fillText('L(w) = (w-3)² + 1', 0, 0);
+            ctx.restore();
+
+            // Loss curve
+            ctx.beginPath();
+            ctx.strokeStyle = '#7b1fa2';
+            ctx.lineWidth = 3;
+            for (let px = padL; px <= W - padR; px++) {
+                const w = x2w(px);
+                const l = loss(w);
+                const y = l2y(l);
+                if (px === padL) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+            }
+            ctx.stroke();
+
+            // Trail
+            for (let i = 0; i < trail.length; i++) {
+                const t = trail[i];
+                const alpha = 0.2 + 0.6 * (i / trail.length);
+                const r = 3 + 2 * (i / trail.length);
+                ctx.beginPath();
+                ctx.fillStyle = `rgba(233, 30, 99, ${alpha})`;
+                ctx.arc(w2x(t.w), l2y(t.l), r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            // Connect trail with line
+            if (trail.length > 1) {
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(233, 30, 99, 0.25)';
+                ctx.lineWidth = 1.5;
+                ctx.moveTo(w2x(trail[0].w), l2y(trail[0].l));
+                for (let i = 1; i < trail.length; i++) {
+                    ctx.lineTo(w2x(trail[i].w), l2y(trail[i].l));
+                }
+                ctx.stroke();
+            }
+
+            // Current ball
+            const cl = loss(currentW);
+            const bx = w2x(currentW), by = l2y(cl);
+
+            // Tangent line
+            const g = gradient(currentW);
+            ctx.beginPath();
+            ctx.strokeStyle = 'rgba(255, 152, 0, 0.6)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            const tangentLen = 1.5;
+            const tw1 = currentW - tangentLen, tw2 = currentW + tangentLen;
+            const tl1 = cl + g * (tw1 - currentW), tl2 = cl + g * (tw2 - currentW);
+            ctx.moveTo(w2x(tw1), l2y(tl1));
+            ctx.lineTo(w2x(tw2), l2y(tl2));
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Ball
+            ctx.beginPath();
+            const ballGrad = ctx.createRadialGradient(bx, by, 2, bx, by, 10);
+            ballGrad.addColorStop(0, '#ff5722');
+            ballGrad.addColorStop(1, '#e91e63');
+            ctx.fillStyle = ballGrad;
+            ctx.arc(bx, by, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Minimum marker
+            ctx.beginPath();
+            ctx.fillStyle = 'rgba(76, 175, 80, 0.3)';
+            ctx.arc(w2x(3), l2y(1), 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#4caf50';
+            ctx.font = '11px Segoe UI';
+            ctx.textAlign = 'center';
+            ctx.fillText('minimum', w2x(3), l2y(1) + 22);
+
+            updateMetrics1();
+        }
+
+        function updateMetrics1() {
+            document.getElementById('m1w').textContent = currentW.toFixed(3);
+            document.getElementById('m1grad').textContent = gradient(currentW).toFixed(3);
+            document.getElementById('m1loss').textContent = loss(currentW).toFixed(3);
+            document.getElementById('m1iter').textContent = iterCount;
+        }
+
+        // Click to place starting point
+        canvas.addEventListener('click', function(e) {
+            if (animating) return;
+            const rect = canvas.getBoundingClientRect();
+            const mx = (e.clientX - rect.left) * (W / rect.width);
+            const my = (e.clientY - rect.top) * (H / rect.height);
+            const w = x2w(mx);
+            if (w < wMin || w > wMax) return;
+            currentW = w;
+            trail = [{ w: currentW, l: loss(currentW) }];
+            iterCount = 0;
+            drawCurve();
+        });
+
+        // Learning rate slider
+        const lrSlider1 = document.getElementById('lrSlider1');
+        lrSlider1.addEventListener('input', function() {
+            document.getElementById('lrDisplay1').textContent = parseFloat(this.value).toFixed(2);
+        });
+
+        // Start button
+        document.getElementById('btnStart1').addEventListener('click', function() {
+            if (animating) return;
+            animating = true;
+            iterCount = 0;
+            trail = [{ w: currentW, l: loss(currentW) }];
+            stepGD1();
+        });
+
+        function stepGD1() {
+            const lr = parseFloat(lrSlider1.value);
+            const g = gradient(currentW);
+            currentW = currentW - lr * g;
+            iterCount++;
+            trail.push({ w: currentW, l: loss(currentW) });
+
+            drawCurve();
+
+            // Stop conditions
+            if (Math.abs(g) < 0.005 || iterCount > 200 || currentW < wMin - 5 || currentW > wMax + 5) {
+                animating = false;
+                return;
+            }
+            animFrame = requestAnimationFrame(function() {
+                setTimeout(stepGD1, 60);
+            });
+        }
+
+        // Reset
+        document.getElementById('btnReset1').addEventListener('click', function() {
+            animating = false;
+            if (animFrame) cancelAnimationFrame(animFrame);
+            currentW = -1;
+            trail = [];
+            iterCount = 0;
+            drawCurve();
+        });
+
+        drawCurve();
+    })();
+
+    // =====================================================
+    // SECTION 4: GD for Linear Regression (dual canvas)
+    // =====================================================
+    (function() {
+        const ca = document.getElementById('canvas2a');
+        const cb = document.getElementById('canvas2b');
+        const ctxA = ca.getContext('2d');
+        const ctxB = cb.getContext('2d');
+
+        // Generate data: y = 2x + 1 + noise
+        const trueW = 2, trueB = 1;
+        const N = 20;
+        const data = [];
+        for (let i = 0; i < N; i++) {
+            const x = Math.random() * 5;
+            const y = trueW * x + trueB + (Math.random() - 0.5) * 2;
+            data.push({ x, y });
+        }
+
+        let w = 0, b = 0;
+        let epoch = 0;
+        let gdTrail = [];
+        let animating = false;
+        let animFrame = null;
+
+        function mse(w, b) {
+            let s = 0;
+            for (const d of data) { const e = d.y - (w * d.x + b); s += e * e; }
+            return s / N;
+        }
+
+        function gradients(w, b) {
+            let dw = 0, db = 0;
+            for (const d of data) {
+                const err = d.y - (w * d.x + b);
+                dw += -2 * d.x * err / N;
+                db += -2 * err / N;
+            }
+            return { dw, db };
+        }
+
+        // Scatter plot panel
+        const spad = { l: 50, r: 20, t: 20, b: 40 };
+        const spW = ca.width - spad.l - spad.r, spH = ca.height - spad.t - spad.b;
+        const xRange = [0, 5.5], yRange = [-2, 14];
+
+        function sx(v) { return spad.l + (v - xRange[0]) / (xRange[1] - xRange[0]) * spW; }
+        function sy(v) { return spad.t + spH - (v - yRange[0]) / (yRange[1] - yRange[0]) * spH; }
+
+        function drawScatter() {
+            ctxA.clearRect(0, 0, ca.width, ca.height);
+            // Grid
+            ctxA.strokeStyle = 'rgba(0,0,0,0.06)';
+            ctxA.lineWidth = 1;
+            for (let x = 0; x <= 5; x++) { ctxA.beginPath(); ctxA.moveTo(sx(x), spad.t); ctxA.lineTo(sx(x), ca.height - spad.b); ctxA.stroke(); }
+            for (let y = 0; y <= 12; y += 2) { ctxA.beginPath(); ctxA.moveTo(spad.l, sy(y)); ctxA.lineTo(ca.width - spad.r, sy(y)); ctxA.stroke(); }
+
+            // Axis labels
+            ctxA.fillStyle = '#999';
+            ctxA.font = '11px Segoe UI';
+            ctxA.textAlign = 'center';
+            for (let x = 0; x <= 5; x++) ctxA.fillText(x, sx(x), ca.height - spad.b + 16);
+            ctxA.textAlign = 'right';
+            for (let y = 0; y <= 12; y += 2) ctxA.fillText(y, spad.l - 6, sy(y) + 4);
+
+            // Data points
+            for (const d of data) {
+                ctxA.beginPath();
+                ctxA.fillStyle = 'rgba(74, 20, 140, 0.6)';
+                ctxA.arc(sx(d.x), sy(d.y), 5, 0, Math.PI * 2);
+                ctxA.fill();
+            }
+
+            // Regression line
+            ctxA.beginPath();
+            ctxA.strokeStyle = '#e91e63';
+            ctxA.lineWidth = 2.5;
+            ctxA.moveTo(sx(0), sy(w * 0 + b));
+            ctxA.lineTo(sx(5.5), sy(w * 5.5 + b));
+            ctxA.stroke();
+
+            // Labels
+            ctxA.fillStyle = '#e91e63';
+            ctxA.font = '12px Segoe UI';
+            ctxA.textAlign = 'left';
+            ctxA.fillText(`y = ${w.toFixed(2)}x + ${b.toFixed(2)}`, spad.l + 10, spad.t + 20);
+        }
+
+        // Contour plot panel
+        const cpad = { l: 50, r: 20, t: 20, b: 40 };
+        const cpW = cb.width - cpad.l - cpad.r, cpH = cb.height - cpad.t - cpad.b;
+        const wRange = [-1, 4.5], bRange = [-2, 4];
+
+        function cw2x(v) { return cpad.l + (v - wRange[0]) / (wRange[1] - wRange[0]) * cpW; }
+        function cb2y(v) { return cpad.t + cpH - (v - bRange[0]) / (bRange[1] - bRange[0]) * cpH; }
+
+        // Precompute contour image
+        let contourImageData = null;
+        function computeContour() {
+            const imgData = ctxB.createImageData(cb.width, cb.height);
+            let maxLoss = 0;
+            // Compute max loss for normalization
+            for (let py = 0; py < cb.height; py++) {
+                for (let px = 0; px < cb.width; px++) {
+                    if (px < cpad.l || px > cb.width - cpad.r || py < cpad.t || py > cb.height - cpad.b) continue;
+                    const wv = wRange[0] + (px - cpad.l) / cpW * (wRange[1] - wRange[0]);
+                    const bv = bRange[1] - (py - cpad.t) / cpH * (bRange[1] - bRange[0]);
+                    const l = mse(wv, bv);
+                    if (l > maxLoss) maxLoss = l;
+                }
+            }
+            for (let py = 0; py < cb.height; py++) {
+                for (let px = 0; px < cb.width; px++) {
+                    const idx = (py * cb.width + px) * 4;
+                    if (px < cpad.l || px > cb.width - cpad.r || py < cpad.t || py > cb.height - cpad.b) {
+                        imgData.data[idx] = 240; imgData.data[idx+1] = 242; imgData.data[idx+2] = 248; imgData.data[idx+3] = 255;
+                        continue;
+                    }
+                    const wv = wRange[0] + (px - cpad.l) / cpW * (wRange[1] - wRange[0]);
+                    const bv = bRange[1] - (py - cpad.t) / cpH * (bRange[1] - bRange[0]);
+                    const l = mse(wv, bv);
+                    const t = Math.min(1, Math.sqrt(l / maxLoss));
+                    // Purple gradient: low loss = light, high loss = dark purple
+                    const r = Math.round(255 - t * 180);
+                    const g = Math.round(255 - t * 220);
+                    const bv2 = Math.round(255 - t * 100);
+                    imgData.data[idx] = r; imgData.data[idx+1] = g; imgData.data[idx+2] = bv2; imgData.data[idx+3] = 255;
+                }
+            }
+            contourImageData = imgData;
+        }
+
+        function drawContour() {
+            ctxB.clearRect(0, 0, cb.width, cb.height);
+            if (contourImageData) ctxB.putImageData(contourImageData, 0, 0);
+
+            // Draw contour lines
+            ctxB.strokeStyle = 'rgba(0,0,0,0.12)';
+            ctxB.lineWidth = 0.8;
+            const levels = [0.5, 1, 2, 4, 8, 15, 25, 40];
+            for (const level of levels) {
+                // March along the contour (approximate with pixel scanning)
+                // Skip for performance, the heatmap is sufficient
+            }
+
+            // Axis labels
+            ctxB.fillStyle = '#999';
+            ctxB.font = '11px Segoe UI';
+            ctxB.textAlign = 'center';
+            for (let wv = 0; wv <= 4; wv++) ctxB.fillText('w=' + wv, cw2x(wv), cb.height - cpad.b + 16);
+            ctxB.textAlign = 'right';
+            for (let bv = -1; bv <= 3; bv++) ctxB.fillText('b=' + bv, cpad.l - 6, cb2y(bv) + 4);
+
+            // Trail
+            if (gdTrail.length > 1) {
+                ctxB.beginPath();
+                ctxB.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+                ctxB.lineWidth = 2;
+                ctxB.moveTo(cw2x(gdTrail[0].w), cb2y(gdTrail[0].b));
+                for (let i = 1; i < gdTrail.length; i++) {
+                    ctxB.lineTo(cw2x(gdTrail[i].w), cb2y(gdTrail[i].b));
+                }
+                ctxB.stroke();
+            }
+            for (let i = 0; i < gdTrail.length; i++) {
+                const p = gdTrail[i];
+                const alpha = 0.3 + 0.7 * (i / gdTrail.length);
+                ctxB.beginPath();
+                ctxB.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                ctxB.arc(cw2x(p.w), cb2y(p.b), 3, 0, Math.PI * 2);
+                ctxB.fill();
+            }
+
+            // Current point
+            ctxB.beginPath();
+            ctxB.fillStyle = '#ff5722';
+            ctxB.arc(cw2x(w), cb2y(b), 7, 0, Math.PI * 2);
+            ctxB.fill();
+            ctxB.strokeStyle = '#fff';
+            ctxB.lineWidth = 2;
+            ctxB.stroke();
+
+            // Optimal point
+            ctxB.beginPath();
+            ctxB.fillStyle = 'rgba(76, 175, 80, 0.5)';
+            ctxB.arc(cw2x(trueW), cb2y(trueB), 8, 0, Math.PI * 2);
+            ctxB.fill();
+            ctxB.fillStyle = '#fff';
+            ctxB.font = '10px Segoe UI';
+            ctxB.textAlign = 'center';
+            ctxB.fillText('optimal', cw2x(trueW), cb2y(trueB) - 12);
+        }
+
+        function updateMetrics2() {
+            document.getElementById('m2epoch').textContent = epoch;
+            document.getElementById('m2w').textContent = w.toFixed(3);
+            document.getElementById('m2b').textContent = b.toFixed(3);
+            document.getElementById('m2loss').textContent = mse(w, b).toFixed(4);
+        }
+
+        function drawAll2() {
+            drawScatter();
+            drawContour();
+            updateMetrics2();
+        }
+
+        const lrSlider2 = document.getElementById('lrSlider2');
+        lrSlider2.addEventListener('input', function() {
+            document.getElementById('lrDisplay2').textContent = parseFloat(this.value).toFixed(3);
+        });
+
+        document.getElementById('btnStart2').addEventListener('click', function() {
+            if (animating) return;
+            animating = true;
+            epoch = 0;
+            gdTrail = [{ w, b }];
+            stepGD2();
+        });
+
+        function stepGD2() {
+            const lr = parseFloat(lrSlider2.value);
+            const g = gradients(w, b);
+            w = w - lr * g.dw;
+            b = b - lr * g.db;
+            epoch++;
+            gdTrail.push({ w, b });
+
+            drawAll2();
+
+            if (epoch > 500 || (Math.abs(g.dw) < 0.001 && Math.abs(g.db) < 0.001)) {
+                animating = false;
+                document.getElementById('status2a').textContent = 'Konvergensi tercapai!';
+                document.getElementById('status2b').textContent = `w=${w.toFixed(3)}, b=${b.toFixed(3)}, loss=${mse(w,b).toFixed(4)}`;
+                return;
+            }
+
+            animFrame = requestAnimationFrame(function() {
+                setTimeout(stepGD2, 30);
+            });
+        }
+
+        document.getElementById('btnReset2').addEventListener('click', function() {
+            animating = false;
+            if (animFrame) cancelAnimationFrame(animFrame);
+            w = 0; b = 0; epoch = 0;
+            gdTrail = [];
+            document.getElementById('status2a').textContent = 'Scatter plot + garis regresi';
+            document.getElementById('status2b').textContent = 'Contour plot loss landscape';
+            drawAll2();
+        });
+
+        computeContour();
+        drawAll2();
+    })();
+
+    // =====================================================
+    // SECTION 5: Three GD Variants comparison
+    // =====================================================
+    (function() {
+        const canvas = document.getElementById('canvas3');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+
+        // 2D loss landscape: L(w1, w2) = (w1-3)^2 + (w2-2)^2 + 0.5*sin(2*w1)*sin(2*w2)
+        function loss(w1, w2) {
+            return (w1 - 3) * (w1 - 3) + (w2 - 2) * (w2 - 2) + 0.5 * Math.sin(2 * w1) * Math.sin(2 * w2);
+        }
+        function grad(w1, w2) {
+            const dw1 = 2 * (w1 - 3) + Math.cos(2 * w1) * Math.sin(2 * w2);
+            const dw2 = 2 * (w2 - 2) + 0.5 * Math.sin(2 * w1) * 2 * Math.cos(2 * w2);
+            return { dw1, dw2 };
+        }
+
+        const pad = { l: 50, r: 30, t: 30, b: 50 };
+        const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+        const w1Range = [-1, 7], w2Range = [-1, 5];
+
+        function w1x(v) { return pad.l + (v - w1Range[0]) / (w1Range[1] - w1Range[0]) * plotW; }
+        function w2y(v) { return pad.t + plotH - (v - w2Range[0]) / (w2Range[1] - w2Range[0]) * plotH; }
+
+        // State for three variants
+        const startW1 = 0, startW2 = 0;
+        let batch = { w1: startW1, w2: startW2, trail: [] };
+        let sgd = { w1: startW1, w2: startW2, trail: [] };
+        let mini = { w1: startW1, w2: startW2, trail: [] };
+        let animating = false;
+        let animFrame = null;
+        let step = 0;
+
+        // Precompute heatmap
+        let heatmapData = null;
+        function computeHeatmap() {
+            const imgData = ctx.createImageData(W, H);
+            let maxL = 0;
+            for (let py = pad.t; py < H - pad.b; py++) {
+                for (let px = pad.l; px < W - pad.r; px++) {
+                    const v1 = w1Range[0] + (px - pad.l) / plotW * (w1Range[1] - w1Range[0]);
+                    const v2 = w2Range[1] - (py - pad.t) / plotH * (w2Range[1] - w2Range[0]);
+                    const l = loss(v1, v2);
+                    if (l > maxL) maxL = l;
+                }
+            }
+            for (let py = 0; py < H; py++) {
+                for (let px = 0; px < W; px++) {
+                    const idx = (py * W + px) * 4;
+                    if (px < pad.l || px >= W - pad.r || py < pad.t || py >= H - pad.b) {
+                        imgData.data[idx] = 240; imgData.data[idx+1] = 242; imgData.data[idx+2] = 248; imgData.data[idx+3] = 255;
+                        continue;
+                    }
+                    const v1 = w1Range[0] + (px - pad.l) / plotW * (w1Range[1] - w1Range[0]);
+                    const v2 = w2Range[1] - (py - pad.t) / plotH * (w2Range[1] - w2Range[0]);
+                    const l = loss(v1, v2);
+                    const t = Math.min(1, Math.sqrt(l / maxL));
+                    imgData.data[idx] = Math.round(255 - t * 180);
+                    imgData.data[idx+1] = Math.round(255 - t * 220);
+                    imgData.data[idx+2] = Math.round(255 - t * 100);
+                    imgData.data[idx+3] = 255;
+                }
+            }
+            heatmapData = imgData;
+        }
+
+        function drawScene() {
+            ctx.clearRect(0, 0, W, H);
+            if (heatmapData) ctx.putImageData(heatmapData, 0, 0);
+
+            // Axis labels
+            ctx.fillStyle = '#999';
+            ctx.font = '11px Segoe UI';
+            ctx.textAlign = 'center';
+            for (let v = 0; v <= 6; v++) ctx.fillText('w1=' + v, w1x(v), H - pad.b + 18);
+            ctx.textAlign = 'right';
+            for (let v = 0; v <= 4; v++) ctx.fillText('w2=' + v, pad.l - 6, w2y(v) + 4);
+
+            // Minimum marker
+            ctx.beginPath();
+            ctx.fillStyle = 'rgba(255,255,255,0.4)';
+            ctx.arc(w1x(3), w2y(2), 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw trails and dots
+            function drawTrail(obj, color, label) {
+                if (obj.trail.length > 1) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2;
+                    ctx.globalAlpha = 0.7;
+                    ctx.moveTo(w1x(obj.trail[0].w1), w2y(obj.trail[0].w2));
+                    for (let i = 1; i < obj.trail.length; i++) {
+                        ctx.lineTo(w1x(obj.trail[i].w1), w2y(obj.trail[i].w2));
+                    }
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                }
+                // Current dot
+                ctx.beginPath();
+                ctx.fillStyle = color;
+                ctx.arc(w1x(obj.w1), w2y(obj.w2), 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                // Label
+                ctx.fillStyle = color;
+                ctx.font = 'bold 11px Segoe UI';
+                ctx.textAlign = 'left';
+                ctx.fillText(label, w1x(obj.w1) + 10, w2y(obj.w2) - 5);
+            }
+
+            drawTrail(batch, '#e91e63', 'Batch');
+            drawTrail(sgd, '#2196f3', 'SGD');
+            drawTrail(mini, '#4caf50', 'Mini-batch');
+
+            // Legend
+            ctx.font = '12px Segoe UI';
+            const lx = W - pad.r - 130, ly = pad.t + 15;
+            [['Batch GD', '#e91e63'], ['SGD', '#2196f3'], ['Mini-batch', '#4caf50']].forEach(([name, col], i) => {
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.arc(lx, ly + i * 20, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#333';
+                ctx.textAlign = 'left';
+                ctx.fillText(name, lx + 10, ly + i * 20 + 4);
+            });
+
+            updateMetrics3();
+        }
+
+        function updateMetrics3() {
+            document.getElementById('m3batch').textContent = `L=${loss(batch.w1, batch.w2).toFixed(2)}`;
+            document.getElementById('m3sgd').textContent = `L=${loss(sgd.w1, sgd.w2).toFixed(2)}`;
+            document.getElementById('m3mini').textContent = `L=${loss(mini.w1, mini.w2).toFixed(2)}`;
+        }
+
+        function stepAll() {
+            const lr = 0.08;
+
+            // Batch: exact gradient
+            const gBatch = grad(batch.w1, batch.w2);
+            batch.w1 -= lr * gBatch.dw1;
+            batch.w2 -= lr * gBatch.dw2;
+            batch.trail.push({ w1: batch.w1, w2: batch.w2 });
+
+            // SGD: gradient + strong noise
+            const gSgd = grad(sgd.w1, sgd.w2);
+            const noise1 = (Math.random() - 0.5) * 3;
+            const noise2 = (Math.random() - 0.5) * 3;
+            sgd.w1 -= lr * (gSgd.dw1 + noise1);
+            sgd.w2 -= lr * (gSgd.dw2 + noise2);
+            sgd.trail.push({ w1: sgd.w1, w2: sgd.w2 });
+
+            // Mini-batch: gradient + moderate noise
+            const gMini = grad(mini.w1, mini.w2);
+            const mnoise1 = (Math.random() - 0.5) * 1.2;
+            const mnoise2 = (Math.random() - 0.5) * 1.2;
+            mini.w1 -= lr * (gMini.dw1 + mnoise1);
+            mini.w2 -= lr * (gMini.dw2 + mnoise2);
+            mini.trail.push({ w1: mini.w1, w2: mini.w2 });
+
+            step++;
+            drawScene();
+
+            if (step > 150) {
+                animating = false;
+                return;
+            }
+
+            animFrame = requestAnimationFrame(function() {
+                setTimeout(stepAll, 50);
+            });
+        }
+
+        document.getElementById('btnStart3').addEventListener('click', function() {
+            if (animating) return;
+            animating = true;
+            step = 0;
+            batch = { w1: startW1, w2: startW2, trail: [{ w1: startW1, w2: startW2 }] };
+            sgd = { w1: startW1, w2: startW2, trail: [{ w1: startW1, w2: startW2 }] };
+            mini = { w1: startW1, w2: startW2, trail: [{ w1: startW1, w2: startW2 }] };
+            stepAll();
+        });
+
+        document.getElementById('btnReset3').addEventListener('click', function() {
+            animating = false;
+            if (animFrame) cancelAnimationFrame(animFrame);
+            step = 0;
+            batch = { w1: startW1, w2: startW2, trail: [] };
+            sgd = { w1: startW1, w2: startW2, trail: [] };
+            mini = { w1: startW1, w2: startW2, trail: [] };
+            drawScene();
+        });
+
+        computeHeatmap();
+        drawScene();
+    })();
+    </script>
+</body>
+</html>

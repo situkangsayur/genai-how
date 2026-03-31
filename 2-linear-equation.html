@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2. Persamaan Linear - AI Simulator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f5f7fa;
+            color: #333333;
+            min-height: 100vh;
+        }
+        nav {
+            background: rgba(255,255,255,0.97);
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        nav a {
+            color: #666;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+        nav a:hover { color: #1b5e20; }
+        nav .brand { color: #222; font-weight: bold; font-size: 1.1em; }
+        .nav-links { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+        .nav-links .active { color: #1b5e20; font-weight: 600; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        h1 {
+            text-align: center;
+            font-size: 2.2em;
+            margin: 30px 0 10px;
+            background: linear-gradient(135deg, #1b5e20, #388e3c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-desc {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.05em;
+        }
+        .section {
+            background: rgba(255,255,255,0.95);
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .section h2 {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            color: #1b5e20;
+        }
+        .section h3 {
+            font-size: 1.1em;
+            margin: 15px 0 10px;
+            color: #388e3c;
+        }
+        .section p, .section li {
+            color: #555;
+            line-height: 1.7;
+            font-size: 0.95em;
+        }
+        .section ul, .section ol { padding-left: 20px; }
+        .section li { margin-bottom: 5px; }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 12px;
+            background: rgba(240,242,248,0.95);
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+            align-items: center;
+        }
+        .controls label {
+            color: #555;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        input[type="range"] {
+            width: 140px;
+            accent-color: #1b5e20;
+        }
+        button {
+            background: linear-gradient(135deg, #1b5e20, #388e3c);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(27,94,32,0.3);
+        }
+        .formula-box {
+            background: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 10px;
+            padding: 18px 24px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.05em;
+            color: #1b5e20;
+            overflow-x: auto;
+        }
+        .eq-display {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #1b5e20;
+            font-family: 'Courier New', monospace;
+        }
+        .error-display {
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #c62828;
+            margin: 10px 0;
+        }
+        .side-by-side {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .side-by-side canvas {
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+        }
+        .step-box {
+            background: #f1f8e9;
+            border-left: 4px solid #388e3c;
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-radius: 0 8px 8px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.92em;
+            line-height: 1.8;
+            color: #333;
+        }
+        .roadmap-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 18px;
+            margin: 8px 0;
+            background: #e8f5e9;
+            border-radius: 10px;
+            transition: transform 0.2s;
+        }
+        .roadmap-item:hover { transform: translateX(5px); }
+        .roadmap-num {
+            background: linear-gradient(135deg, #1b5e20, #388e3c);
+            color: #fff;
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 0.95em;
+            flex-shrink: 0;
+        }
+        .next-page a {
+            display: inline-block;
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #1b5e20, #388e3c);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .next-page a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(27,94,32,0.3);
+        }
+        .references {
+            background: rgba(255,255,255,0.95);
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .references h2 { color: #1b5e20; margin-bottom: 15px; }
+        .references ol { padding-left: 20px; }
+        .references li { color: #555; line-height: 1.7; font-size: 0.9em; margin-bottom: 5px; }
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #999;
+            font-size: 0.85em;
+            border-top: 1px solid rgba(0,0,0,0.08);
+            margin-top: 20px;
+        }
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.8);
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(0,0,0,0.08);
+        }
+        .slider-val {
+            font-weight: bold;
+            color: #1b5e20;
+            min-width: 40px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+        }
+        .toggle-btn {
+            background: #bbb;
+            color: #fff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #1b5e20, #388e3c);
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="brand">AI Simulator</a>
+    <div class="nav-links">
+        <a href="1-data-ml.html">1. Data</a>
+        <a href="2-linear-equation.html" class="active">2. Linear</a>
+        <a href="3-multivariate-regression.html">3. Multi-Reg</a>
+        <a href="4-logistic-regression.html">4. Logistik</a>
+        <a href="5-gradient-descent.html">5. Gradient</a>
+        <a href="6-preprocessing.html">6. Preproc</a>
+        <a href="7-neural-network.html">7. NN</a>
+        <a href="8-rnn.html">8. RNN</a>
+        <a href="9-autoencoder.html">9. AE</a>
+        <a href="10-transformer.html">10. Transformer</a>
+        <a href="11-bert.html">11. BERT</a>
+        <a href="12-gpt.html">12. GPT</a>
+        <a href="13-llm-pipeline.html">13. LLM</a>
+        <a href="references.html">Ref</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <h1>Bab 2: Persamaan Linear</h1>
+    <p class="page-desc">Fondasi matematika di balik Machine Learning &mdash; dari garis lurus hingga neuron</p>
+
+    <!-- ============ SECTION 1 ============ -->
+    <div class="section">
+        <h2>1. Persamaan Garis Lurus (y = mx + b)</h2>
+        <p>
+            Persamaan garis lurus adalah model matematika paling sederhana yang menggambarkan hubungan antara dua variabel.
+            Dalam konteks Machine Learning, persamaan ini ditulis sebagai <strong>y = wx + b</strong>, di mana:
+        </p>
+        <ul>
+            <li><strong>m (atau w)</strong> = slope/gradien &mdash; menentukan kemiringan garis. Nilai positif berarti garis naik ke kanan, nilai negatif berarti garis turun ke kanan.</li>
+            <li><strong>b</strong> = intercept/bias &mdash; titik di mana garis memotong sumbu y (ketika x = 0).</li>
+            <li><strong>x</strong> = variabel input (fitur/feature)</li>
+            <li><strong>y</strong> = variabel output (prediksi/target)</li>
+        </ul>
+        <p style="margin-top:10px;">
+            Meskipun terlihat sederhana, persamaan garis lurus adalah <strong>fondasi utama</strong> dari hampir semua algoritma Machine Learning.
+            Setiap neuron dalam neural network, pada dasarnya, melakukan operasi linear ini sebelum menerapkan fungsi aktivasi.
+        </p>
+
+        <div class="eq-display" id="eq1Display">y = 1.00x + 0.00</div>
+
+        <div class="controls">
+            <div class="slider-group">
+                <label>Slope (m):</label>
+                <input type="range" id="slopeSlider" min="-5" max="5" step="0.1" value="1">
+                <span class="slider-val" id="slopeVal">1.0</span>
+            </div>
+            <div class="slider-group">
+                <label>Intercept (b):</label>
+                <input type="range" id="interceptSlider" min="-10" max="10" step="0.5" value="0">
+                <span class="slider-val" id="interceptVal">0.0</span>
+            </div>
+        </div>
+
+        <canvas id="canvas1" width="700" height="450"></canvas>
+    </div>
+
+    <!-- ============ SECTION 2 ============ -->
+    <div class="section">
+        <h2>2. Dari Garis Lurus ke Neuron</h2>
+        <p>
+            Hubungan antara persamaan garis lurus dan neural network sangatlah erat. Sebuah <strong>neuron tunggal</strong>
+            dalam neural network pada dasarnya melakukan operasi yang sama: <strong>y = wx + b</strong>, lalu menambahkan
+            fungsi aktivasi di atasnya.
+        </p>
+        <ul>
+            <li>Tanpa fungsi aktivasi, sebuah neuron <strong>hanyalah</strong> persamaan garis lurus.</li>
+            <li>Fungsi aktivasi (seperti sigmoid, ReLU) mengubah output linear menjadi non-linear.</li>
+            <li>Non-linearitas inilah yang memungkinkan neural network mempelajari pola-pola yang kompleks.</li>
+        </ul>
+        <p style="margin-top:10px;">
+            Perhatikan perbandingan di bawah: sisi kiri menunjukkan garis lurus biasa, sisi kanan menunjukkan neuron tunggal.
+            Tekan tombol <strong>"Tambah Aktivasi"</strong> untuk melihat bagaimana fungsi sigmoid mengubah garis lurus menjadi kurva.
+        </p>
+
+        <div class="controls">
+            <button class="toggle-btn" id="activationToggle" onclick="toggleActivation()">Tambah Aktivasi (Sigmoid)</button>
+        </div>
+
+        <div class="side-by-side">
+            <canvas id="canvas2a" width="440" height="380"></canvas>
+            <canvas id="canvas2b" width="440" height="380"></canvas>
+        </div>
+    </div>
+
+    <!-- ============ SECTION 3 ============ -->
+    <div class="section">
+        <h2>3. Simple Linear Regression</h2>
+        <p>
+            Tujuan dari <strong>regresi linear sederhana</strong> adalah menemukan garis terbaik yang paling cocok (fit)
+            dengan data yang ada. Garis "terbaik" adalah garis yang meminimalkan total error, yaitu jarak dari
+            setiap titik data ke garis tersebut.
+        </p>
+        <h3>Fungsi Error (Loss Function)</h3>
+        <div class="formula-box">
+            Error = &Sigma;(y<sub>i</sub> &minus; &ycirc;<sub>i</sub>)&sup2; = &Sigma;(y<sub>i</sub> &minus; (mx<sub>i</sub> + b))&sup2;
+        </div>
+        <p>
+            Di mana y<sub>i</sub> adalah nilai sebenarnya dan &ycirc;<sub>i</sub> adalah nilai prediksi dari garis.
+            Garis merah vertikal pada grafik di bawah menunjukkan <strong>residual</strong> &mdash; jarak antara titik data dan garis prediksi.
+        </p>
+
+        <div class="error-display" id="errorDisplay">Total Error (SSE): 0.00</div>
+
+        <div class="controls">
+            <div class="slider-group">
+                <label>Slope (m):</label>
+                <input type="range" id="regSlopeSlider" min="-5" max="5" step="0.1" value="0.5">
+                <span class="slider-val" id="regSlopeVal">0.5</span>
+            </div>
+            <div class="slider-group">
+                <label>Intercept (b):</label>
+                <input type="range" id="regInterceptSlider" min="-10" max="10" step="0.5" value="0">
+                <span class="slider-val" id="regInterceptVal">0.0</span>
+            </div>
+            <button onclick="autoFit()">Auto Fit (Animasi)</button>
+            <button onclick="resetRegression()" style="background:linear-gradient(135deg,#888,#aaa);">Reset</button>
+        </div>
+
+        <canvas id="canvas3" width="700" height="450"></canvas>
+    </div>
+
+    <!-- ============ SECTION 4 ============ -->
+    <div class="section">
+        <h2>4. Ordinary Least Squares (OLS)</h2>
+        <p>
+            Metode <strong>Ordinary Least Squares</strong> memberikan solusi analitik (closed-form) untuk menemukan
+            nilai optimal dari <em>m</em> dan <em>b</em>. Artinya, kita bisa langsung menghitung nilai terbaik tanpa
+            perlu iterasi (berbeda dengan gradient descent).
+        </p>
+
+        <h3>Rumus OLS</h3>
+        <div class="formula-box">
+            m = &Sigma;(x<sub>i</sub> &minus; x&#772;)(y<sub>i</sub> &minus; y&#772;) / &Sigma;(x<sub>i</sub> &minus; x&#772;)&sup2;<br><br>
+            b = y&#772; &minus; m &middot; x&#772;
+        </div>
+
+        <h3>Contoh Perhitungan Step-by-Step</h3>
+        <p>Misalkan kita punya data berikut:</p>
+
+        <div class="step-box">
+Data: (1, 2), (2, 4), (3, 5), (4, 4), (5, 6)<br><br>
+<strong>Langkah 1:</strong> Hitung rata-rata<br>
+x&#772; = (1+2+3+4+5)/5 = 3.0<br>
+y&#772; = (2+4+5+4+6)/5 = 4.2<br><br>
+<strong>Langkah 2:</strong> Hitung pembilang (numerator)<br>
+&Sigma;(x<sub>i</sub>&minus;x&#772;)(y<sub>i</sub>&minus;y&#772;) = (1&minus;3)(2&minus;4.2) + (2&minus;3)(4&minus;4.2) + (3&minus;3)(5&minus;4.2) + (4&minus;3)(4&minus;4.2) + (5&minus;3)(6&minus;4.2)<br>
+= (&minus;2)(&minus;2.2) + (&minus;1)(&minus;0.2) + (0)(0.8) + (1)(&minus;0.2) + (2)(1.8)<br>
+= 4.4 + 0.2 + 0 + (&minus;0.2) + 3.6 = <strong>8.0</strong><br><br>
+<strong>Langkah 3:</strong> Hitung penyebut (denominator)<br>
+&Sigma;(x<sub>i</sub>&minus;x&#772;)&sup2; = (&minus;2)&sup2; + (&minus;1)&sup2; + 0&sup2; + 1&sup2; + 2&sup2; = 4+1+0+1+4 = <strong>10.0</strong><br><br>
+<strong>Langkah 4:</strong> Hitung m dan b<br>
+m = 8.0 / 10.0 = <strong>0.8</strong><br>
+b = 4.2 &minus; 0.8 &times; 3.0 = 4.2 &minus; 2.4 = <strong>1.8</strong><br><br>
+<strong>Hasil:</strong> y = 0.8x + 1.8
+        </div>
+
+        <p style="margin-top:15px;">
+            Metode OLS bekerja sangat baik untuk regresi linear sederhana. Namun, untuk model yang lebih kompleks
+            (neural network, deep learning), kita membutuhkan metode iteratif seperti <strong>Gradient Descent</strong>
+            yang akan dipelajari di bab selanjutnya.
+        </p>
+    </div>
+
+    <!-- ============ SECTION 5 ============ -->
+    <div class="section">
+        <h2>5. Mengapa Garis Lurus Penting?</h2>
+        <p>
+            Persamaan garis lurus adalah <strong>fondasi</strong> dari hampir seluruh konsep dalam Machine Learning dan
+            Deep Learning. Berikut adalah peta bagaimana persamaan linear terhubung ke berbagai konsep yang akan kita pelajari:
+        </p>
+
+        <div style="margin:20px 0;">
+            <div class="roadmap-item">
+                <div class="roadmap-num">1</div>
+                <div>
+                    <strong>Linear Regression</strong> &mdash; Prediksi nilai kontinu. Langsung menggunakan y = wx + b untuk memodelkan hubungan antar variabel.
+                    <em>(Bab ini &amp; Bab 3)</em>
+                </div>
+            </div>
+            <div class="roadmap-item">
+                <div class="roadmap-num">2</div>
+                <div>
+                    <strong>Logistic Regression</strong> &mdash; Klasifikasi. Menambahkan fungsi sigmoid pada output linear: &sigma;(wx + b) untuk menghasilkan probabilitas.
+                    <em>(Bab 4)</em>
+                </div>
+            </div>
+            <div class="roadmap-item">
+                <div class="roadmap-num">3</div>
+                <div>
+                    <strong>Neural Network</strong> &mdash; Setiap neuron melakukan operasi linear (wx + b) lalu menerapkan fungsi aktivasi. Jaringan dari banyak neuron membentuk model yang sangat kuat.
+                    <em>(Bab 7)</em>
+                </div>
+            </div>
+            <div class="roadmap-item">
+                <div class="roadmap-num">4</div>
+                <div>
+                    <strong>Deep Learning</strong> &mdash; Terdiri dari banyak lapisan operasi linear + non-linear. Transformer, BERT, dan GPT semuanya dibangun di atas operasi linear dasar.
+                    <em>(Bab 10-12)</em>
+                </div>
+            </div>
+        </div>
+
+        <canvas id="canvas5" width="700" height="350"></canvas>
+        <p style="margin-top:10px; text-align:center; color:#888; font-size:0.9em;">
+            Diagram: Dari persamaan linear menuju arsitektur AI modern
+        </p>
+    </div>
+
+    <!-- ============ REFERENCES ============ -->
+    <div class="references">
+        <h2>Referensi</h2>
+        <ol>
+            <li>T. M. Mitchell, <em>Machine Learning</em>. New York: McGraw-Hill, 1997.</li>
+            <li>C. M. Bishop, <em>Pattern Recognition and Machine Learning</em>. New York: Springer, 2006, Ch. 3.</li>
+            <li>I. Goodfellow et al., <em>Deep Learning</em>. MIT Press, 2016, Ch. 5.</li>
+        </ol>
+    </div>
+
+    <!-- ============ NAV ============ -->
+    <div class="next-page" style="display:flex;justify-content:center;gap:20px;margin:40px 0;">
+        <a href="1-data-ml.html">&#8592; Sebelumnya: Data &amp; Machine Learning</a>
+        <a href="3-multivariate-regression.html">Selanjutnya: Regresi Multivariat &#8594;</a>
+    </div>
+
+</div>
+
+<footer><p>AI Simulator &mdash; Tazkia University College of Islamic Economics &mdash; 2026</p></footer>
+
+<script>
+// ===================================================================
+// SECTION 1: Interactive Line y = mx + b
+// ===================================================================
+(function() {
+    const canvas = document.getElementById('canvas1');
+    const ctx = canvas.getContext('2d');
+    const slopeSlider = document.getElementById('slopeSlider');
+    const interceptSlider = document.getElementById('interceptSlider');
+    const slopeVal = document.getElementById('slopeVal');
+    const interceptVal = document.getElementById('interceptVal');
+    const eqDisplay = document.getElementById('eq1Display');
+
+    // Sample data points
+    const dataPoints = [
+        {x:-4, y:-3}, {x:-3, y:-1.5}, {x:-2, y:-1}, {x:-1, y:0.5},
+        {x:0, y:1}, {x:1, y:1.5}, {x:2, y:3}, {x:3, y:2.5},
+        {x:4, y:4}, {x:5, y:5.5}, {x:-3, y:-2.5}, {x:1, y:2.5},
+        {x:3, y:4.5}, {x:-1, y:-0.5}, {x:2, y:1.5}
+    ];
+
+    const margin = 50;
+    const W = canvas.width;
+    const H = canvas.height;
+    const plotW = W - 2 * margin;
+    const plotH = H - 2 * margin;
+    const xMin = -6, xMax = 7, yMin = -12, yMax = 12;
+
+    function toCanvasX(x) { return margin + (x - xMin) / (xMax - xMin) * plotW; }
+    function toCanvasY(y) { return margin + (yMax - y) / (yMax - yMin) * plotH; }
+
+    function draw() {
+        const m = parseFloat(slopeSlider.value);
+        const b = parseFloat(interceptSlider.value);
+        slopeVal.textContent = m.toFixed(1);
+        interceptVal.textContent = b.toFixed(1);
+
+        const sign = b >= 0 ? '+' : '-';
+        eqDisplay.textContent = `y = ${m.toFixed(2)}x ${sign} ${Math.abs(b).toFixed(2)}`;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Grid
+        ctx.strokeStyle = '#ddd';
+        ctx.lineWidth = 0.5;
+        for (let x = Math.ceil(xMin); x <= xMax; x++) {
+            ctx.beginPath();
+            ctx.moveTo(toCanvasX(x), margin);
+            ctx.lineTo(toCanvasX(x), H - margin);
+            ctx.stroke();
+        }
+        for (let y = Math.ceil(yMin); y <= yMax; y++) {
+            ctx.beginPath();
+            ctx.moveTo(margin, toCanvasY(y));
+            ctx.lineTo(W - margin, toCanvasY(y));
+            ctx.stroke();
+        }
+
+        // Axes
+        ctx.strokeStyle = '#333';
+        ctx.lineWidth = 2;
+        // X axis
+        ctx.beginPath();
+        ctx.moveTo(margin, toCanvasY(0));
+        ctx.lineTo(W - margin, toCanvasY(0));
+        ctx.stroke();
+        // Y axis
+        ctx.beginPath();
+        ctx.moveTo(toCanvasX(0), margin);
+        ctx.lineTo(toCanvasX(0), H - margin);
+        ctx.stroke();
+
+        // Axis labels
+        ctx.fillStyle = '#666';
+        ctx.font = '11px Segoe UI';
+        ctx.textAlign = 'center';
+        for (let x = Math.ceil(xMin); x <= xMax; x++) {
+            if (x === 0) continue;
+            ctx.fillText(x, toCanvasX(x), toCanvasY(0) + 15);
+        }
+        ctx.textAlign = 'right';
+        for (let y = Math.ceil(yMin); y <= yMax; y += 2) {
+            if (y === 0) continue;
+            ctx.fillText(y, toCanvasX(0) - 8, toCanvasY(y) + 4);
+        }
+        ctx.fillStyle = '#333';
+        ctx.font = 'bold 13px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('x', W - margin + 20, toCanvasY(0) + 5);
+        ctx.fillText('y', toCanvasX(0), margin - 15);
+
+        // Data points
+        dataPoints.forEach(p => {
+            ctx.beginPath();
+            ctx.arc(toCanvasX(p.x), toCanvasY(p.y), 5, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(56,142,60,0.6)';
+            ctx.fill();
+            ctx.strokeStyle = '#1b5e20';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        });
+
+        // Line y = mx + b
+        const lineColor = m >= 0 ? '#1565c0' : '#c62828';
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const x1 = xMin, y1 = m * x1 + b;
+        const x2 = xMax, y2 = m * x2 + b;
+        ctx.moveTo(toCanvasX(x1), toCanvasY(y1));
+        ctx.lineTo(toCanvasX(x2), toCanvasY(y2));
+        ctx.stroke();
+
+        // Legend
+        ctx.fillStyle = lineColor;
+        ctx.font = 'bold 14px Courier New';
+        ctx.textAlign = 'left';
+        ctx.fillText(`y = ${m.toFixed(1)}x + ${b.toFixed(1)}`, margin + 10, margin + 20);
+
+        ctx.fillStyle = m >= 0 ? '#1565c0' : '#c62828';
+        ctx.font = '12px Segoe UI';
+        ctx.fillText(m >= 0 ? 'Slope positif (garis naik)' : 'Slope negatif (garis turun)', margin + 10, margin + 40);
+    }
+
+    slopeSlider.addEventListener('input', draw);
+    interceptSlider.addEventListener('input', draw);
+    draw();
+})();
+
+// ===================================================================
+// SECTION 2: Line vs Neuron
+// ===================================================================
+(function() {
+    const ca = document.getElementById('canvas2a');
+    const cb = document.getElementById('canvas2b');
+    const ctxA = ca.getContext('2d');
+    const ctxB = cb.getContext('2d');
+
+    window._activationOn = false;
+    let animPhase = 0;
+
+    window.toggleActivation = function() {
+        window._activationOn = !window._activationOn;
+        const btn = document.getElementById('activationToggle');
+        if (window._activationOn) {
+            btn.classList.add('active');
+            btn.textContent = 'Hapus Aktivasi';
+        } else {
+            btn.classList.remove('active');
+            btn.textContent = 'Tambah Aktivasi (Sigmoid)';
+        }
+    };
+
+    function sigmoid(x) { return 1 / (1 + Math.exp(-x)); }
+
+    function drawLineGraph() {
+        const W = ca.width, H = ca.height;
+        const m = 40, w = 1.5, b = 0;
+        ctxA.clearRect(0, 0, W, H);
+
+        // Title
+        ctxA.fillStyle = '#1b5e20';
+        ctxA.font = 'bold 15px Segoe UI';
+        ctxA.textAlign = 'center';
+        ctxA.fillText('Persamaan Linear: y = wx + b', W/2, 25);
+
+        const plotL = m, plotR = W - m, plotT = 50, plotB = H - m;
+        const xMin = -5, xMax = 5, yMin = -1.5, yMax = 1.5;
+
+        function tx(x) { return plotL + (x - xMin) / (xMax - xMin) * (plotR - plotL); }
+        function ty(y) { return plotT + (yMax - y) / (yMax - yMin) * (plotB - plotT); }
+
+        // Grid
+        ctxA.strokeStyle = '#e0e0e0';
+        ctxA.lineWidth = 0.5;
+        for (let i = Math.ceil(xMin); i <= xMax; i++) {
+            ctxA.beginPath(); ctxA.moveTo(tx(i), plotT); ctxA.lineTo(tx(i), plotB); ctxA.stroke();
+        }
+
+        // Axes
+        ctxA.strokeStyle = '#999';
+        ctxA.lineWidth = 1.5;
+        ctxA.beginPath(); ctxA.moveTo(plotL, ty(0)); ctxA.lineTo(plotR, ty(0)); ctxA.stroke();
+        ctxA.beginPath(); ctxA.moveTo(tx(0), plotT); ctxA.lineTo(tx(0), plotB); ctxA.stroke();
+
+        // Draw line or sigmoid
+        ctxA.lineWidth = 3;
+        if (window._activationOn) {
+            ctxA.strokeStyle = '#e65100';
+            ctxA.beginPath();
+            for (let px = plotL; px <= plotR; px++) {
+                const x = xMin + (px - plotL) / (plotR - plotL) * (xMax - xMin);
+                const lin = w * x + b;
+                const y = sigmoid(lin) * 2 - 1; // map to -1..1
+                if (px === plotL) ctxA.moveTo(px, ty(y));
+                else ctxA.lineTo(px, ty(y));
+            }
+            ctxA.stroke();
+            ctxA.fillStyle = '#e65100';
+            ctxA.font = '12px Courier New';
+            ctxA.textAlign = 'left';
+            ctxA.fillText('y = sigmoid(1.5x)', plotL + 5, plotT + 20);
+        } else {
+            ctxA.strokeStyle = '#1565c0';
+            ctxA.beginPath();
+            ctxA.moveTo(tx(xMin), ty(w * xMin + b));
+            ctxA.lineTo(tx(xMax), ty(w * xMax + b));
+            ctxA.stroke();
+            ctxA.fillStyle = '#1565c0';
+            ctxA.font = '12px Courier New';
+            ctxA.textAlign = 'left';
+            ctxA.fillText('y = 1.5x + 0', plotL + 5, plotT + 20);
+        }
+
+        // Animated data point
+        const ax = Math.sin(animPhase) * 3;
+        const aLinY = w * ax + b;
+        const aY = window._activationOn ? sigmoid(aLinY) * 2 - 1 : aLinY;
+        const cpx = tx(ax), cpy = ty(aY);
+
+        ctxA.beginPath();
+        ctxA.arc(cpx, cpy, 7, 0, Math.PI * 2);
+        ctxA.fillStyle = '#388e3c';
+        ctxA.fill();
+        ctxA.strokeStyle = '#1b5e20';
+        ctxA.lineWidth = 2;
+        ctxA.stroke();
+    }
+
+    function drawNeuron() {
+        const W = cb.width, H = cb.height;
+        ctxB.clearRect(0, 0, W, H);
+
+        ctxB.fillStyle = '#1b5e20';
+        ctxB.font = 'bold 15px Segoe UI';
+        ctxB.textAlign = 'center';
+        ctxB.fillText('Neuron Tunggal', W/2, 25);
+
+        const cx = W / 2, cy = H / 2;
+
+        // Input node
+        const inX = 60, inY = cy;
+        ctxB.beginPath();
+        ctxB.arc(inX, inY, 25, 0, Math.PI * 2);
+        ctxB.fillStyle = '#e8f5e9';
+        ctxB.fill();
+        ctxB.strokeStyle = '#388e3c';
+        ctxB.lineWidth = 2;
+        ctxB.stroke();
+        ctxB.fillStyle = '#1b5e20';
+        ctxB.font = 'bold 14px Segoe UI';
+        ctxB.textAlign = 'center';
+        ctxB.fillText('x', inX, inY + 5);
+
+        // Weight label on connection
+        const sumX = cx, sumY = cy;
+        ctxB.strokeStyle = '#666';
+        ctxB.lineWidth = 2;
+        ctxB.beginPath();
+        ctxB.moveTo(inX + 25, inY);
+        ctxB.lineTo(sumX - 35, sumY);
+        ctxB.stroke();
+
+        // Weight label
+        ctxB.fillStyle = '#1565c0';
+        ctxB.font = 'bold 12px Courier New';
+        ctxB.fillText('w=1.5', (inX + sumX) / 2, inY - 15);
+
+        // Bias
+        const biasY = cy - 70;
+        ctxB.beginPath();
+        ctxB.arc(sumX, biasY, 18, 0, Math.PI * 2);
+        ctxB.fillStyle = '#fff3e0';
+        ctxB.fill();
+        ctxB.strokeStyle = '#e65100';
+        ctxB.lineWidth = 2;
+        ctxB.stroke();
+        ctxB.fillStyle = '#e65100';
+        ctxB.font = 'bold 12px Segoe UI';
+        ctxB.fillText('b=0', sumX, biasY + 5);
+
+        ctxB.strokeStyle = '#e65100';
+        ctxB.lineWidth = 1.5;
+        ctxB.beginPath();
+        ctxB.moveTo(sumX, biasY + 18);
+        ctxB.lineTo(sumX, sumY - 35);
+        ctxB.stroke();
+
+        // Sum node
+        ctxB.beginPath();
+        ctxB.arc(sumX, sumY, 35, 0, Math.PI * 2);
+        ctxB.fillStyle = '#e3f2fd';
+        ctxB.fill();
+        ctxB.strokeStyle = '#1565c0';
+        ctxB.lineWidth = 2.5;
+        ctxB.stroke();
+        ctxB.fillStyle = '#1565c0';
+        ctxB.font = 'bold 14px Segoe UI';
+        ctxB.fillText('\u03A3', sumX, sumY + 2);
+        ctxB.font = '10px Segoe UI';
+        ctxB.fillText('wx+b', sumX, sumY + 18);
+
+        // Activation node (if active)
+        const actX = cx + 100;
+        if (window._activationOn) {
+            ctxB.strokeStyle = '#666';
+            ctxB.lineWidth = 2;
+            ctxB.beginPath();
+            ctxB.moveTo(sumX + 35, sumY);
+            ctxB.lineTo(actX - 28, sumY);
+            ctxB.stroke();
+
+            ctxB.beginPath();
+            ctxB.arc(actX, sumY, 28, 0, Math.PI * 2);
+            ctxB.fillStyle = '#fce4ec';
+            ctxB.fill();
+            ctxB.strokeStyle = '#c62828';
+            ctxB.lineWidth = 2;
+            ctxB.stroke();
+            ctxB.fillStyle = '#c62828';
+            ctxB.font = 'bold 12px Segoe UI';
+            ctxB.fillText('\u03C3', actX, sumY + 5);
+
+            // Output arrow
+            const outX = actX + 70;
+            ctxB.strokeStyle = '#666';
+            ctxB.lineWidth = 2;
+            ctxB.beginPath();
+            ctxB.moveTo(actX + 28, sumY);
+            ctxB.lineTo(outX, sumY);
+            ctxB.stroke();
+            // Arrowhead
+            ctxB.beginPath();
+            ctxB.moveTo(outX, sumY);
+            ctxB.lineTo(outX - 8, sumY - 5);
+            ctxB.lineTo(outX - 8, sumY + 5);
+            ctxB.closePath();
+            ctxB.fillStyle = '#666';
+            ctxB.fill();
+            ctxB.fillStyle = '#333';
+            ctxB.font = 'bold 13px Segoe UI';
+            ctxB.fillText('y', outX + 12, sumY + 5);
+
+            // Label
+            ctxB.fillStyle = '#c62828';
+            ctxB.font = '11px Segoe UI';
+            ctxB.fillText('y = \u03C3(wx+b)', cx + 40, sumY + 70);
+        } else {
+            // Direct output
+            const outX = sumX + 100;
+            ctxB.strokeStyle = '#666';
+            ctxB.lineWidth = 2;
+            ctxB.beginPath();
+            ctxB.moveTo(sumX + 35, sumY);
+            ctxB.lineTo(outX, sumY);
+            ctxB.stroke();
+            ctxB.beginPath();
+            ctxB.moveTo(outX, sumY);
+            ctxB.lineTo(outX - 8, sumY - 5);
+            ctxB.lineTo(outX - 8, sumY + 5);
+            ctxB.closePath();
+            ctxB.fillStyle = '#666';
+            ctxB.fill();
+            ctxB.fillStyle = '#333';
+            ctxB.font = 'bold 13px Segoe UI';
+            ctxB.fillText('y', outX + 12, sumY + 5);
+
+            ctxB.fillStyle = '#1565c0';
+            ctxB.font = '11px Segoe UI';
+            ctxB.fillText('y = wx + b (linear)', cx + 20, sumY + 60);
+        }
+
+        // Animated data pulse
+        const pulseT = (animPhase % (Math.PI * 2)) / (Math.PI * 2);
+        const endNodeX = window._activationOn ? actX + 28 : sumX + 100;
+        const totalPath = endNodeX - (inX + 25);
+        const pulseX = inX + 25 + pulseT * totalPath;
+        if (pulseX >= inX + 25 && pulseX <= endNodeX) {
+            ctxB.beginPath();
+            ctxB.arc(pulseX, sumY, 5, 0, Math.PI * 2);
+            ctxB.fillStyle = '#388e3c';
+            ctxB.fill();
+        }
+    }
+
+    function animate2() {
+        animPhase += 0.02;
+        drawLineGraph();
+        drawNeuron();
+        requestAnimationFrame(animate2);
+    }
+    animate2();
+})();
+
+// ===================================================================
+// SECTION 3: Simple Linear Regression
+// ===================================================================
+(function() {
+    const canvas = document.getElementById('canvas3');
+    const ctx = canvas.getContext('2d');
+    const slopeSlider = document.getElementById('regSlopeSlider');
+    const interceptSlider = document.getElementById('regInterceptSlider');
+    const slopeVal = document.getElementById('regSlopeVal');
+    const interceptVal = document.getElementById('regInterceptVal');
+    const errorDisplay = document.getElementById('errorDisplay');
+
+    const dataPoints = [
+        {x:1, y:2.1}, {x:1.5, y:3.0}, {x:2, y:2.8}, {x:2.5, y:3.5},
+        {x:3, y:4.2}, {x:3.5, y:3.9}, {x:4, y:5.1}, {x:4.5, y:4.8},
+        {x:5, y:5.5}, {x:5.5, y:6.2}, {x:6, y:5.8}, {x:6.5, y:6.9},
+        {x:7, y:7.0}, {x:7.5, y:7.5}, {x:8, y:7.8}
+    ];
+
+    const margin = 55;
+    const W = canvas.width, H = canvas.height;
+    const plotW = W - 2 * margin, plotH = H - 2 * margin;
+    const xMin = 0, xMax = 9, yMin = 0, yMax = 10;
+
+    function tx(x) { return margin + (x - xMin) / (xMax - xMin) * plotW; }
+    function ty(y) { return margin + (yMax - y) / (yMax - yMin) * plotH; }
+
+    // OLS optimal values
+    const n = dataPoints.length;
+    const xMean = dataPoints.reduce((s, p) => s + p.x, 0) / n;
+    const yMean = dataPoints.reduce((s, p) => s + p.y, 0) / n;
+    const num = dataPoints.reduce((s, p) => s + (p.x - xMean) * (p.y - yMean), 0);
+    const den = dataPoints.reduce((s, p) => s + (p.x - xMean) ** 2, 0);
+    const optM = num / den;
+    const optB = yMean - optM * xMean;
+
+    let autoFitting = false;
+
+    function calcError(m, b) {
+        return dataPoints.reduce((s, p) => {
+            const pred = m * p.x + b;
+            return s + (p.y - pred) ** 2;
+        }, 0);
+    }
+
+    function draw() {
+        const m = parseFloat(slopeSlider.value);
+        const b = parseFloat(interceptSlider.value);
+        slopeVal.textContent = m.toFixed(1);
+        interceptVal.textContent = b.toFixed(1);
+
+        const error = calcError(m, b);
+        errorDisplay.textContent = `Total Error (SSE): ${error.toFixed(2)}`;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Grid
+        ctx.strokeStyle = '#e8e8e8';
+        ctx.lineWidth = 0.5;
+        for (let x = 0; x <= xMax; x++) {
+            ctx.beginPath(); ctx.moveTo(tx(x), margin); ctx.lineTo(tx(x), H - margin); ctx.stroke();
+        }
+        for (let y = 0; y <= yMax; y++) {
+            ctx.beginPath(); ctx.moveTo(margin, ty(y)); ctx.lineTo(W - margin, ty(y)); ctx.stroke();
+        }
+
+        // Axes
+        ctx.strokeStyle = '#333';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(margin, H - margin); ctx.lineTo(W - margin, H - margin); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(margin, margin); ctx.lineTo(margin, H - margin); ctx.stroke();
+
+        // Labels
+        ctx.fillStyle = '#666';
+        ctx.font = '11px Segoe UI';
+        ctx.textAlign = 'center';
+        for (let x = 0; x <= xMax; x++) {
+            ctx.fillText(x, tx(x), H - margin + 18);
+        }
+        ctx.textAlign = 'right';
+        for (let y = 0; y <= yMax; y += 2) {
+            ctx.fillText(y, margin - 8, ty(y) + 4);
+        }
+
+        // Residual lines
+        dataPoints.forEach(p => {
+            const pred = m * p.x + b;
+            ctx.strokeStyle = 'rgba(198,40,40,0.5)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(tx(p.x), ty(p.y));
+            ctx.lineTo(tx(p.x), ty(pred));
+            ctx.stroke();
+            ctx.setLineDash([]);
+        });
+
+        // Regression line
+        ctx.strokeStyle = '#1565c0';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(tx(xMin), ty(m * xMin + b));
+        ctx.lineTo(tx(xMax), ty(m * xMax + b));
+        ctx.stroke();
+
+        // Data points
+        dataPoints.forEach(p => {
+            ctx.beginPath();
+            ctx.arc(tx(p.x), ty(p.y), 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#388e3c';
+            ctx.fill();
+            ctx.strokeStyle = '#1b5e20';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        });
+
+        // Legend
+        ctx.fillStyle = '#1565c0';
+        ctx.font = 'bold 13px Courier New';
+        ctx.textAlign = 'left';
+        ctx.fillText(`y = ${m.toFixed(2)}x + ${b.toFixed(2)}`, margin + 10, margin + 20);
+        ctx.fillStyle = '#c62828';
+        ctx.font = '12px Segoe UI';
+        ctx.fillText(`SSE = ${error.toFixed(2)}`, margin + 10, margin + 40);
+    }
+
+    window.autoFit = function() {
+        if (autoFitting) return;
+        autoFitting = true;
+        const startM = parseFloat(slopeSlider.value);
+        const startB = parseFloat(interceptSlider.value);
+        const steps = 80;
+        let step = 0;
+
+        function animStep() {
+            step++;
+            const t = step / steps;
+            const ease = t * t * (3 - 2 * t); // smoothstep
+            const curM = startM + (optM - startM) * ease;
+            const curB = startB + (optB - startB) * ease;
+            slopeSlider.value = curM.toFixed(2);
+            interceptSlider.value = curB.toFixed(2);
+            draw();
+            if (step < steps) {
+                requestAnimationFrame(animStep);
+            } else {
+                autoFitting = false;
+            }
+        }
+        animStep();
+    };
+
+    window.resetRegression = function() {
+        slopeSlider.value = 0.5;
+        interceptSlider.value = 0;
+        draw();
+    };
+
+    slopeSlider.addEventListener('input', draw);
+    interceptSlider.addEventListener('input', draw);
+    draw();
+})();
+
+// ===================================================================
+// SECTION 5: Roadmap Canvas
+// ===================================================================
+(function() {
+    const canvas = document.getElementById('canvas5');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    let phase = 0;
+
+    const nodes = [
+        { x: W * 0.12, y: H * 0.5, label: 'y = wx + b', sub: 'Persamaan Linear', color: '#1b5e20' },
+        { x: W * 0.36, y: H * 0.22, label: 'Linear Reg', sub: 'Bab 2-3', color: '#1565c0' },
+        { x: W * 0.36, y: H * 0.5, label: 'Logistic Reg', sub: 'Bab 4', color: '#6a1b9a' },
+        { x: W * 0.36, y: H * 0.78, label: 'Gradient Desc', sub: 'Bab 5', color: '#e65100' },
+        { x: W * 0.6, y: H * 0.35, label: 'Neural Net', sub: 'Bab 7', color: '#00838f' },
+        { x: W * 0.6, y: H * 0.65, label: 'RNN', sub: 'Bab 8', color: '#ad1457' },
+        { x: W * 0.82, y: H * 0.25, label: 'Transformer', sub: 'Bab 10', color: '#283593' },
+        { x: W * 0.82, y: H * 0.5, label: 'BERT / GPT', sub: 'Bab 11-12', color: '#4e342e' },
+        { x: W * 0.82, y: H * 0.75, label: 'LLM', sub: 'Bab 13', color: '#37474f' },
+    ];
+
+    const edges = [
+        [0,1],[0,2],[0,3],
+        [1,4],[2,4],[3,4],[2,5],[3,5],
+        [4,6],[4,7],[5,6],[5,7],[5,8],[4,8]
+    ];
+
+    function drawRoadmap() {
+        ctx.clearRect(0, 0, W, H);
+        phase += 0.015;
+
+        // Edges
+        edges.forEach(([i, j]) => {
+            const a = nodes[i], b = nodes[j];
+            ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+
+            // Animated pulse
+            const t = ((phase + i * 0.3) % 1);
+            const px = a.x + (b.x - a.x) * t;
+            const py = a.y + (b.y - a.y) * t;
+            ctx.beginPath();
+            ctx.arc(px, py, 3, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(56,142,60,0.5)';
+            ctx.fill();
+        });
+
+        // Nodes
+        nodes.forEach((node, idx) => {
+            const pulse = Math.sin(phase * 2 + idx) * 3;
+            const r = (idx === 0 ? 42 : 34) + pulse;
+
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = idx === 0 ? '#e8f5e9' : '#f5f5f5';
+            ctx.fill();
+            ctx.strokeStyle = node.color;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.fillStyle = node.color;
+            ctx.font = `bold ${idx === 0 ? 12 : 11}px Segoe UI`;
+            ctx.textAlign = 'center';
+            ctx.fillText(node.label, node.x, node.y - 2);
+            ctx.font = '9px Segoe UI';
+            ctx.fillStyle = '#888';
+            ctx.fillText(node.sub, node.x, node.y + 13);
+        });
+
+        requestAnimationFrame(drawRoadmap);
+    }
+    drawRoadmap();
+})();
+</script>
+
+</body>
+</html>

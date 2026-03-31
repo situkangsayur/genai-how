@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3. Regresi Multivariat - AI Simulator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f5f7fa;
+            color: #333333;
+            min-height: 100vh;
+        }
+        nav {
+            background: rgba(255,255,255,0.97);
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        nav a {
+            color: #666;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+        nav a:hover { color: #00695c; }
+        nav .brand { color: #222; font-weight: bold; font-size: 1.1em; }
+        .nav-links { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+        .nav-links .active { color: #00695c; font-weight: 600; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        h1 {
+            text-align: center;
+            font-size: 2.2em;
+            margin: 30px 0 10px;
+            background: linear-gradient(135deg, #00695c, #00897b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-desc {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.05em;
+        }
+        .section {
+            background: rgba(255,255,255,0.95);
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .section h2 {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            color: #00695c;
+        }
+        .section h3 {
+            font-size: 1.1em;
+            margin: 15px 0 10px;
+            color: #00897b;
+        }
+        .section p, .section li {
+            color: #666;
+            line-height: 1.7;
+            font-size: 0.95em;
+        }
+        .section ul { padding-left: 20px; }
+        .section li { margin-bottom: 5px; }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 12px;
+            background: rgba(240,242,248,0.95);
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+            align-items: center;
+        }
+        .controls label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        input[type="number"], input[type="text"], select {
+            background: rgba(255,255,255,0.9);
+            border: 1px solid rgba(0,0,0,0.15);
+            color: #333;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            width: 80px;
+        }
+        input[type="range"] {
+            width: 120px;
+            accent-color: #00695c;
+        }
+        button {
+            background: linear-gradient(135deg, #00695c, #00897b);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 105, 92, 0.3);
+        }
+        button.secondary {
+            background: linear-gradient(135deg, #00897b, #4db6ac);
+        }
+        button.secondary:hover {
+            box-shadow: 0 4px 15px rgba(0, 137, 123, 0.3);
+        }
+        .info-box {
+            background: rgba(0, 105, 92, 0.08);
+            border-left: 3px solid #00695c;
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+            font-size: 0.9em;
+            color: #00695c;
+            line-height: 1.6;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .nav-links { gap: 10px; }
+        }
+        .status-bar {
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9em;
+            color: #00897b;
+            min-height: 40px;
+        }
+        .formula {
+            background: rgba(240,242,248,0.8);
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            color: #00695c;
+            text-align: center;
+            margin: 10px 0;
+            font-size: 1.05em;
+        }
+        .next-page {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding: 20px 0;
+        }
+        .next-page a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #00695c;
+            text-decoration: none;
+            font-size: 1.05em;
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: rgba(0, 105, 92, 0.06);
+            transition: background 0.3s;
+        }
+        .next-page a:hover {
+            background: rgba(0, 105, 92, 0.12);
+        }
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-size: 0.85em;
+            border-top: 1px solid rgba(0,0,0,0.06);
+            margin-top: 40px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            padding: 10px 14px;
+            text-align: center;
+            border: 1px solid rgba(0,0,0,0.1);
+            font-size: 0.9em;
+        }
+        th {
+            background: linear-gradient(135deg, #00695c, #00897b);
+            color: #fff;
+            font-weight: 600;
+        }
+        td { color: #555; }
+        tr:nth-child(even) { background: rgba(0,105,92,0.04); }
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .slider-val {
+            min-width: 50px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            color: #00695c;
+            font-weight: 600;
+        }
+        .references {
+            background: rgba(255,255,255,0.95);
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .references h2 { color: #00695c; margin-bottom: 15px; }
+        .references ol { padding-left: 20px; }
+        .references li {
+            color: #666;
+            line-height: 1.7;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="brand">AI Simulator</a>
+    <div class="nav-links">
+        <a href="1-data-ml.html">1. Data</a>
+        <a href="2-linear-equation.html">2. Linear</a>
+        <a href="3-multivariate-regression.html" class="active">3. Multi-Reg</a>
+        <a href="4-logistic-regression.html">4. Logistik</a>
+        <a href="5-gradient-descent.html">5. Gradient</a>
+        <a href="6-preprocessing.html">6. Preproc</a>
+        <a href="7-neural-network.html">7. NN</a>
+        <a href="8-rnn.html">8. RNN</a>
+        <a href="9-autoencoder.html">9. AE</a>
+        <a href="10-transformer.html">10. Transformer</a>
+        <a href="11-bert.html">11. BERT</a>
+        <a href="12-gpt.html">12. GPT</a>
+        <a href="13-llm-pipeline.html">13. LLM</a>
+        <a href="references.html">Ref</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <h1>Bab 3: Regresi Multivariat</h1>
+    <p class="page-desc">Memperluas regresi linier ke banyak variabel &mdash; fondasi utama jaringan saraf tiruan</p>
+
+    <!-- ============ SECTION 1 ============ -->
+    <div class="section">
+        <h2>1. Dari Satu Variabel ke Banyak Variabel</h2>
+        <p>Pada bab sebelumnya, kita telah mempelajari <strong>regresi linier sederhana</strong> dengan satu input dan satu output:</p>
+        <div class="formula">y = wx + b</div>
+        <p>Namun di dunia nyata, prediksi jarang hanya bergantung pada <strong>satu faktor</strong> saja. Contoh:</p>
+        <ul>
+            <li><strong>Harga rumah</strong> bergantung pada: luas tanah, jumlah kamar, lokasi, tahun dibangun, dan lain-lain</li>
+            <li><strong>Nilai mahasiswa</strong> bergantung pada: jam belajar, kehadiran, nilai tugas, nilai quiz</li>
+            <li><strong>Harga saham</strong> bergantung pada: volume perdagangan, sentimen pasar, suku bunga, inflasi</li>
+        </ul>
+        <p style="margin-top:12px;">Untuk menangani banyak faktor (fitur/variabel), kita menggunakan <strong>Multiple Linear Regression</strong> (Regresi Linier Berganda):</p>
+        <div class="formula">y = w&#8321;x&#8321; + w&#8322;x&#8322; + ... + w&#8345;x&#8345; + b</div>
+        <p>Setiap fitur x<sub>i</sub> memiliki bobot (weight) w<sub>i</sub> sendiri yang menentukan seberapa besar pengaruh fitur tersebut terhadap prediksi.</p>
+
+        <div class="info-box">
+            <strong>Notasi Vektor:</strong> Persamaan di atas bisa ditulis secara ringkas sebagai <strong>y = W &middot; X + b</strong>, di mana W &middot; X adalah <em>dot product</em> (perkalian titik) antara vektor bobot W dan vektor fitur X.
+        </div>
+    </div>
+
+    <!-- ============ SECTION 2 ============ -->
+    <div class="section">
+        <h2>2. Visualisasi Multivariat (2 Fitur &rarr; 1 Output)</h2>
+        <p>Di bawah ini adalah visualisasi pseudo-3D dari regresi dengan 2 fitur (x&#8321; dan x&#8322;) memprediksi y. Atur bobot dan bias untuk melihat bagaimana bidang regresi berubah.</p>
+
+        <canvas id="canvas3D" width="750" height="500"></canvas>
+        <div id="eqDisplay" class="formula" style="font-size:1.1em;margin-top:10px;">y = 0.50 &middot; x&#8321; + 0.50 &middot; x&#8322; + 0.00</div>
+        <div class="controls">
+            <div class="slider-group">
+                <label>w&#8321;:</label>
+                <input type="range" id="sliderW1" min="-2" max="2" step="0.05" value="0.5">
+                <span class="slider-val" id="valW1">0.50</span>
+            </div>
+            <div class="slider-group">
+                <label>w&#8322;:</label>
+                <input type="range" id="sliderW2" min="-2" max="2" step="0.05" value="0.5">
+                <span class="slider-val" id="valW2">0.50</span>
+            </div>
+            <div class="slider-group">
+                <label>b:</label>
+                <input type="range" id="sliderB" min="-3" max="3" step="0.1" value="0">
+                <span class="slider-val" id="valB">0.00</span>
+            </div>
+            <button id="btnAutoFit">Auto Fit</button>
+            <button id="btnReset3D" class="secondary">Reset</button>
+        </div>
+        <div id="status3D" class="status-bar">Geser slider untuk mengubah bidang regresi</div>
+    </div>
+
+    <!-- ============ SECTION 3 ============ -->
+    <div class="section">
+        <h2>3. Notasi Matriks</h2>
+        <p>Ketika kita memiliki <strong>n sampel</strong> data, masing-masing dengan <strong>m fitur</strong>, kita bisa menyusunnya sebagai matriks:</p>
+        <div class="info-box">
+            <strong>Matriks X</strong> berukuran n &times; m (baris = sampel, kolom = fitur)<br>
+            <strong>Vektor W</strong> berukuran m &times; 1 (bobot untuk setiap fitur)<br>
+            <strong>Prediksi:</strong> &#374; = X &middot; W + b
+        </div>
+        <p>Animasi di bawah menunjukkan proses perkalian matriks baris demi baris:</p>
+
+        <canvas id="canvasMatrix" width="750" height="400"></canvas>
+        <div class="controls">
+            <button id="btnStepMatrix">Langkah Berikutnya</button>
+            <button id="btnPlayMatrix" class="secondary">Putar Otomatis</button>
+            <button id="btnResetMatrix" class="secondary">Reset</button>
+        </div>
+        <div id="statusMatrix" class="status-bar">Tekan "Langkah Berikutnya" untuk melihat perkalian baris demi baris</div>
+    </div>
+
+    <!-- ============ SECTION 4 ============ -->
+    <div class="section">
+        <h2>4. Cost Function (MSE)</h2>
+        <p>Untuk mengukur seberapa baik model kita, digunakan <strong>Mean Squared Error</strong>:</p>
+        <div class="formula">MSE = (1/n) &Sigma;(y<sub>i</sub> - &#375;<sub>i</sub>)&sup2;</div>
+        <p>Setiap selisih antara nilai aktual dan prediksi dikuadratkan, kemudian dirata-ratakan. Semakin kecil MSE, semakin baik modelnya.</p>
+
+        <canvas id="canvasMSE" width="750" height="350"></canvas>
+        <div class="controls">
+            <div class="slider-group">
+                <label>w&#8321;:</label>
+                <input type="range" id="mseW1" min="-2" max="3" step="0.1" value="0.5">
+                <span class="slider-val" id="mseValW1">0.50</span>
+            </div>
+            <div class="slider-group">
+                <label>w&#8322;:</label>
+                <input type="range" id="mseW2" min="-2" max="3" step="0.1" value="0.5">
+                <span class="slider-val" id="mseValW2">0.50</span>
+            </div>
+        </div>
+        <div id="statusMSE" class="status-bar">MSE: --</div>
+    </div>
+
+    <!-- ============ SECTION 5 ============ -->
+    <div class="section">
+        <h2>5. Contoh Konkret: Prediksi Harga Rumah</h2>
+        <p>Berikut data kecil berisi 6 rumah. Fitur: <strong>Luas (m&sup2;)</strong> dan <strong>Jumlah Kamar</strong>. Target: <strong>Harga (juta Rp)</strong>.</p>
+
+        <table>
+            <thead>
+                <tr><th>#</th><th>Luas (m&sup2;)</th><th>Jumlah Kamar</th><th>Harga Aktual (juta Rp)</th><th>Prediksi</th><th>Error&sup2;</th></tr>
+            </thead>
+            <tbody id="houseTable"></tbody>
+            <tfoot>
+                <tr><td colspan="5" style="text-align:right;font-weight:600;">MSE =</td><td id="houseMSE" style="font-weight:700;color:#00695c;">--</td></tr>
+            </tfoot>
+        </table>
+
+        <div class="controls">
+            <div class="slider-group">
+                <label>w&#8321; (Luas):</label>
+                <input type="number" id="hw1" value="3" step="0.5" style="width:70px;">
+            </div>
+            <div class="slider-group">
+                <label>w&#8322; (Kamar):</label>
+                <input type="number" id="hw2" value="50" step="5" style="width:70px;">
+            </div>
+            <div class="slider-group">
+                <label>b (Bias):</label>
+                <input type="number" id="hb" value="50" step="10" style="width:70px;">
+            </div>
+            <button id="btnCalcHouse">Hitung Prediksi</button>
+            <button id="btnBestWeights" class="secondary">Find Best Weights</button>
+        </div>
+        <div id="statusHouse" class="status-bar"></div>
+    </div>
+
+    <!-- ============ SECTION 6 ============ -->
+    <div class="section">
+        <h2>6. Hubungan dengan Neural Network</h2>
+        <p>Sebuah <strong>neuron tunggal</strong> dengan banyak input sebenarnya <em>adalah</em> regresi linier multivariat ditambah fungsi aktivasi!</p>
+
+        <canvas id="canvasNeuron" width="750" height="320"></canvas>
+
+        <div class="info-box">
+            <strong>Neuron = Regresi Multivariat + Aktivasi</strong><br>
+            Setiap neuron menghitung: output = aktivasi(w&#8321;x&#8321; + w&#8322;x&#8322; + ... + w&#8345;x&#8345; + b)<br><br>
+            Tanpa fungsi aktivasi, neuron hanyalah regresi linier biasa. Fungsi aktivasi (seperti ReLU, Sigmoid) menambahkan <strong>non-linearitas</strong> sehingga jaringan bisa memodelkan hubungan yang kompleks.
+        </div>
+
+        <p style="margin-top:15px;">Memahami regresi multivariat adalah <strong>langkah fundamental</strong> sebelum mempelajari neural network. Tapi pertanyaan besarnya: bagaimana kita <em>menemukan</em> bobot terbaik secara otomatis?</p>
+        <p>Jawabannya ada di <strong>Bab 5: Gradient Descent</strong> &mdash; algoritma optimasi yang menjadi jantung dari semua pelatihan model machine learning dan deep learning.</p>
+    </div>
+
+    <!-- ============ REFERENCES ============ -->
+    <div class="references">
+        <h2>Referensi</h2>
+        <ol>
+            <li>C. M. Bishop, <em>Pattern Recognition and Machine Learning</em>. Springer, 2006, Ch. 3.</li>
+            <li>T. Hastie, R. Tibshirani, J. Friedman, <em>The Elements of Statistical Learning</em>. Springer, 2009.</li>
+            <li>I. Goodfellow et al., <em>Deep Learning</em>. MIT Press, 2016, Ch. 5.</li>
+        </ol>
+    </div>
+
+    <!-- ============ BOTTOM NAV ============ -->
+    <div class="next-page" style="display:flex;justify-content:center;gap:20px;margin:40px 0;">
+        <a href="2-linear-equation.html">&#8592; Persamaan Garis Lurus</a>
+        <a href="4-logistic-regression.html">Regresi Logistik &#8594;</a>
+    </div>
+
+</div>
+
+<footer><p>AI Simulator &mdash; Tazkia University College of Islamic Economics &mdash; 2026</p></footer>
+
+<script>
+// ======================================================
+// SECTION 2: 3D Multivariate Visualization
+// ======================================================
+(function(){
+    const canvas = document.getElementById('canvas3D');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    const slW1 = document.getElementById('sliderW1');
+    const slW2 = document.getElementById('sliderW2');
+    const slB = document.getElementById('sliderB');
+    const vW1 = document.getElementById('valW1');
+    const vW2 = document.getElementById('valW2');
+    const vB = document.getElementById('valB');
+    const eqDisp = document.getElementById('eqDisplay');
+    const statusEl = document.getElementById('status3D');
+
+    // Generate random 3D data points
+    const dataPoints = [];
+    const trueW1 = 1.2, trueW2 = 0.8, trueB = 0.5;
+    for(let i = 0; i < 25; i++){
+        const x1 = Math.random()*4 - 1;
+        const x2 = Math.random()*4 - 1;
+        const y = trueW1*x1 + trueW2*x2 + trueB + (Math.random()-0.5)*1.2;
+        dataPoints.push({x1, x2, y});
+    }
+
+    // Isometric projection
+    function project(x1, x2, y){
+        const scale = 55;
+        const px = W/2 + (x1 - x2)*0.866*scale;
+        const py = H/2 - y*scale*0.7 + (x1 + x2)*0.5*scale*0.5;
+        return {px, py};
+    }
+
+    let animating = false;
+    let animProgress = 0;
+    let animStartW1, animStartW2, animStartB;
+
+    function getW1(){ return parseFloat(slW1.value); }
+    function getW2(){ return parseFloat(slW2.value); }
+    function getB(){ return parseFloat(slB.value); }
+
+    function calcMSE(w1, w2, b){
+        let sum = 0;
+        dataPoints.forEach(p => {
+            const pred = w1*p.x1 + w2*p.x2 + b;
+            sum += (p.y - pred)**2;
+        });
+        return sum / dataPoints.length;
+    }
+
+    function draw(){
+        ctx.clearRect(0, 0, W, H);
+
+        const w1 = getW1(), w2 = getW2(), b = getB();
+
+        // Draw axes
+        ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+        ctx.lineWidth = 1;
+        const origin = project(0, 0, 0);
+        const axX1 = project(4, 0, 0);
+        const axX2 = project(0, 4, 0);
+        const axY = project(0, 0, 4);
+
+        ctx.beginPath(); ctx.moveTo(origin.px, origin.py); ctx.lineTo(axX1.px, axX1.py); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(origin.px, origin.py); ctx.lineTo(axX2.px, axX2.py); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(origin.px, origin.py); ctx.lineTo(axY.px, axY.py); ctx.stroke();
+
+        ctx.fillStyle = '#333';
+        ctx.font = '13px Segoe UI';
+        ctx.fillText('x\u2081', axX1.px + 5, axX1.py);
+        ctx.fillText('x\u2082', axX2.px + 5, axX2.py);
+        ctx.fillText('y', axY.px - 15, axY.py - 5);
+
+        // Draw plane (grid)
+        const gridN = 8;
+        for(let i = 0; i <= gridN; i++){
+            for(let j = 0; j <= gridN; j++){
+                const gx1 = (i/gridN)*4 - 1;
+                const gx2 = (j/gridN)*4 - 1;
+                const gy = w1*gx1 + w2*gx2 + b;
+                const clampY = Math.max(-3, Math.min(5, gy));
+                const t = (clampY + 3) / 8;
+                const r = Math.round(50 + t * 205);
+                const bl = Math.round(205 - t * 155);
+                const g = Math.round(50 + (1-Math.abs(t-0.5)*2)*100);
+
+                if(j < gridN){
+                    const nx1 = gx1, nx2 = ((j+1)/gridN)*4 - 1;
+                    const ny = w1*nx1 + w2*nx2 + b;
+                    const p1 = project(gx1, gx2, clampY);
+                    const p2 = project(nx1, nx2, Math.max(-3, Math.min(5, ny)));
+                    ctx.strokeStyle = `rgba(${r},${g},${bl},0.3)`;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py); ctx.stroke();
+                }
+                if(i < gridN){
+                    const nx1 = ((i+1)/gridN)*4 - 1, nx2 = gx2;
+                    const ny = w1*nx1 + w2*nx2 + b;
+                    const p1 = project(gx1, gx2, clampY);
+                    const p2 = project(nx1, nx2, Math.max(-3, Math.min(5, ny)));
+                    ctx.strokeStyle = `rgba(${r},${g},${bl},0.3)`;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py); ctx.stroke();
+                }
+            }
+        }
+
+        // Draw residuals and data points
+        dataPoints.forEach(p => {
+            const pred = w1*p.x1 + w2*p.x2 + b;
+            const ptProj = project(p.x1, p.x2, p.y);
+            const planeProj = project(p.x1, p.x2, pred);
+
+            // Residual line
+            ctx.strokeStyle = 'rgba(255,82,82,0.4)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3,3]);
+            ctx.beginPath(); ctx.moveTo(ptProj.px, ptProj.py); ctx.lineTo(planeProj.px, planeProj.py); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Data point
+            ctx.beginPath();
+            ctx.arc(ptProj.px, ptProj.py, 5, 0, Math.PI*2);
+            ctx.fillStyle = '#00695c';
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        });
+
+        // Update display
+        vW1.textContent = w1.toFixed(2);
+        vW2.textContent = w2.toFixed(2);
+        vB.textContent = b.toFixed(2);
+        eqDisp.innerHTML = `y = ${w1.toFixed(2)} &middot; x&#8321; + ${w2.toFixed(2)} &middot; x&#8322; + ${b.toFixed(2)}`;
+
+        const mse = calcMSE(w1, w2, b);
+        statusEl.textContent = `MSE = ${mse.toFixed(4)}`;
+    }
+
+    function animateAutoFit(){
+        if(!animating) return;
+        animProgress += 0.015;
+        if(animProgress >= 1){
+            animProgress = 1;
+            animating = false;
+        }
+        const ease = 1 - Math.pow(1 - animProgress, 3);
+        slW1.value = animStartW1 + (trueW1 - animStartW1)*ease;
+        slW2.value = animStartW2 + (trueW2 - animStartW2)*ease;
+        slB.value = animStartB + (trueB - animStartB)*ease;
+        draw();
+        if(animating) requestAnimationFrame(animateAutoFit);
+    }
+
+    document.getElementById('btnAutoFit').addEventListener('click', function(){
+        animStartW1 = getW1(); animStartW2 = getW2(); animStartB = getB();
+        animProgress = 0;
+        animating = true;
+        requestAnimationFrame(animateAutoFit);
+    });
+
+    document.getElementById('btnReset3D').addEventListener('click', function(){
+        animating = false;
+        slW1.value = 0.5; slW2.value = 0.5; slB.value = 0;
+        draw();
+    });
+
+    slW1.addEventListener('input', draw);
+    slW2.addEventListener('input', draw);
+    slB.addEventListener('input', draw);
+
+    draw();
+})();
+
+// ======================================================
+// SECTION 3: Matrix Multiplication Animation
+// ======================================================
+(function(){
+    const canvas = document.getElementById('canvasMatrix');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const statusEl = document.getElementById('statusMatrix');
+
+    const X = [
+        [2, 3],
+        [4, 1],
+        [1, 5],
+        [3, 2],
+        [5, 4]
+    ];
+    const Wvec = [1.5, 0.8];
+    const bias = 0.5;
+    const results = X.map(row => (row[0]*Wvec[0] + row[1]*Wvec[1] + bias));
+
+    let currentRow = -1;
+    let highlightAnim = 0;
+    let autoPlaying = false;
+    let autoTimer = null;
+
+    function drawMatrix(){
+        ctx.clearRect(0, 0, W, H);
+        const rows = X.length, cols = X[0].length;
+
+        const cellW = 55, cellH = 38;
+        const matX_x = 40, matX_y = 60;
+        const matW_x = 320, matW_y = 80;
+        const matY_x = 550, matY_y = 60;
+
+        // Title
+        ctx.fillStyle = '#333';
+        ctx.font = 'bold 14px Segoe UI';
+        ctx.fillText('Matriks X (5\u00d72)', matX_x, 35);
+        ctx.fillText('Vektor W', matW_x, 55);
+        ctx.fillText('Hasil \u0176', matY_x, 35);
+
+        // Draw matrix X
+        for(let r = 0; r < rows; r++){
+            for(let c = 0; c < cols; c++){
+                const x = matX_x + c*cellW;
+                const y = matX_y + r*cellH;
+                let bg = '#fff';
+                if(r === currentRow){
+                    const pulse = 0.5 + 0.5*Math.sin(highlightAnim);
+                    bg = `rgba(0, 105, 92, ${0.15 + pulse*0.2})`;
+                }
+                ctx.fillStyle = bg;
+                ctx.fillRect(x, y, cellW-2, cellH-2);
+                ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+                ctx.strokeRect(x, y, cellW-2, cellH-2);
+                ctx.fillStyle = r === currentRow ? '#00695c' : '#555';
+                ctx.font = r === currentRow ? 'bold 14px Courier New' : '14px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText(X[r][c].toString(), x + cellW/2 - 1, y + cellH/2 + 5);
+            }
+        }
+
+        // Brackets for X
+        ctx.strokeStyle = '#00695c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(matX_x - 5, matX_y - 3);
+        ctx.lineTo(matX_x - 12, matX_y - 3);
+        ctx.lineTo(matX_x - 12, matX_y + rows*cellH + 1);
+        ctx.lineTo(matX_x - 5, matX_y + rows*cellH + 1);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(matX_x + cols*cellW - 3, matX_y - 3);
+        ctx.lineTo(matX_x + cols*cellW + 5, matX_y - 3);
+        ctx.lineTo(matX_x + cols*cellW + 5, matX_y + rows*cellH + 1);
+        ctx.lineTo(matX_x + cols*cellW - 3, matX_y + rows*cellH + 1);
+        ctx.stroke();
+
+        // Dot symbol
+        ctx.fillStyle = '#333';
+        ctx.font = 'bold 22px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('\u00b7', matW_x - 25, matX_y + rows*cellH/2 + 5);
+
+        // Draw weight vector
+        for(let c = 0; c < cols; c++){
+            const x = matW_x;
+            const y = matW_y + c*cellH;
+            let bg = '#fff';
+            if(currentRow >= 0){
+                const pulse = 0.5 + 0.5*Math.sin(highlightAnim);
+                bg = `rgba(0, 137, 123, ${0.15 + pulse*0.2})`;
+            }
+            ctx.fillStyle = bg;
+            ctx.fillRect(x, y, cellW-2, cellH-2);
+            ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+            ctx.strokeRect(x, y, cellW-2, cellH-2);
+            ctx.fillStyle = currentRow >= 0 ? '#00897b' : '#555';
+            ctx.font = currentRow >= 0 ? 'bold 14px Courier New' : '14px Courier New';
+            ctx.textAlign = 'center';
+            ctx.fillText(Wvec[c].toFixed(1), x + cellW/2 - 1, y + cellH/2 + 5);
+        }
+
+        // + bias text
+        ctx.fillStyle = '#666';
+        ctx.font = '13px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText(`+ b(${bias})`, matW_x + cellW/2, matW_y + cols*cellH + 20);
+
+        // = symbol
+        ctx.fillStyle = '#333';
+        ctx.font = 'bold 22px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('=', matY_x - 35, matX_y + rows*cellH/2 + 5);
+
+        // Draw result vector
+        for(let r = 0; r < rows; r++){
+            const x = matY_x;
+            const y = matY_y + r*cellH;
+            let bg = '#fff';
+            let showVal = r <= currentRow;
+            if(r === currentRow){
+                bg = 'rgba(0, 105, 92, 0.2)';
+            }
+            ctx.fillStyle = bg;
+            ctx.fillRect(x, y, 80, cellH-2);
+            ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+            ctx.strokeRect(x, y, 80, cellH-2);
+            ctx.textAlign = 'center';
+            if(showVal){
+                ctx.fillStyle = '#00695c';
+                ctx.font = 'bold 14px Courier New';
+                ctx.fillText(results[r].toFixed(2), x + 40, y + cellH/2 + 5);
+            } else {
+                ctx.fillStyle = '#ccc';
+                ctx.font = '14px Courier New';
+                ctx.fillText('?', x + 40, y + cellH/2 + 5);
+            }
+        }
+
+        // Show calculation for current row
+        if(currentRow >= 0 && currentRow < rows){
+            const row = X[currentRow];
+            const calcStr = `${row[0]} \u00d7 ${Wvec[0]} + ${row[1]} \u00d7 ${Wvec[1]} + ${bias} = ${results[currentRow].toFixed(2)}`;
+            ctx.fillStyle = '#00695c';
+            ctx.font = 'bold 15px Courier New';
+            ctx.textAlign = 'center';
+            ctx.fillText(calcStr, W/2, H - 30);
+
+            // Arrow pointing to current computation
+            const arrowY = matY_y + currentRow*cellH + cellH/2;
+            ctx.strokeStyle = '#00695c';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(matY_x + 85, arrowY);
+            ctx.lineTo(matY_x + 105, arrowY);
+            ctx.moveTo(matY_x + 100, arrowY - 5);
+            ctx.lineTo(matY_x + 105, arrowY);
+            ctx.lineTo(matY_x + 100, arrowY + 5);
+            ctx.stroke();
+
+            ctx.fillStyle = '#00695c';
+            ctx.font = '12px Segoe UI';
+            ctx.textAlign = 'left';
+            ctx.fillText('\u2190 baris ' + (currentRow+1), matY_x + 110, arrowY + 4);
+        }
+
+        ctx.lineWidth = 1;
+    }
+
+    let rafId = null;
+    function animate(){
+        highlightAnim += 0.08;
+        drawMatrix();
+        rafId = requestAnimationFrame(animate);
+    }
+
+    document.getElementById('btnStepMatrix').addEventListener('click', function(){
+        if(currentRow < X.length - 1){
+            currentRow++;
+            statusEl.textContent = `Baris ${currentRow+1}: menghitung dot product + bias`;
+        } else {
+            statusEl.textContent = 'Semua baris sudah dihitung! Tekan Reset untuk mengulang.';
+        }
+    });
+
+    document.getElementById('btnPlayMatrix').addEventListener('click', function(){
+        if(autoPlaying){
+            clearInterval(autoTimer);
+            autoPlaying = false;
+            this.textContent = 'Putar Otomatis';
+            return;
+        }
+        autoPlaying = true;
+        this.textContent = 'Berhenti';
+        currentRow = -1;
+        autoTimer = setInterval(function(){
+            if(currentRow < X.length - 1){
+                currentRow++;
+                statusEl.textContent = `Baris ${currentRow+1}: menghitung dot product + bias`;
+            } else {
+                clearInterval(autoTimer);
+                autoPlaying = false;
+                document.getElementById('btnPlayMatrix').textContent = 'Putar Otomatis';
+                statusEl.textContent = 'Selesai! Semua prediksi telah dihitung.';
+            }
+        }, 1200);
+    });
+
+    document.getElementById('btnResetMatrix').addEventListener('click', function(){
+        clearInterval(autoTimer);
+        autoPlaying = false;
+        document.getElementById('btnPlayMatrix').textContent = 'Putar Otomatis';
+        currentRow = -1;
+        statusEl.textContent = 'Tekan "Langkah Berikutnya" untuk melihat perkalian baris demi baris';
+    });
+
+    animate();
+})();
+
+// ======================================================
+// SECTION 4: MSE Visualization
+// ======================================================
+(function(){
+    const canvas = document.getElementById('canvasMSE');
+    const ctx = canvas.getContext('2d');
+    const CW = canvas.width, CH = canvas.height;
+    const statusEl = document.getElementById('statusMSE');
+
+    const slW1 = document.getElementById('mseW1');
+    const slW2 = document.getElementById('mseW2');
+    const vW1 = document.getElementById('mseValW1');
+    const vW2 = document.getElementById('mseValW2');
+
+    // Small dataset (x1, x2, y_actual)
+    const data = [
+        {x1: 1, x2: 2, y: 4.0},
+        {x1: 2, x2: 1, y: 3.8},
+        {x1: 3, x2: 3, y: 7.5},
+        {x1: 2, x2: 4, y: 6.2},
+        {x1: 4, x2: 2, y: 7.0},
+        {x1: 1, x2: 5, y: 5.8},
+        {x1: 5, x2: 1, y: 8.2},
+        {x1: 3, x2: 4, y: 8.0}
+    ];
+
+    function draw(){
+        ctx.clearRect(0, 0, CW, CH);
+
+        const w1 = parseFloat(slW1.value);
+        const w2 = parseFloat(slW2.value);
+        vW1.textContent = w1.toFixed(1);
+        vW2.textContent = w2.toFixed(1);
+
+        const predictions = data.map(d => w1*d.x1 + w2*d.x2);
+        const errors = data.map((d,i) => d.y - predictions[i]);
+        const sqErrors = errors.map(e => e*e);
+        const mse = sqErrors.reduce((a,b)=>a+b, 0) / sqErrors.length;
+
+        statusEl.textContent = `MSE = ${mse.toFixed(4)} | w\u2081=${w1.toFixed(1)}, w\u2082=${w2.toFixed(1)}`;
+
+        // Draw bar chart of squared errors
+        const margin = {top: 50, right: 30, bottom: 50, left: 60};
+        const plotW = CW - margin.left - margin.right;
+        const plotH = CH - margin.top - margin.bottom;
+
+        const maxSqErr = Math.max(...sqErrors, mse, 1);
+        const barW = plotW / data.length * 0.7;
+        const gap = plotW / data.length;
+
+        // Title
+        ctx.fillStyle = '#333';
+        ctx.font = 'bold 14px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('Error\u00b2 per Sampel', CW/2, 25);
+
+        // Y axis
+        ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(margin.left, margin.top);
+        ctx.lineTo(margin.left, margin.top + plotH);
+        ctx.lineTo(margin.left + plotW, margin.top + plotH);
+        ctx.stroke();
+
+        // Y grid lines
+        const yTicks = 5;
+        for(let i = 0; i <= yTicks; i++){
+            const val = (maxSqErr * i / yTicks);
+            const yy = margin.top + plotH - (val / maxSqErr) * plotH;
+            ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+            ctx.beginPath(); ctx.moveTo(margin.left, yy); ctx.lineTo(margin.left + plotW, yy); ctx.stroke();
+            ctx.fillStyle = '#999';
+            ctx.font = '11px Courier New';
+            ctx.textAlign = 'right';
+            ctx.fillText(val.toFixed(1), margin.left - 8, yy + 4);
+        }
+
+        // Bars
+        for(let i = 0; i < data.length; i++){
+            const barH = (sqErrors[i] / maxSqErr) * plotH;
+            const x = margin.left + i * gap + (gap - barW)/2;
+            const y = margin.top + plotH - barH;
+
+            const t = sqErrors[i] / maxSqErr;
+            const r = Math.round(0 + t*220);
+            const g = Math.round(150 - t*100);
+            const b = Math.round(136 - t*80);
+            ctx.fillStyle = `rgb(${r},${g},${b})`;
+            ctx.fillRect(x, y, barW, barH);
+
+            // Error value on top
+            ctx.fillStyle = '#333';
+            ctx.font = '11px Courier New';
+            ctx.textAlign = 'center';
+            ctx.fillText(sqErrors[i].toFixed(2), x + barW/2, y - 6);
+
+            // Sample label
+            ctx.fillStyle = '#999';
+            ctx.font = '11px Segoe UI';
+            ctx.fillText('#' + (i+1), x + barW/2, margin.top + plotH + 18);
+        }
+
+        // MSE line
+        const mseY = margin.top + plotH - (mse / maxSqErr) * plotH;
+        ctx.strokeStyle = '#d32f2f';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(margin.left, mseY);
+        ctx.lineTo(margin.left + plotW, mseY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#d32f2f';
+        ctx.font = 'bold 12px Segoe UI';
+        ctx.textAlign = 'left';
+        ctx.fillText(`MSE = ${mse.toFixed(3)}`, margin.left + plotW + 2, mseY + 4);
+    }
+
+    slW1.addEventListener('input', draw);
+    slW2.addEventListener('input', draw);
+    draw();
+})();
+
+// ======================================================
+// SECTION 5: House Price Prediction
+// ======================================================
+(function(){
+    const houses = [
+        {luas: 60,  kamar: 2, harga: 350},
+        {luas: 80,  kamar: 3, harga: 500},
+        {luas: 100, kamar: 3, harga: 600},
+        {luas: 120, kamar: 4, harga: 750},
+        {luas: 150, kamar: 5, harga: 950},
+        {luas: 200, kamar: 5, harga: 1200}
+    ];
+
+    const tableBody = document.getElementById('houseTable');
+    const mseCell = document.getElementById('houseMSE');
+    const statusEl = document.getElementById('statusHouse');
+
+    function calcAndRender(){
+        const w1 = parseFloat(document.getElementById('hw1').value);
+        const w2 = parseFloat(document.getElementById('hw2').value);
+        const b = parseFloat(document.getElementById('hb').value);
+
+        let html = '';
+        let totalSqErr = 0;
+        houses.forEach((h, i) => {
+            const pred = w1 * h.luas + w2 * h.kamar + b;
+            const err2 = (h.harga - pred) ** 2;
+            totalSqErr += err2;
+            html += `<tr>
+                <td>${i+1}</td>
+                <td>${h.luas}</td>
+                <td>${h.kamar}</td>
+                <td>${h.harga}</td>
+                <td style="color:#00695c;font-weight:600;">${pred.toFixed(1)}</td>
+                <td style="color:${err2 > 5000 ? '#d32f2f' : '#666'};">${err2.toFixed(1)}</td>
+            </tr>`;
+        });
+        tableBody.innerHTML = html;
+        const mse = totalSqErr / houses.length;
+        mseCell.textContent = mse.toFixed(2);
+        return mse;
+    }
+
+    document.getElementById('btnCalcHouse').addEventListener('click', function(){
+        const mse = calcAndRender();
+        statusEl.textContent = `Prediksi dihitung. MSE = ${mse.toFixed(2)}`;
+    });
+
+    document.getElementById('btnBestWeights').addEventListener('click', function(){
+        // Simple gradient descent to find best weights
+        let w1 = 0, w2 = 0, b2 = 0;
+        const lr = 0.000001;
+        const lrB = 0.001;
+
+        for(let iter = 0; iter < 50000; iter++){
+            let dw1 = 0, dw2 = 0, db = 0;
+            houses.forEach(h => {
+                const pred = w1*h.luas + w2*h.kamar + b2;
+                const err = pred - h.harga;
+                dw1 += err * h.luas;
+                dw2 += err * h.kamar;
+                db += err;
+            });
+            const n = houses.length;
+            w1 -= lr * (2/n) * dw1;
+            w2 -= lrB * (2/n) * dw2;
+            b2 -= lrB * (2/n) * db;
+        }
+
+        document.getElementById('hw1').value = w1.toFixed(2);
+        document.getElementById('hw2').value = w2.toFixed(2);
+        document.getElementById('hb').value = b2.toFixed(2);
+
+        const mse = calcAndRender();
+        statusEl.textContent = `Bobot optimal ditemukan! w\u2081=${w1.toFixed(2)}, w\u2082=${w2.toFixed(2)}, b=${b2.toFixed(2)}, MSE=${mse.toFixed(2)}`;
+    });
+
+    calcAndRender();
+})();
+
+// ======================================================
+// SECTION 6: Neuron Diagram Animation
+// ======================================================
+(function(){
+    const canvas = document.getElementById('canvasNeuron');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    const inputs = ['x\u2081', 'x\u2082', 'x\u2083', 'x\u2084'];
+    const weights = ['w\u2081', 'w\u2082', 'w\u2083', 'w\u2084'];
+    let time = 0;
+
+    function draw(){
+        ctx.clearRect(0, 0, W, H);
+        time += 0.03;
+
+        const inputX = 80;
+        const sumX = 340;
+        const actX = 510;
+        const outX = 670;
+        const centerY = H / 2;
+
+        // Input nodes
+        const inputSpacing = 60;
+        const startY = centerY - (inputs.length - 1) * inputSpacing / 2;
+
+        inputs.forEach((inp, i) => {
+            const y = startY + i * inputSpacing;
+
+            // Connection line with animated pulse
+            const pulse = Math.sin(time + i * 0.8);
+            const alpha = 0.3 + 0.2 * pulse;
+            ctx.strokeStyle = `rgba(0, 105, 92, ${alpha})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(inputX + 22, y);
+            ctx.lineTo(sumX - 30, centerY);
+            ctx.stroke();
+
+            // Weight label on connection
+            const mx = (inputX + 22 + sumX - 30) / 2 - 10;
+            const my = (y + centerY) / 2 - 8;
+            ctx.fillStyle = '#00897b';
+            ctx.font = 'italic 12px Courier New';
+            ctx.textAlign = 'center';
+            ctx.fillText(weights[i], mx, my);
+
+            // Animated dot traveling along the line
+            const dotT = ((time * 0.3 + i * 0.25) % 1);
+            const dx = inputX + 22 + (sumX - 30 - inputX - 22) * dotT;
+            const dy = y + (centerY - y) * dotT;
+            ctx.beginPath();
+            ctx.arc(dx, dy, 3, 0, Math.PI * 2);
+            ctx.fillStyle = '#00695c';
+            ctx.fill();
+
+            // Input circle
+            ctx.beginPath();
+            ctx.arc(inputX, y, 22, 0, Math.PI * 2);
+            ctx.fillStyle = '#e0f2f1';
+            ctx.fill();
+            ctx.strokeStyle = '#00695c';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#00695c';
+            ctx.font = 'bold 14px Courier New';
+            ctx.textAlign = 'center';
+            ctx.fillText(inp, inputX, y + 5);
+        });
+
+        // Summation node (big circle)
+        ctx.beginPath();
+        ctx.arc(sumX, centerY, 32, 0, Math.PI * 2);
+        const sumGrad = ctx.createRadialGradient(sumX, centerY, 0, sumX, centerY, 32);
+        sumGrad.addColorStop(0, '#e0f7fa');
+        sumGrad.addColorStop(1, '#b2dfdb');
+        ctx.fillStyle = sumGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#00695c';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#00695c';
+        ctx.font = 'bold 15px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('\u03A3 + b', sumX, centerY + 5);
+
+        // Label below summation
+        ctx.fillStyle = '#999';
+        ctx.font = '11px Segoe UI';
+        ctx.fillText('Dot Product + Bias', sumX, centerY + 50);
+
+        // Arrow from sum to activation
+        ctx.strokeStyle = '#00897b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sumX + 34, centerY);
+        ctx.lineTo(actX - 34, centerY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(actX - 39, centerY - 5);
+        ctx.lineTo(actX - 34, centerY);
+        ctx.lineTo(actX - 39, centerY + 5);
+        ctx.stroke();
+
+        // Activation function node
+        ctx.beginPath();
+        ctx.arc(actX, centerY, 32, 0, Math.PI * 2);
+        const actGrad = ctx.createRadialGradient(actX, centerY, 0, actX, centerY, 32);
+        actGrad.addColorStop(0, '#fff3e0');
+        actGrad.addColorStop(1, '#ffe0b2');
+        ctx.fillStyle = actGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#e65100';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Draw mini sigmoid curve inside
+        ctx.strokeStyle = '#e65100';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for(let t2 = -1; t2 <= 1; t2 += 0.05){
+            const sx = actX + t2 * 18;
+            const sy = centerY - (1 / (1 + Math.exp(-t2 * 4)) - 0.5) * 30;
+            if(t2 === -1) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#999';
+        ctx.font = '11px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('Fungsi Aktivasi', actX, centerY + 50);
+
+        // Arrow from activation to output
+        ctx.strokeStyle = '#00897b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(actX + 34, centerY);
+        ctx.lineTo(outX - 24, centerY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(outX - 29, centerY - 5);
+        ctx.lineTo(outX - 24, centerY);
+        ctx.lineTo(outX - 29, centerY + 5);
+        ctx.stroke();
+
+        // Output node
+        ctx.beginPath();
+        ctx.arc(outX, centerY, 22, 0, Math.PI * 2);
+        ctx.fillStyle = '#e8f5e9';
+        ctx.fill();
+        ctx.strokeStyle = '#2e7d32';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#2e7d32';
+        ctx.font = 'bold 14px Courier New';
+        ctx.textAlign = 'center';
+        ctx.fillText('y', outX, centerY + 5);
+
+        ctx.fillStyle = '#999';
+        ctx.font = '11px Segoe UI';
+        ctx.fillText('Output', outX, centerY + 50);
+
+        // Title
+        ctx.fillStyle = '#333';
+        ctx.font = 'bold 14px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('Satu Neuron = Regresi Multivariat + Fungsi Aktivasi', W/2, 25);
+
+        requestAnimationFrame(draw);
+    }
+
+    draw();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6. Data Preprocessing - AI Simulator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f5f7fa;
+            color: #333333;
+            min-height: 100vh;
+        }
+        nav {
+            background: rgba(255,255,255,0.97);
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        nav a {
+            color: #666;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+        nav a:hover { color: #3949ab; }
+        nav .brand { color: #222; font-weight: bold; font-size: 1.1em; }
+        .nav-links { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+        .nav-links .active { color: #3949ab; font-weight: 600; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        h1 {
+            text-align: center;
+            font-size: 2.2em;
+            margin: 30px 0 10px;
+            background: linear-gradient(135deg, #283593, #3949ab);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-desc {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.05em;
+        }
+        .section {
+            background: rgba(255,255,255,0.95);
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .section h2 {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            color: #283593;
+        }
+        .section h3 {
+            font-size: 1.1em;
+            margin: 15px 0 10px;
+            color: #3949ab;
+        }
+        .section p, .section li {
+            color: #666;
+            line-height: 1.7;
+            font-size: 0.95em;
+        }
+        .section ul, .section ol { padding-left: 20px; }
+        .section li { margin-bottom: 5px; }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 12px;
+            background: rgba(240,242,248,0.95);
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+            align-items: center;
+        }
+        .controls label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        input[type="range"] {
+            width: 200px;
+            accent-color: #3949ab;
+        }
+        button {
+            background: linear-gradient(135deg, #283593, #3949ab);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(40, 53, 147, 0.3);
+        }
+        button.secondary {
+            background: linear-gradient(135deg, #5c6bc0, #7986cb);
+        }
+        button.secondary:hover {
+            box-shadow: 0 4px 15px rgba(92, 107, 192, 0.3);
+        }
+        button.danger {
+            background: linear-gradient(135deg, #c62828, #e53935);
+        }
+        button.danger:hover {
+            box-shadow: 0 4px 15px rgba(198, 40, 40, 0.3);
+        }
+        .info-box {
+            background: rgba(40, 53, 147, 0.08);
+            border-left: 3px solid #283593;
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+            font-size: 0.9em;
+            color: #1a237e;
+            line-height: 1.6;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .nav-links { gap: 10px; }
+        }
+        .status-bar {
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9em;
+            color: #3949ab;
+            min-height: 40px;
+        }
+        .formula {
+            background: rgba(240,242,248,0.8);
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            color: #283593;
+            text-align: center;
+            margin: 10px 0;
+            font-size: 1.05em;
+        }
+        .next-page {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 40px 0;
+        }
+        .next-page a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #3949ab;
+            text-decoration: none;
+            font-size: 1.05em;
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.9);
+            border: 1px solid rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+        .next-page a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(40, 53, 147, 0.15);
+        }
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-size: 0.85em;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            margin-top: 40px;
+        }
+        /* Data table styling */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.9em;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #ddd;
+            padding: 10px 14px;
+            text-align: center;
+        }
+        .data-table th {
+            background: linear-gradient(135deg, #283593, #3949ab);
+            color: #fff;
+            font-weight: 600;
+        }
+        .data-table td { color: #555; }
+        .data-table tr:nth-child(even) { background: #f8f9fc; }
+        .data-table .missing {
+            background: #fff3e0;
+            color: #e65100;
+            font-weight: bold;
+        }
+        .data-table .filled-mean {
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-weight: bold;
+            transition: all 0.5s;
+        }
+        .data-table .filled-median {
+            background: #e3f2fd;
+            color: #1565c0;
+            font-weight: bold;
+            transition: all 0.5s;
+        }
+        .data-table .deleted {
+            background: #ffebee;
+            color: #c62828;
+            text-decoration: line-through;
+            opacity: 0.5;
+            transition: all 0.5s;
+        }
+        .ref-list { list-style: none; padding: 0; }
+        .ref-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="brand">AI Simulator</a>
+    <div class="nav-links">
+        <a href="1-data-ml.html">1. Data</a>
+        <a href="2-linear-equation.html">2. Linear</a>
+        <a href="3-multivariate-regression.html">3. Multi-Reg</a>
+        <a href="4-logistic-regression.html">4. Logistik</a>
+        <a href="5-gradient-descent.html">5. Gradient</a>
+        <a href="6-preprocessing.html" class="active">6. Preproc</a>
+        <a href="7-neural-network.html">7. NN</a>
+        <a href="8-rnn.html">8. RNN</a>
+        <a href="9-autoencoder.html">9. AE</a>
+        <a href="10-transformer.html">10. Transformer</a>
+        <a href="11-bert.html">11. BERT</a>
+        <a href="12-gpt.html">12. GPT</a>
+        <a href="13-llm-pipeline.html">13. LLM</a>
+        <a href="references.html">Ref</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Bab 6: Data Preprocessing</h1>
+    <p class="page-desc">Menyiapkan data mentah menjadi data berkualitas tinggi untuk pelatihan model AI</p>
+
+    <!-- Section 1: Mengapa Preprocessing Penting -->
+    <div class="section">
+        <h2>1. Mengapa Preprocessing Penting?</h2>
+        <p><strong>"Garbage in, garbage out"</strong> &mdash; kualitas data menentukan kualitas model. Tidak peduli seberapa canggih algoritma Anda, jika datanya buruk, hasilnya pasti mengecewakan.</p>
+        <ul>
+            <li>Raw data biasanya <strong>kotor</strong>, tidak lengkap, dan tidak konsisten</li>
+            <li>Preprocessing adalah langkah <strong>krusial</strong> sebelum training model</li>
+            <li>Tanpa preprocessing yang benar, model tidak akan belajar dengan baik</li>
+            <li>Data yang bersih dan terstruktur = model yang akurat dan andal</li>
+        </ul>
+        <div class="info-box">
+            Preprocessing mencakup: penanganan missing values, feature scaling, encoding kategorikal, dan pembagian data train/test. Klik tombol di bawah untuk melihat transformasi data kotor menjadi data bersih!
+        </div>
+        <div class="controls">
+            <button onclick="startMessyCleanAnimation()">Lihat Transformasi Data</button>
+            <button class="secondary" onclick="resetMessyClean()">Reset</button>
+        </div>
+        <canvas id="canvasMessyClean" width="800" height="350"></canvas>
+        <div class="status-bar" id="statusMessyClean">Klik "Lihat Transformasi Data" untuk melihat animasi</div>
+    </div>
+
+    <!-- Section 2: Handling Missing Values -->
+    <div class="section">
+        <h2>2. Handling Missing Values</h2>
+        <p>Beberapa data seringkali hilang atau kosong (NaN). Ini bisa terjadi karena kesalahan input, sensor rusak, atau responden yang tidak mengisi survei.</p>
+        <h3>Strategi Penanganan:</h3>
+        <ol>
+            <li><strong>Hapus baris</strong> &mdash; jika jumlah data yang hilang sedikit</li>
+            <li><strong>Isi dengan Mean</strong> &mdash; rata-rata dari kolom tersebut</li>
+            <li><strong>Isi dengan Median</strong> &mdash; nilai tengah dari kolom tersebut (lebih robust terhadap outlier)</li>
+        </ol>
+        <div class="info-box">
+            Tabel di bawah menunjukkan dataset dengan beberapa nilai hilang (ditandai <strong>?</strong>). Pilih strategi untuk menangani missing values dan lihat efeknya pada scatter plot.
+        </div>
+        <div class="controls">
+            <button class="danger" onclick="handleMissing('delete')">Hapus Baris</button>
+            <button onclick="handleMissing('mean')">Isi Mean</button>
+            <button class="secondary" onclick="handleMissing('median')">Isi Median</button>
+            <button onclick="resetMissing()" style="background:#78909c;">Reset</button>
+        </div>
+        <div class="grid-2">
+            <div>
+                <table class="data-table" id="missingTable">
+                    <thead>
+                        <tr><th>#</th><th>Usia</th><th>Gaji (Juta)</th><th>Skor</th></tr>
+                    </thead>
+                    <tbody id="missingTableBody"></tbody>
+                </table>
+            </div>
+            <div>
+                <canvas id="canvasMissing" width="400" height="300"></canvas>
+            </div>
+        </div>
+        <div class="status-bar" id="statusMissing">Pilih strategi untuk menangani missing values</div>
+    </div>
+
+    <!-- Section 3: Feature Scaling -->
+    <div class="section">
+        <h2>3. Feature Scaling / Normalization</h2>
+        <p>Ketika fitur memiliki skala yang sangat berbeda (misal: usia 20-60, gaji 3.000.000-50.000.000), gradient descent akan konvergen sangat lambat karena kontur loss function berbentuk elips memanjang.</p>
+        <h3>Min-Max Normalization</h3>
+        <div class="formula">x' = (x - min) / (max - min) &rarr; range [0, 1]</div>
+        <h3>Standardization (Z-score)</h3>
+        <div class="formula">x' = (x - &mu;) / &sigma; &rarr; mean = 0, std = 1</div>
+        <div class="info-box">
+            Perhatikan bagaimana data berubah setelah scaling. Kontur loss function berubah dari elips memanjang (lambat) menjadi lingkaran (cepat konvergen). Ini menjelaskan mengapa feature scaling sangat penting untuk gradient descent!
+        </div>
+        <div class="controls">
+            <button onclick="applyScaling('original')">Data Asli</button>
+            <button onclick="applyScaling('minmax')">Normalize (Min-Max)</button>
+            <button class="secondary" onclick="applyScaling('zscore')">Standardize (Z-score)</button>
+        </div>
+        <div class="grid-2">
+            <div>
+                <h3 style="text-align:center;">Scatter Plot Data</h3>
+                <canvas id="canvasScaling" width="450" height="350"></canvas>
+            </div>
+            <div>
+                <h3 style="text-align:center;">Kontur Gradient Descent</h3>
+                <canvas id="canvasContour" width="450" height="350"></canvas>
+            </div>
+        </div>
+        <div class="status-bar" id="statusScaling">Klik tombol untuk melihat efek feature scaling</div>
+    </div>
+
+    <!-- Section 4: Encoding Kategorikal -->
+    <div class="section">
+        <h2>4. Encoding Kategorikal</h2>
+        <p>Algoritma ML membutuhkan input berupa angka, namun beberapa fitur berupa kategori (misal: warna, kota, jenis kelamin). Kita perlu mengubahnya menjadi representasi numerik.</p>
+        <h3>Label Encoding</h3>
+        <p>Merah = 0, Biru = 1, Hijau = 2 &mdash; <em>Masalah: mengimplikasikan urutan (Hijau > Biru > Merah)</em></p>
+        <h3>One-Hot Encoding</h3>
+        <p>Merah = [1,0,0], Biru = [0,1,0], Hijau = [0,0,1] &mdash; <em>Tidak ada urutan tersirat!</em></p>
+        <div class="info-box">
+            Lihat animasi di bawah untuk memahami bagaimana fitur kategorikal diubah menjadi representasi numerik dengan One-Hot Encoding.
+        </div>
+        <div class="controls">
+            <button onclick="startEncodingAnimation()">Mulai Animasi Encoding</button>
+            <button class="secondary" onclick="resetEncoding()">Reset</button>
+        </div>
+        <canvas id="canvasEncoding" width="800" height="400"></canvas>
+        <div class="status-bar" id="statusEncoding">Klik "Mulai Animasi Encoding" untuk melihat transformasi</div>
+    </div>
+
+    <!-- Section 5: Train/Test Split -->
+    <div class="section">
+        <h2>5. Train/Test Split</h2>
+        <p>Mengapa perlu membagi data? Untuk menghindari <strong>overfitting</strong> dan mengevaluasi model pada data yang belum pernah dilihat (unseen data).</p>
+        <ul>
+            <li>Pembagian umum: <strong>70-80%</strong> training, <strong>20-30%</strong> testing</li>
+            <li><strong>Jangan pernah</strong> melatih model pada data test!</li>
+            <li>Data test digunakan hanya untuk evaluasi akhir</li>
+        </ul>
+        <div class="info-box">
+            Geser slider untuk mengatur rasio pembagian data. Perhatikan bagaimana titik-titik data berubah warna: <span style="color:#1565c0;font-weight:bold;">Biru = Training</span>, <span style="color:#e65100;font-weight:bold;">Oranye = Testing</span>.
+        </div>
+        <div class="controls">
+            <label>Rasio Training: <strong id="splitLabel">75%</strong></label>
+            <input type="range" id="splitSlider" min="50" max="90" value="75" oninput="updateSplit()">
+            <button onclick="animateSplit()">Animasi Split</button>
+            <button class="secondary" onclick="resetSplit()">Reset</button>
+        </div>
+        <canvas id="canvasSplit" width="800" height="350"></canvas>
+        <div class="status-bar" id="statusSplit">Geser slider dan klik "Animasi Split"</div>
+    </div>
+
+    <!-- Section 6: Pipeline Preprocessing Lengkap -->
+    <div class="section">
+        <h2>6. Pipeline Preprocessing Lengkap</h2>
+        <p>Berikut adalah urutan lengkap preprocessing data sebelum model training:</p>
+        <ol>
+            <li><strong>Load raw data</strong> &mdash; muat data mentah dari sumber</li>
+            <li><strong>Handle missing values</strong> &mdash; tangani data yang hilang</li>
+            <li><strong>Encode categorical features</strong> &mdash; ubah kategori menjadi angka</li>
+            <li><strong>Scale/normalize numerical features</strong> &mdash; samakan skala fitur</li>
+            <li><strong>Split into train/test</strong> &mdash; bagi data untuk training dan evaluasi</li>
+            <li><strong>Ready for model training!</strong> &mdash; data siap digunakan</li>
+        </ol>
+        <div class="controls">
+            <button onclick="startPipelineAnimation()">Jalankan Pipeline</button>
+            <button class="secondary" onclick="resetPipeline()">Reset</button>
+        </div>
+        <canvas id="canvasPipeline" width="800" height="350"></canvas>
+        <div class="status-bar" id="statusPipeline">Klik "Jalankan Pipeline" untuk melihat alur preprocessing</div>
+    </div>
+
+    <!-- Section 7: Hubungan dengan Chapter Selanjutnya -->
+    <div class="section">
+        <h2>7. Hubungan dengan Chapter Selanjutnya</h2>
+        <p>Preprocessing adalah fondasi yang <strong>wajib</strong> dilakukan sebelum:</p>
+        <ul>
+            <li>Melatih model <strong>Linear/Logistic Regression</strong> &mdash; scaling mempercepat konvergensi</li>
+            <li>Melatih <strong>Neural Network</strong> &mdash; normalisasi sangat krusial agar training stabil</li>
+            <li><strong>Feature engineering</strong> untuk performa model yang lebih baik</li>
+        </ul>
+        <div class="info-box">
+            <strong>Selanjutnya: Neural Network!</strong> Di chapter berikutnya, kita akan menggabungkan semua konsep yang sudah dipelajari (regresi, gradient descent, dan preprocessing) untuk membangun jaringan saraf tiruan.
+        </div>
+    </div>
+
+    <!-- References -->
+    <div class="section">
+        <h2>Referensi</h2>
+        <ol class="ref-list">
+            <li>S. Garc&iacute;a, J. Luengo, F. Herrera, <em>Data Preprocessing in Data Mining</em>. Springer, 2015.</li>
+            <li>A. Zheng, A. Casari, <em>Feature Engineering for Machine Learning</em>. O'Reilly, 2018.</li>
+            <li>I. Goodfellow et al., <em>Deep Learning</em>. MIT Press, 2016, Ch. 5.</li>
+            <li>S. Raschka, V. Mirjalili, <em>Python Machine Learning</em>. Packt, 2019, Ch. 4.</li>
+        </ol>
+    </div>
+
+    <div class="next-page" style="display:flex;justify-content:center;gap:20px;margin:40px 0;">
+        <a href="5-gradient-descent.html">&#8592; Gradient Descent</a>
+        <a href="7-neural-network.html">Neural Network &#8594;</a>
+    </div>
+</div>
+
+<footer><p>AI Simulator &mdash; Tazkia University College of Islamic Economics &mdash; 2026</p></footer>
+
+<script>
+// ============================================================
+// SECTION 1: Messy to Clean Data Animation
+// ============================================================
+(function() {
+    const canvas = document.getElementById('canvasMessyClean');
+    const ctx = canvas.getContext('2d');
+    let animating = false;
+    let progress = 0;
+    let particles = [];
+    let phase = 'messy'; // 'messy', 'transitioning', 'clean'
+
+    function rand(a, b) { return Math.random() * (b - a) + a; }
+
+    function initParticles() {
+        particles = [];
+        for (let i = 0; i < 40; i++) {
+            particles.push({
+                // messy positions
+                mx: rand(50, 750),
+                my: rand(30, 320),
+                mSize: rand(4, 18),
+                mColor: ['#e53935','#fb8c00','#43a047','#1e88e5','#8e24aa','#666'][Math.floor(Math.random()*6)],
+                isMissing: Math.random() < 0.15,
+                // clean positions (grid-like)
+                cx: 0, cy: 0, cSize: 7,
+                cColor: '#3949ab'
+            });
+        }
+        // Assign clean grid positions
+        const cols = 8, rows = 5;
+        const startX = 420, startY = 60, gapX = 45, gapY = 50;
+        particles.forEach((p, i) => {
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            p.cx = startX + col * gapX;
+            p.cy = startY + row * gapY;
+        });
+    }
+
+    function drawScene() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const t = Math.min(1, Math.max(0, progress));
+
+        // Labels
+        ctx.font = 'bold 16px Segoe UI';
+        ctx.fillStyle = '#283593';
+        const leftAlpha = 1 - t * 0.5;
+        const rightAlpha = 0.5 + t * 0.5;
+        ctx.globalAlpha = leftAlpha;
+        ctx.fillText('Data Kotor (Raw)', 50, 25);
+        ctx.globalAlpha = rightAlpha;
+        ctx.fillText('Data Bersih (Clean)', 520, 25);
+        ctx.globalAlpha = 1;
+
+        // Divider
+        ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(400, 10);
+        ctx.lineTo(400, 340);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Arrow
+        if (t > 0.1) {
+            ctx.globalAlpha = Math.min(1, (t - 0.1) * 2);
+            ctx.fillStyle = '#283593';
+            ctx.font = 'bold 24px Segoe UI';
+            ctx.fillText('\u2192', 385, 180);
+            ctx.globalAlpha = 1;
+        }
+
+        // Draw particles
+        particles.forEach(p => {
+            const x = p.mx + (p.cx - p.mx) * t;
+            const y = p.my + (p.cy - p.my) * t;
+            const size = p.mSize + (p.cSize - p.mSize) * t;
+
+            if (p.isMissing && t < 0.5) {
+                // Show missing value indicator
+                ctx.globalAlpha = 1 - t * 2;
+                ctx.strokeStyle = '#e53935';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x - size, y - size);
+                ctx.lineTo(x + size, y + size);
+                ctx.moveTo(x + size, y - size);
+                ctx.lineTo(x - size, y + size);
+                ctx.stroke();
+                ctx.font = 'bold 10px monospace';
+                ctx.fillStyle = '#e53935';
+                ctx.fillText('NaN', x - 10, y - size - 3);
+                ctx.globalAlpha = 1;
+                return;
+            }
+
+            // Color interpolation
+            const r1 = parseInt(p.mColor.slice(1,3),16);
+            const g1 = parseInt(p.mColor.slice(3,5),16);
+            const b1 = parseInt(p.mColor.slice(5,7),16);
+            const r2 = 57, g2 = 73, b2 = 171; // #3949ab
+            const r = Math.round(r1 + (r2-r1)*t);
+            const g = Math.round(g1 + (g2-g1)*t);
+            const b = Math.round(b1 + (b2-b1)*t);
+
+            ctx.fillStyle = `rgb(${r},${g},${b})`;
+            ctx.globalAlpha = p.isMissing ? t : 1;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        });
+    }
+
+    initParticles();
+    drawScene();
+
+    window.startMessyCleanAnimation = function() {
+        if (animating) return;
+        animating = true;
+        progress = 0;
+        document.getElementById('statusMessyClean').textContent = 'Transformasi sedang berlangsung...';
+        function animate() {
+            progress += 0.012;
+            drawScene();
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                progress = 1;
+                drawScene();
+                animating = false;
+                document.getElementById('statusMessyClean').textContent = 'Data telah ditransformasi dari kotor menjadi bersih dan terstruktur!';
+            }
+        }
+        requestAnimationFrame(animate);
+    };
+
+    window.resetMessyClean = function() {
+        animating = false;
+        progress = 0;
+        initParticles();
+        drawScene();
+        document.getElementById('statusMessyClean').textContent = 'Klik "Lihat Transformasi Data" untuk melihat animasi';
+    };
+})();
+
+// ============================================================
+// SECTION 2: Missing Values Interactive Table
+// ============================================================
+(function() {
+    const originalData = [
+        { id: 1, usia: 25, gaji: 5.5, skor: 78 },
+        { id: 2, usia: 30, gaji: null, skor: 85 },
+        { id: 3, usia: null, gaji: 8.0, skor: 92 },
+        { id: 4, usia: 35, gaji: 12.0, skor: null },
+        { id: 5, usia: 28, gaji: 6.5, skor: 70 },
+        { id: 6, usia: 42, gaji: 15.0, skor: 88 },
+        { id: 7, usia: 33, gaji: null, skor: 75 },
+        { id: 8, usia: 29, gaji: 7.0, skor: 82 },
+        { id: 9, usia: 38, gaji: 10.5, skor: 90 },
+        { id: 10, usia: null, gaji: 9.0, skor: 65 }
+    ];
+
+    let currentData = JSON.parse(JSON.stringify(originalData));
+    let strategy = null;
+
+    function getMean(arr) { const valid = arr.filter(v => v !== null); return valid.reduce((a,b) => a+b, 0) / valid.length; }
+    function getMedian(arr) {
+        const valid = arr.filter(v => v !== null).sort((a,b) => a-b);
+        const mid = Math.floor(valid.length / 2);
+        return valid.length % 2 !== 0 ? valid[mid] : (valid[mid-1] + valid[mid]) / 2;
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('missingTableBody');
+        tbody.innerHTML = '';
+        currentData.forEach(row => {
+            const tr = document.createElement('tr');
+            if (row._deleted) tr.className = 'deleted-row';
+            ['id', 'usia', 'gaji', 'skor'].forEach(col => {
+                const td = document.createElement('td');
+                if (col === 'id') {
+                    td.textContent = row.id;
+                } else if (row['_orig_' + col] !== undefined) {
+                    td.textContent = typeof row[col] === 'number' ? row[col].toFixed(1) : row[col];
+                    td.className = strategy === 'mean' ? 'filled-mean' : 'filled-median';
+                } else if (row[col] === null) {
+                    td.textContent = '?';
+                    td.className = 'missing';
+                } else if (row._deleted) {
+                    td.textContent = row[col];
+                    td.className = 'deleted';
+                } else {
+                    td.textContent = typeof row[col] === 'number' && col !== 'id' ? row[col].toFixed(1) : row[col];
+                }
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+        });
+    }
+
+    function drawScatter() {
+        const canvas = document.getElementById('canvasMissing');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const pad = 50;
+        const w = canvas.width - 2 * pad;
+        const h = canvas.height - 2 * pad;
+
+        // Axes
+        ctx.strokeStyle = '#999';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad, pad);
+        ctx.lineTo(pad, pad + h);
+        ctx.lineTo(pad + w, pad + h);
+        ctx.stroke();
+
+        ctx.fillStyle = '#666';
+        ctx.font = '12px Segoe UI';
+        ctx.fillText('Usia', pad + w / 2 - 15, pad + h + 40);
+        ctx.save();
+        ctx.translate(15, pad + h / 2 + 15);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Gaji (Juta)', 0, 0);
+        ctx.restore();
+
+        const validData = currentData.filter(d => !d._deleted);
+        const usiaArr = validData.map(d => d.usia).filter(v => v !== null);
+        const gajiArr = validData.map(d => d.gaji).filter(v => v !== null);
+        if (usiaArr.length === 0 || gajiArr.length === 0) return;
+
+        const usiaMin = Math.min(...usiaArr) - 5;
+        const usiaMax = Math.max(...usiaArr) + 5;
+        const gajiMin = Math.min(...gajiArr) - 2;
+        const gajiMax = Math.max(...gajiArr) + 2;
+
+        validData.forEach(d => {
+            if (d.usia === null || d.gaji === null) return;
+            const x = pad + ((d.usia - usiaMin) / (usiaMax - usiaMin)) * w;
+            const y = pad + h - ((d.gaji - gajiMin) / (gajiMax - gajiMin)) * h;
+
+            const isFilled = d['_orig_usia'] !== undefined || d['_orig_gaji'] !== undefined;
+            ctx.fillStyle = isFilled ? (strategy === 'mean' ? '#43a047' : '#1e88e5') : '#283593';
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (isFilled) {
+                ctx.strokeStyle = ctx.fillStyle;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.arc(x, y, 10, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        });
+
+        // Axis ticks
+        ctx.fillStyle = '#999';
+        ctx.font = '10px Segoe UI';
+        for (let i = 0; i <= 4; i++) {
+            const v = usiaMin + (usiaMax - usiaMin) * i / 4;
+            const x = pad + w * i / 4;
+            ctx.fillText(v.toFixed(0), x - 8, pad + h + 15);
+        }
+        for (let i = 0; i <= 4; i++) {
+            const v = gajiMin + (gajiMax - gajiMin) * i / 4;
+            const y = pad + h - h * i / 4;
+            ctx.fillText(v.toFixed(1), pad - 35, y + 4);
+        }
+    }
+
+    window.handleMissing = function(strat) {
+        currentData = JSON.parse(JSON.stringify(originalData));
+        strategy = strat;
+
+        if (strat === 'delete') {
+            currentData.forEach(d => {
+                if (d.usia === null || d.gaji === null || d.skor === null) {
+                    d._deleted = true;
+                }
+            });
+            document.getElementById('statusMissing').textContent =
+                `Baris dengan missing values dihapus. Tersisa ${currentData.filter(d=>!d._deleted).length} dari ${currentData.length} baris.`;
+        } else {
+            const fn = strat === 'mean' ? getMean : getMedian;
+            const usiaStat = fn(originalData.map(d => d.usia));
+            const gajiStat = fn(originalData.map(d => d.gaji));
+            const skorStat = fn(originalData.map(d => d.skor));
+
+            currentData.forEach(d => {
+                if (d.usia === null) { d._orig_usia = null; d.usia = parseFloat(usiaStat.toFixed(1)); }
+                if (d.gaji === null) { d._orig_gaji = null; d.gaji = parseFloat(gajiStat.toFixed(1)); }
+                if (d.skor === null) { d._orig_skor = null; d.skor = parseFloat(skorStat.toFixed(1)); }
+            });
+            const label = strat === 'mean' ? 'Mean' : 'Median';
+            document.getElementById('statusMissing').textContent =
+                `Missing values diisi dengan ${label}. Usia: ${usiaStat.toFixed(1)}, Gaji: ${gajiStat.toFixed(1)}, Skor: ${skorStat.toFixed(1)}`;
+        }
+        renderTable();
+        drawScatter();
+    };
+
+    window.resetMissing = function() {
+        currentData = JSON.parse(JSON.stringify(originalData));
+        strategy = null;
+        renderTable();
+        drawScatter();
+        document.getElementById('statusMissing').textContent = 'Pilih strategi untuk menangani missing values';
+    };
+
+    renderTable();
+    drawScatter();
+})();
+
+// ============================================================
+// SECTION 3: Feature Scaling Animation
+// ============================================================
+(function() {
+    // Generate sample data: usia (20-60), gaji (3M-50M)
+    const rawData = [];
+    for (let i = 0; i < 30; i++) {
+        rawData.push({
+            x: 20 + Math.random() * 40 + Math.random() * 10,
+            y: 3000000 + Math.random() * 47000000
+        });
+    }
+
+    let currentMode = 'original';
+    let animProgress = 1;
+    let animFrom = null;
+    let animTo = null;
+    let animFrameId = null;
+
+    function getScaled(mode) {
+        if (mode === 'original') return rawData.map(d => ({ x: d.x, y: d.y }));
+        if (mode === 'minmax') {
+            const xMin = Math.min(...rawData.map(d=>d.x)), xMax = Math.max(...rawData.map(d=>d.x));
+            const yMin = Math.min(...rawData.map(d=>d.y)), yMax = Math.max(...rawData.map(d=>d.y));
+            return rawData.map(d => ({
+                x: (d.x - xMin) / (xMax - xMin),
+                y: (d.y - yMin) / (yMax - yMin)
+            }));
+        }
+        if (mode === 'zscore') {
+            const xMean = rawData.reduce((s,d)=>s+d.x,0)/rawData.length;
+            const yMean = rawData.reduce((s,d)=>s+d.y,0)/rawData.length;
+            const xStd = Math.sqrt(rawData.reduce((s,d)=>s+(d.x-xMean)**2,0)/rawData.length);
+            const yStd = Math.sqrt(rawData.reduce((s,d)=>s+(d.y-yMean)**2,0)/rawData.length);
+            return rawData.map(d => ({
+                x: (d.x - xMean) / xStd,
+                y: (d.y - yMean) / yStd
+            }));
+        }
+    }
+
+    function getRange(data) {
+        const xs = data.map(d=>d.x), ys = data.map(d=>d.y);
+        const pad = 0.1;
+        const xr = Math.max(...xs) - Math.min(...xs) || 1;
+        const yr = Math.max(...ys) - Math.min(...ys) || 1;
+        return {
+            xMin: Math.min(...xs) - xr*pad, xMax: Math.max(...xs) + xr*pad,
+            yMin: Math.min(...ys) - yr*pad, yMax: Math.max(...ys) + yr*pad
+        };
+    }
+
+    function drawScatter(canvasId, data, range, labelX, labelY) {
+        const canvas = document.getElementById(canvasId);
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const pad = 60;
+        const w = canvas.width - 2*pad;
+        const h = canvas.height - 2*pad;
+
+        // Axes
+        ctx.strokeStyle = '#bbb';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad, pad);
+        ctx.lineTo(pad, pad+h);
+        ctx.lineTo(pad+w, pad+h);
+        ctx.stroke();
+
+        ctx.fillStyle = '#666';
+        ctx.font = '12px Segoe UI';
+        ctx.fillText(labelX, pad + w/2 - 20, pad + h + 45);
+        ctx.save();
+        ctx.translate(15, pad + h/2 + 20);
+        ctx.rotate(-Math.PI/2);
+        ctx.fillText(labelY, 0, 0);
+        ctx.restore();
+
+        // Ticks
+        ctx.font = '10px Segoe UI';
+        ctx.fillStyle = '#999';
+        for (let i = 0; i <= 4; i++) {
+            const v = range.xMin + (range.xMax - range.xMin) * i / 4;
+            const x = pad + w * i / 4;
+            let label = Math.abs(v) > 10000 ? (v/1000000).toFixed(1)+'M' : v.toFixed(2);
+            ctx.fillText(label, x - 15, pad + h + 18);
+        }
+        for (let i = 0; i <= 4; i++) {
+            const v = range.yMin + (range.yMax - range.yMin) * i / 4;
+            const y = pad + h - h * i / 4;
+            let label = Math.abs(v) > 10000 ? (v/1000000).toFixed(0)+'M' : v.toFixed(2);
+            ctx.fillText(label, pad - 45, y + 4);
+        }
+
+        // Points
+        data.forEach(d => {
+            const x = pad + ((d.x - range.xMin) / (range.xMax - range.xMin)) * w;
+            const y = pad + h - ((d.y - range.yMin) / (range.yMax - range.yMin)) * h;
+            ctx.fillStyle = '#283593';
+            ctx.beginPath();
+            ctx.arc(x, y, 5, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    }
+
+    function drawContour(mode) {
+        const canvas = document.getElementById('canvasContour');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+
+        // Draw concentric ellipses representing loss contours
+        let scaleX, scaleY;
+        if (mode === 'original') {
+            scaleX = 1.0; scaleY = 0.15; // Very elongated
+        } else {
+            scaleX = 0.8; scaleY = 0.7; // Nearly circular
+        }
+
+        const colors = ['#e8eaf6','#c5cae9','#9fa8da','#7986cb','#5c6bc0','#3949ab','#283593'];
+        for (let i = colors.length - 1; i >= 0; i--) {
+            const r = (i + 1) * 22;
+            ctx.fillStyle = colors[i];
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, r * scaleX * 1.5, r * scaleY * 1.5, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Draw gradient descent path
+        ctx.strokeStyle = '#e53935';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        if (mode === 'original') {
+            // Zigzag path (slow convergence)
+            const steps = [[cx+130, cy-15],[cx+80,cy+40],[cx+50,cy-20],[cx+20,cy+15],[cx+5,cy-5],[cx,cy]];
+            ctx.moveTo(steps[0][0], steps[0][1]);
+            for (let i = 1; i < steps.length; i++) ctx.lineTo(steps[i][0], steps[i][1]);
+        } else {
+            // Direct path (fast convergence)
+            const steps = [[cx+100,cy-80],[cx+60,cy-45],[cx+30,cy-20],[cx+10,cy-5],[cx,cy]];
+            ctx.moveTo(steps[0][0], steps[0][1]);
+            for (let i = 1; i < steps.length; i++) ctx.lineTo(steps[i][0], steps[i][1]);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Center dot
+        ctx.fillStyle = '#e53935';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Labels
+        ctx.fillStyle = '#283593';
+        ctx.font = 'bold 13px Segoe UI';
+        if (mode === 'original') {
+            ctx.fillText('Kontur elips = konvergensi lambat', cx - 110, 30);
+            ctx.fillStyle = '#e53935';
+            ctx.fillText('Path zigzag (banyak iterasi)', cx - 95, 50);
+        } else {
+            ctx.fillText('Kontur bulat = konvergensi cepat', cx - 110, 30);
+            ctx.fillStyle = '#e53935';
+            ctx.fillText('Path langsung (sedikit iterasi)', cx - 100, 50);
+        }
+
+        // Axis labels
+        ctx.fillStyle = '#999';
+        ctx.font = '11px Segoe UI';
+        ctx.fillText('w1', cx + 140, cy + 15);
+        ctx.fillText('w2', cx - 5, 80);
+    }
+
+    function interpolateData(from, to, t) {
+        return from.map((d, i) => ({
+            x: d.x + (to[i].x - d.x) * t,
+            y: d.y + (to[i].y - d.y) * t
+        }));
+    }
+
+    function interpolateRange(r1, r2, t) {
+        return {
+            xMin: r1.xMin + (r2.xMin - r1.xMin) * t,
+            xMax: r1.xMax + (r2.xMax - r1.xMax) * t,
+            yMin: r1.yMin + (r2.yMin - r1.yMin) * t,
+            yMax: r1.yMax + (r2.yMax - r1.yMax) * t
+        };
+    }
+
+    function animateScaling(targetMode) {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        animFrom = getScaled(currentMode);
+        animTo = getScaled(targetMode);
+        const rangeFrom = getRange(animFrom);
+        const rangeTo = getRange(animTo);
+        animProgress = 0;
+
+        const labelMap = {
+            'original': { x: 'Usia', y: 'Gaji' },
+            'minmax': { x: 'Usia (norm)', y: 'Gaji (norm)' },
+            'zscore': { x: 'Usia (std)', y: 'Gaji (std)' }
+        };
+
+        const contourFrom = currentMode;
+        const contourTo = targetMode;
+
+        function step() {
+            animProgress += 0.025;
+            const t = Math.min(1, animProgress);
+            const eased = t < 0.5 ? 2*t*t : -1+(4-2*t)*t; // ease in-out
+
+            const interpData = interpolateData(animFrom, animTo, eased);
+            const interpRange = interpolateRange(rangeFrom, rangeTo, eased);
+            drawScatter('canvasScaling', interpData, interpRange, labelMap[targetMode].x, labelMap[targetMode].y);
+
+            // Contour: draw target if past halfway
+            drawContour(eased > 0.5 ? contourTo : contourFrom);
+
+            if (t < 1) {
+                animFrameId = requestAnimationFrame(step);
+            } else {
+                currentMode = targetMode;
+                animFrameId = null;
+                const msgs = {
+                    'original': 'Data asli: perhatikan skala sumbu X (20-60) vs Y (jutaan). Sangat tidak seimbang!',
+                    'minmax': 'Min-Max Normalization: semua fitur dalam range [0, 1]. Kontur menjadi lebih bulat!',
+                    'zscore': 'Z-score Standardization: mean=0, std=1. Kontur menjadi bulat, gradient descent lebih cepat!'
+                };
+                document.getElementById('statusScaling').textContent = msgs[targetMode];
+            }
+        }
+        animFrameId = requestAnimationFrame(step);
+    }
+
+    window.applyScaling = function(mode) {
+        animateScaling(mode);
+    };
+
+    // Initial draw
+    const initData = getScaled('original');
+    drawScatter('canvasScaling', initData, getRange(initData), 'Usia', 'Gaji');
+    drawContour('original');
+})();
+
+// ============================================================
+// SECTION 4: Encoding Kategorikal Animation
+// ============================================================
+(function() {
+    const canvas = document.getElementById('canvasEncoding');
+    const ctx = canvas.getContext('2d');
+    let animProgress = 0;
+    let animating = false;
+    let animFrameId = null;
+
+    const categories = [
+        { name: 'Merah', color: '#e53935', oneHot: [1, 0, 0], label: 0 },
+        { name: 'Biru',  color: '#1e88e5', oneHot: [0, 1, 0], label: 1 },
+        { name: 'Hijau', color: '#43a047', oneHot: [0, 0, 1], label: 2 },
+        { name: 'Merah', color: '#e53935', oneHot: [1, 0, 0], label: 0 },
+        { name: 'Hijau', color: '#43a047', oneHot: [0, 0, 1], label: 2 }
+    ];
+
+    function drawEncoding(t) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const eased = t < 0.5 ? 2*t*t : -1+(4-2*t)*t;
+
+        // Title for before table
+        ctx.fillStyle = '#283593';
+        ctx.font = 'bold 14px Segoe UI';
+        ctx.fillText('Data Kategorikal', 40, 30);
+
+        // Draw "before" table
+        const tableX = 30, tableY = 45, rowH = 35, colW = 120;
+        // Header
+        ctx.fillStyle = '#283593';
+        ctx.fillRect(tableX, tableY, colW * 2, rowH);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 13px Segoe UI';
+        ctx.fillText('#', tableX + 15, tableY + 22);
+        ctx.fillText('Warna', tableX + colW + 15, tableY + 22);
+
+        categories.forEach((cat, i) => {
+            const y = tableY + rowH * (i + 1);
+            ctx.fillStyle = i % 2 === 0 ? '#f8f9fc' : '#fff';
+            ctx.fillRect(tableX, y, colW * 2, rowH);
+            ctx.strokeStyle = '#ddd';
+            ctx.strokeRect(tableX, y, colW * 2, rowH);
+            ctx.fillStyle = '#555';
+            ctx.font = '13px Segoe UI';
+            ctx.fillText(String(i + 1), tableX + 15, y + 22);
+            ctx.fillStyle = cat.color;
+            ctx.font = 'bold 13px Segoe UI';
+            ctx.fillText(cat.name, tableX + colW + 15, y + 22);
+        });
+
+        // Arrow
+        const arrowX = 280 + eased * 20;
+        ctx.fillStyle = '#283593';
+        ctx.globalAlpha = Math.min(1, t * 3);
+        ctx.font = 'bold 28px Segoe UI';
+        ctx.fillText('\u2192', arrowX, 180);
+        ctx.globalAlpha = 1;
+
+        // One-hot encoded table (appears with animation)
+        if (t > 0.1) {
+            const ohX = 340, ohY = 45;
+            const ohColW = 80;
+            const alpha = Math.min(1, (t - 0.1) * 2);
+            ctx.globalAlpha = alpha;
+
+            // Title
+            ctx.fillStyle = '#283593';
+            ctx.font = 'bold 14px Segoe UI';
+            ctx.fillText('One-Hot Encoding', ohX, 30);
+
+            // Header
+            ctx.fillStyle = '#283593';
+            ctx.fillRect(ohX, ohY, ohColW * 4, rowH);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 12px Segoe UI';
+            ctx.fillText('#', ohX + 10, ohY + 22);
+            ctx.fillText('is_Merah', ohX + ohColW + 5, ohY + 22);
+            ctx.fillText('is_Biru', ohX + ohColW*2 + 8, ohY + 22);
+            ctx.fillText('is_Hijau', ohX + ohColW*3 + 5, ohY + 22);
+
+            categories.forEach((cat, i) => {
+                const delay = 0.1 + i * 0.12;
+                const rowAlpha = Math.min(1, Math.max(0, (t - delay) * 3));
+                ctx.globalAlpha = alpha * rowAlpha;
+
+                const y = ohY + rowH * (i + 1);
+                ctx.fillStyle = i % 2 === 0 ? '#f8f9fc' : '#fff';
+                ctx.fillRect(ohX, y, ohColW * 4, rowH);
+                ctx.strokeStyle = '#ddd';
+                ctx.strokeRect(ohX, y, ohColW * 4, rowH);
+
+                ctx.fillStyle = '#555';
+                ctx.font = '13px Segoe UI';
+                ctx.fillText(String(i + 1), ohX + 10, y + 22);
+
+                cat.oneHot.forEach((v, j) => {
+                    ctx.fillStyle = v === 1 ? cat.color : '#ccc';
+                    ctx.font = v === 1 ? 'bold 14px Segoe UI' : '13px Segoe UI';
+                    ctx.fillText(String(v), ohX + ohColW * (j + 1) + 30, y + 22);
+                });
+            });
+
+            ctx.globalAlpha = 1;
+        }
+
+        // Label encoding side note
+        if (t > 0.6) {
+            const noteAlpha = Math.min(1, (t - 0.6) * 2.5);
+            ctx.globalAlpha = noteAlpha;
+            ctx.fillStyle = '#e65100';
+            ctx.font = 'bold 12px Segoe UI';
+            ctx.fillText('Label Encoding (ada masalah urutan!):', 40, 280);
+            ctx.font = '12px Segoe UI';
+            ctx.fillStyle = '#666';
+            ctx.fillText('Merah=0, Biru=1, Hijau=2', 40, 300);
+            ctx.fillText('Implikasi: Hijau > Biru > Merah (?)', 40, 318);
+
+            ctx.fillStyle = '#2e7d32';
+            ctx.font = 'bold 12px Segoe UI';
+            ctx.fillText('One-Hot Encoding (solusi!):', 40, 350);
+            ctx.font = '12px Segoe UI';
+            ctx.fillStyle = '#666';
+            ctx.fillText('Tidak ada urutan tersirat antar kategori', 40, 370);
+            ctx.fillText('Setiap kategori punya kolom biner sendiri', 40, 388);
+            ctx.globalAlpha = 1;
+        }
+    }
+
+    drawEncoding(0);
+
+    window.startEncodingAnimation = function() {
+        if (animating) return;
+        animating = true;
+        animProgress = 0;
+        document.getElementById('statusEncoding').textContent = 'Mengubah fitur kategorikal menjadi one-hot encoding...';
+        function animate() {
+            animProgress += 0.012;
+            drawEncoding(Math.min(1, animProgress));
+            if (animProgress < 1) {
+                animFrameId = requestAnimationFrame(animate);
+            } else {
+                animating = false;
+                document.getElementById('statusEncoding').textContent = 'Fitur kategorikal berhasil diubah menjadi representasi numerik one-hot encoding!';
+            }
+        }
+        animFrameId = requestAnimationFrame(animate);
+    };
+
+    window.resetEncoding = function() {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        animating = false;
+        animProgress = 0;
+        drawEncoding(0);
+        document.getElementById('statusEncoding').textContent = 'Klik "Mulai Animasi Encoding" untuk melihat transformasi';
+    };
+})();
+
+// ============================================================
+// SECTION 5: Train/Test Split
+// ============================================================
+(function() {
+    const canvas = document.getElementById('canvasSplit');
+    const ctx = canvas.getContext('2d');
+    const totalPoints = 60;
+    let points = [];
+    let splitRatio = 0.75;
+    let animating = false;
+    let animProgress = 0;
+    let animFrameId = null;
+
+    function initPoints() {
+        points = [];
+        for (let i = 0; i < totalPoints; i++) {
+            points.push({
+                x: 100 + Math.random() * 600,
+                y: 50 + Math.random() * 250,
+                tx: 0, ty: 0, // target positions
+                assigned: 'none', // 'train', 'test', 'none'
+                origX: 0, origY: 0
+            });
+        }
+        points.forEach(p => { p.origX = p.x; p.origY = p.y; });
+        // Shuffle for random assignment
+        points.sort(() => Math.random() - 0.5);
+    }
+
+    function assignTargets() {
+        const trainCount = Math.round(totalPoints * splitRatio);
+        const trainPadX = 50, testPadX = 430;
+        const startY = 60, areaW = 320, areaH = 240;
+
+        points.forEach((p, i) => {
+            if (i < trainCount) {
+                p.assigned = 'train';
+                const col = i % 8;
+                const row = Math.floor(i / 8);
+                p.tx = trainPadX + 20 + col * 38;
+                p.ty = startY + 20 + row * 38;
+            } else {
+                p.assigned = 'test';
+                const j = i - trainCount;
+                const col = j % 5;
+                const row = Math.floor(j / 5);
+                p.tx = testPadX + 20 + col * 38;
+                p.ty = startY + 20 + row * 38;
+            }
+        });
+    }
+
+    function drawSplit(t) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const eased = t < 0.5 ? 2*t*t : -1+(4-2*t)*t;
+
+        if (t > 0) {
+            const trainCount = Math.round(totalPoints * splitRatio);
+            const testCount = totalPoints - trainCount;
+
+            // Training area
+            ctx.fillStyle = 'rgba(21, 101, 192, 0.08)';
+            ctx.strokeStyle = 'rgba(21, 101, 192, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.fillRect(40, 45, 340, 270);
+            ctx.strokeRect(40, 45, 340, 270);
+
+            // Test area
+            ctx.fillStyle = 'rgba(230, 81, 0, 0.08)';
+            ctx.strokeStyle = 'rgba(230, 81, 0, 0.3)';
+            ctx.fillRect(420, 45, 340, 270);
+            ctx.strokeRect(420, 45, 340, 270);
+            ctx.setLineDash([]);
+
+            // Labels
+            ctx.globalAlpha = Math.min(1, t * 2);
+            ctx.fillStyle = '#1565c0';
+            ctx.font = 'bold 14px Segoe UI';
+            ctx.fillText(`Training (${trainCount} data = ${(splitRatio*100).toFixed(0)}%)`, 100, 335);
+            ctx.fillStyle = '#e65100';
+            ctx.fillText(`Testing (${testCount} data = ${((1-splitRatio)*100).toFixed(0)}%)`, 480, 335);
+            ctx.globalAlpha = 1;
+        }
+
+        // Draw points
+        points.forEach(p => {
+            let x, y, color;
+            if (t === 0 || p.assigned === 'none') {
+                x = p.origX; y = p.origY;
+                color = '#78909c';
+            } else {
+                x = p.origX + (p.tx - p.origX) * eased;
+                y = p.origY + (p.ty - p.origY) * eased;
+                color = p.assigned === 'train' ? '#1565c0' : '#e65100';
+            }
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    }
+
+    function updateLabel() {
+        splitRatio = parseInt(document.getElementById('splitSlider').value) / 100;
+        document.getElementById('splitLabel').textContent = (splitRatio * 100).toFixed(0) + '%';
+    }
+
+    initPoints();
+    drawSplit(0);
+
+    window.updateSplit = function() {
+        updateLabel();
+        if (!animating && animProgress >= 1) {
+            // Re-assign and redraw if already split
+            assignTargets();
+            drawSplit(1);
+            const trainCount = Math.round(totalPoints * splitRatio);
+            const testCount = totalPoints - trainCount;
+            document.getElementById('statusSplit').textContent =
+                `Training: ${trainCount} data (${(splitRatio*100).toFixed(0)}%), Testing: ${testCount} data (${((1-splitRatio)*100).toFixed(0)}%)`;
+        }
+    };
+
+    window.animateSplit = function() {
+        if (animating) return;
+        updateLabel();
+        assignTargets();
+        animating = true;
+        animProgress = 0;
+        document.getElementById('statusSplit').textContent = 'Memisahkan data...';
+
+        function step() {
+            animProgress += 0.02;
+            const t = Math.min(1, animProgress);
+            drawSplit(t);
+            if (t < 1) {
+                animFrameId = requestAnimationFrame(step);
+            } else {
+                animating = false;
+                const trainCount = Math.round(totalPoints * splitRatio);
+                const testCount = totalPoints - trainCount;
+                document.getElementById('statusSplit').textContent =
+                    `Training: ${trainCount} data (${(splitRatio*100).toFixed(0)}%), Testing: ${testCount} data (${((1-splitRatio)*100).toFixed(0)}%)`;
+            }
+        }
+        animFrameId = requestAnimationFrame(step);
+    };
+
+    window.resetSplit = function() {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        animating = false;
+        animProgress = 0;
+        initPoints();
+        drawSplit(0);
+        document.getElementById('statusSplit').textContent = 'Geser slider dan klik "Animasi Split"';
+    };
+})();
+
+// ============================================================
+// SECTION 6: Pipeline Animation
+// ============================================================
+(function() {
+    const canvas = document.getElementById('canvasPipeline');
+    const ctx = canvas.getContext('2d');
+    let animProgress = 0;
+    let animating = false;
+    let animFrameId = null;
+
+    const steps = [
+        { label: 'Load\nRaw Data', icon: '\ud83d\udcc2', color: '#78909c', desc: 'Data Mentah' },
+        { label: 'Handle\nMissing', icon: '\ud83d\udd27', color: '#e53935', desc: 'Isi/Hapus NaN' },
+        { label: 'Encode\nKategori', icon: '\ud83c\udff7\ufe0f', color: '#fb8c00', desc: 'One-Hot' },
+        { label: 'Scale\nFeatures', icon: '\u2696\ufe0f', color: '#1e88e5', desc: 'Normalisasi' },
+        { label: 'Train/Test\nSplit', icon: '\u2702\ufe0f', color: '#7b1fa2', desc: '80/20' },
+        { label: 'Ready!\nTraining', icon: '\ud83d\ude80', color: '#2e7d32', desc: 'Model Siap' }
+    ];
+
+    function drawPipeline(t) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const startX = 50;
+        const stepW = 110;
+        const gapW = 15;
+        const boxH = 80;
+        const centerY = canvas.height / 2 - 10;
+
+        steps.forEach((step, i) => {
+            const delay = i * 0.15;
+            const stepT = Math.min(1, Math.max(0, (t - delay) * 3));
+            const eased = stepT < 0.5 ? 2*stepT*stepT : -1+(4-2*stepT)*stepT;
+
+            const x = startX + i * (stepW + gapW);
+            const y = centerY - boxH / 2;
+
+            // Box
+            ctx.globalAlpha = eased;
+            ctx.fillStyle = step.color + '18';
+            ctx.strokeStyle = step.color;
+            ctx.lineWidth = 2;
+
+            // Rounded rect
+            const r = 12;
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + stepW - r, y);
+            ctx.quadraticCurveTo(x + stepW, y, x + stepW, y + r);
+            ctx.lineTo(x + stepW, y + boxH - r);
+            ctx.quadraticCurveTo(x + stepW, y + boxH, x + stepW - r, y + boxH);
+            ctx.lineTo(x + r, y + boxH);
+            ctx.quadraticCurveTo(x, y + boxH, x, y + boxH - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Active glow
+            if (stepT > 0.9) {
+                ctx.shadowColor = step.color;
+                ctx.shadowBlur = 15;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            // Step number
+            ctx.fillStyle = step.color;
+            ctx.font = 'bold 11px Segoe UI';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Step ${i + 1}`, x + stepW / 2, y - 8);
+
+            // Icon
+            ctx.font = '22px Segoe UI';
+            ctx.fillText(step.icon, x + stepW / 2, y + 30);
+
+            // Label
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 11px Segoe UI';
+            const lines = step.label.split('\n');
+            lines.forEach((line, li) => {
+                ctx.fillText(line, x + stepW / 2, y + 50 + li * 14);
+            });
+
+            // Description below
+            ctx.fillStyle = '#999';
+            ctx.font = '10px Segoe UI';
+            ctx.fillText(step.desc, x + stepW / 2, y + boxH + 18);
+
+            // Arrow to next
+            if (i < steps.length - 1) {
+                const arrowDelay = delay + 0.08;
+                const arrowT = Math.min(1, Math.max(0, (t - arrowDelay) * 3));
+                ctx.globalAlpha = arrowT;
+                ctx.fillStyle = '#283593';
+                ctx.font = 'bold 20px Segoe UI';
+                ctx.fillText('\u2192', x + stepW + gapW / 2, centerY + 5);
+            }
+
+            ctx.globalAlpha = 1;
+            ctx.textAlign = 'start';
+        });
+
+        // Data flow animation (small dots moving along)
+        if (t > 0.1) {
+            const flowT = ((t * 3) % 1);
+            const totalLen = steps.length * (stepW + gapW);
+            for (let d = 0; d < 5; d++) {
+                const dotT = (flowT + d * 0.15) % 1;
+                const dotX = startX + dotT * totalLen;
+                const dotY = centerY + boxH / 2 + 35;
+                ctx.fillStyle = `hsl(${dotT * 240}, 70%, 50%)`;
+                ctx.globalAlpha = 0.6;
+                ctx.beginPath();
+                ctx.arc(dotX, dotY, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // Label for flowing data
+            ctx.fillStyle = '#999';
+            ctx.font = '10px Segoe UI';
+            ctx.textAlign = 'center';
+            ctx.fillText('Data mengalir melalui pipeline...', canvas.width / 2, centerY + boxH / 2 + 55);
+            ctx.textAlign = 'start';
+        }
+    }
+
+    drawPipeline(0);
+
+    window.startPipelineAnimation = function() {
+        if (animating) return;
+        animating = true;
+        animProgress = 0;
+        document.getElementById('statusPipeline').textContent = 'Pipeline sedang berjalan...';
+
+        function step() {
+            animProgress += 0.008;
+            drawPipeline(Math.min(1, animProgress));
+            if (animProgress < 1) {
+                animFrameId = requestAnimationFrame(step);
+            } else {
+                animating = false;
+                document.getElementById('statusPipeline').textContent = 'Pipeline preprocessing lengkap! Data siap untuk training model.';
+            }
+        }
+        animFrameId = requestAnimationFrame(step);
+    };
+
+    window.resetPipeline = function() {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        animating = false;
+        animProgress = 0;
+        drawPipeline(0);
+        document.getElementById('statusPipeline').textContent = 'Klik "Jalankan Pipeline" untuk melihat alur preprocessing';
+    };
+})();
+</script>
+
+</body>
+</html>

@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Simulator - Dari Neural Network hingga LLM</title>
+    <title>AI Simulator - Dari Fondasi ML hingga LLM</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: #0a0a1a;
-            color: #e0e0e0;
+            background: #f5f7fa;
+            color: #333333;
             min-height: 100vh;
             overflow-x: hidden;
         }
@@ -42,7 +42,7 @@
         }
         header p {
             font-size: 1.2em;
-            color: #888;
+            color: #666;
             max-width: 700px;
             margin: 0 auto;
             line-height: 1.6;
@@ -71,7 +71,7 @@
             top: 0;
             bottom: 0;
             width: 3px;
-            background: linear-gradient(to bottom, #00d2ff, #7b2ff7, #ff6b6b, #ffd93d);
+            background: linear-gradient(to bottom, #2e7d32, #00695c, #0277bd, #4a148c, #283593, #00d2ff, #4e54c8, #7b2ff7, #b535f6, #e040fb, #ff6b6b, #ffd93d);
             transform: translateX(-50%);
             border-radius: 2px;
         }
@@ -89,8 +89,8 @@
         .step:nth-child(odd) { align-self: flex-start; margin-left: 5%; }
         .step:nth-child(even) { align-self: flex-end; margin-right: 5%; }
         .step-card {
-            background: rgba(20, 20, 40, 0.9);
-            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.95);
+            border: 1px solid rgba(0,0,0,0.08);
             border-radius: 16px;
             padding: 25px 30px;
             backdrop-filter: blur(10px);
@@ -111,21 +111,27 @@
             font-size: 0.9em;
             margin-bottom: 12px;
         }
-        .step:nth-child(1) .step-number { background: linear-gradient(135deg, #00d2ff, #0090ff); }
-        .step:nth-child(2) .step-number { background: linear-gradient(135deg, #0090ff, #4e54c8); }
-        .step:nth-child(3) .step-number { background: linear-gradient(135deg, #4e54c8, #7b2ff7); }
-        .step:nth-child(4) .step-number { background: linear-gradient(135deg, #7b2ff7, #b535f6); }
-        .step:nth-child(5) .step-number { background: linear-gradient(135deg, #b535f6, #e040fb); }
-        .step:nth-child(6) .step-number { background: linear-gradient(135deg, #e040fb, #ff6b6b); }
-        .step:nth-child(7) .step-number { background: linear-gradient(135deg, #ff6b6b, #ffd93d); }
+        .step:nth-child(1) .step-number { background: linear-gradient(135deg, #2e7d32, #43a047); }
+        .step:nth-child(2) .step-number { background: linear-gradient(135deg, #1b5e20, #388e3c); }
+        .step:nth-child(3) .step-number { background: linear-gradient(135deg, #00695c, #00897b); }
+        .step:nth-child(4) .step-number { background: linear-gradient(135deg, #0277bd, #0288d1); }
+        .step:nth-child(5) .step-number { background: linear-gradient(135deg, #4a148c, #7b1fa2); }
+        .step:nth-child(6) .step-number { background: linear-gradient(135deg, #283593, #3949ab); }
+        .step:nth-child(7) .step-number { background: linear-gradient(135deg, #00d2ff, #0090ff); }
+        .step:nth-child(8) .step-number { background: linear-gradient(135deg, #0090ff, #4e54c8); }
+        .step:nth-child(9) .step-number { background: linear-gradient(135deg, #4e54c8, #7b2ff7); }
+        .step:nth-child(10) .step-number { background: linear-gradient(135deg, #7b2ff7, #b535f6); }
+        .step:nth-child(11) .step-number { background: linear-gradient(135deg, #b535f6, #e040fb); }
+        .step:nth-child(12) .step-number { background: linear-gradient(135deg, #e040fb, #ff6b6b); }
+        .step:nth-child(13) .step-number { background: linear-gradient(135deg, #ff6b6b, #ffd93d); }
         .step-card h3 {
             font-size: 1.3em;
             margin-bottom: 8px;
-            color: #fff;
+            color: #333;
         }
         .step-card p {
             font-size: 0.95em;
-            color: #999;
+            color: #666;
             line-height: 1.5;
         }
         .step-card .tags {
@@ -135,11 +141,11 @@
             gap: 6px;
         }
         .tag {
-            background: rgba(255,255,255,0.06);
+            background: rgba(0,0,0,0.05);
             padding: 4px 10px;
             border-radius: 12px;
             font-size: 0.75em;
-            color: #aaa;
+            color: #666;
         }
         .arrow-icon {
             position: absolute;
@@ -147,7 +153,7 @@
             top: 50%;
             transform: translateY(-50%);
             font-size: 1.4em;
-            color: rgba(255,255,255,0.2);
+            color: rgba(0,0,0,0.25);
             transition: color 0.3s, transform 0.3s;
         }
         .step:hover .arrow-icon {
@@ -157,7 +163,7 @@
         footer {
             text-align: center;
             padding: 40px 20px;
-            color: #555;
+            color: #666;
             font-size: 0.9em;
         }
         a { text-decoration: none; color: inherit; }
@@ -202,8 +208,8 @@
     <div class="container">
         <header>
             <h1>Simulasi & Animasi AI</h1>
-            <p>Pelajari arsitektur AI dari yang paling dasar hingga Large Language Model secara visual dan interaktif</p>
-            <div class="subtitle">Dari Neuron Tunggal hingga GPT & LLM</div>
+            <p>Pelajari AI dari fondasi matematika hingga Large Language Model secara visual dan interaktif</p>
+            <div class="subtitle">Dari Data & Regresi hingga Neural Network, Transformer & LLM</div>
 
             <div class="hero-visual">
                 <canvas id="heroCanvas"></canvas>
@@ -211,9 +217,99 @@
         </header>
 
         <div class="roadmap">
-            <a href="1-neural-network.html" class="step">
+            <a href="1-data-ml.html" class="step">
                 <div class="step-card">
                     <div class="step-number">1</div>
+                    <h3>Data & Machine Learning</h3>
+                    <p>Pahami apa itu data, dataset, definisi machine learning (Tom Mitchell), dan konsep model sebagai fungsi aproksimasi.</p>
+                    <div class="tags">
+                        <span class="tag">Data</span>
+                        <span class="tag">Dataset</span>
+                        <span class="tag">ML Definition</span>
+                        <span class="tag">Model</span>
+                    </div>
+                    <span class="arrow-icon">&#8594;</span>
+                </div>
+            </a>
+
+            <a href="2-linear-equation.html" class="step">
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Persamaan Garis Lurus</h3>
+                    <p>Fondasi matematika: y = mx + b. Lihat bagaimana garis lurus menjadi cikal bakal neuron dan neural network.</p>
+                    <div class="tags">
+                        <span class="tag">y = mx + b</span>
+                        <span class="tag">Slope</span>
+                        <span class="tag">Linear Regression</span>
+                        <span class="tag">OLS</span>
+                    </div>
+                    <span class="arrow-icon">&#8594;</span>
+                </div>
+            </a>
+
+            <a href="3-multivariate-regression.html" class="step">
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Regresi Linear Multivariat</h3>
+                    <p>Dari satu variabel ke banyak variabel. Notasi matriks, cost function MSE, dan hubungannya dengan neuron.</p>
+                    <div class="tags">
+                        <span class="tag">Multi-Feature</span>
+                        <span class="tag">Matriks</span>
+                        <span class="tag">MSE</span>
+                        <span class="tag">Dot Product</span>
+                    </div>
+                    <span class="arrow-icon">&#8594;</span>
+                </div>
+            </a>
+
+            <a href="4-logistic-regression.html" class="step">
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h3>Regresi Logistik</h3>
+                    <p>Dari regresi ke klasifikasi. Fungsi sigmoid, decision boundary, dan binary cross-entropy loss.</p>
+                    <div class="tags">
+                        <span class="tag">Sigmoid</span>
+                        <span class="tag">Klasifikasi</span>
+                        <span class="tag">Decision Boundary</span>
+                        <span class="tag">BCE Loss</span>
+                    </div>
+                    <span class="arrow-icon">&#8594;</span>
+                </div>
+            </a>
+
+            <a href="5-gradient-descent.html" class="step">
+                <div class="step-card">
+                    <div class="step-number">5</div>
+                    <h3>Gradient Descent</h3>
+                    <p>Algoritma optimasi inti di balik semua deep learning. Learning rate, konvergensi, dan varian SGD.</p>
+                    <div class="tags">
+                        <span class="tag">Optimasi</span>
+                        <span class="tag">Learning Rate</span>
+                        <span class="tag">SGD</span>
+                        <span class="tag">Konvergensi</span>
+                    </div>
+                    <span class="arrow-icon">&#8594;</span>
+                </div>
+            </a>
+
+            <a href="6-preprocessing.html" class="step">
+                <div class="step-card">
+                    <div class="step-number">6</div>
+                    <h3>Preprocessing Data</h3>
+                    <p>Langkah krusial sebelum training: handling missing values, normalization, encoding, dan train/test split.</p>
+                    <div class="tags">
+                        <span class="tag">Normalization</span>
+                        <span class="tag">One-Hot Encoding</span>
+                        <span class="tag">Feature Scaling</span>
+                        <span class="tag">Train/Test Split</span>
+                    </div>
+                    <span class="arrow-icon">&#8594;</span>
+                </div>
+            </a>
+
+            <a href="7-neural-network.html" class="step">
+                <div class="step-card">
+                    <div class="step-number">7</div>
                     <h3>Neural Network Dasar</h3>
                     <p>Pahami neuron, layer, weights, bias, dan activation function. Lihat bagaimana data mengalir dari input ke output.</p>
                     <div class="tags">
@@ -226,9 +322,9 @@
                 </div>
             </a>
 
-            <a href="2-rnn.html" class="step">
+            <a href="8-rnn.html" class="step">
                 <div class="step-card">
-                    <div class="step-number">2</div>
+                    <div class="step-number">8</div>
                     <h3>Recurrent Neural Network (RNN)</h3>
                     <p>Lihat bagaimana RNN memproses data sekuensial. Pahami hidden state, LSTM, dan mengapa RNN penting untuk teks.</p>
                     <div class="tags">
@@ -241,9 +337,9 @@
                 </div>
             </a>
 
-            <a href="3-autoencoder.html" class="step">
+            <a href="9-autoencoder.html" class="step">
                 <div class="step-card">
-                    <div class="step-number">3</div>
+                    <div class="step-number">9</div>
                     <h3>Autoencoder</h3>
                     <p>Pelajari konsep encoding-decoding, kompresi representasi, dan latent space yang menjadi fondasi arsitektur modern.</p>
                     <div class="tags">
@@ -256,9 +352,9 @@
                 </div>
             </a>
 
-            <a href="4-transformer.html" class="step">
+            <a href="10-transformer.html" class="step">
                 <div class="step-card">
-                    <div class="step-number">4</div>
+                    <div class="step-number">10</div>
                     <h3>Transformer Architecture</h3>
                     <p>Revolusi AI! Pahami Self-Attention, Multi-Head Attention, Positional Encoding, dan arsitektur Encoder-Decoder.</p>
                     <div class="tags">
@@ -271,9 +367,9 @@
                 </div>
             </a>
 
-            <a href="5-bert.html" class="step">
+            <a href="11-bert.html" class="step">
                 <div class="step-card">
-                    <div class="step-number">5</div>
+                    <div class="step-number">11</div>
                     <h3>BERT</h3>
                     <p>Transformer Encoder untuk understanding. Lihat Masked Language Model, bidirectional context, dan fine-tuning.</p>
                     <div class="tags">
@@ -286,9 +382,9 @@
                 </div>
             </a>
 
-            <a href="6-gpt.html" class="step">
+            <a href="12-gpt.html" class="step">
                 <div class="step-card">
-                    <div class="step-number">6</div>
+                    <div class="step-number">12</div>
                     <h3>GPT (Generative Pre-trained Transformer)</h3>
                     <p>Transformer Decoder untuk generation. Pahami autoregressive, causal masking, dan next-token prediction.</p>
                     <div class="tags">
@@ -301,9 +397,9 @@
                 </div>
             </a>
 
-            <a href="7-llm-pipeline.html" class="step">
+            <a href="13-llm-pipeline.html" class="step">
                 <div class="step-card">
-                    <div class="step-number">7</div>
+                    <div class="step-number">13</div>
                     <h3>Full Pipeline: Training hingga LLM</h3>
                     <p>Lihat proses lengkap: data collection, tokenization, pre-training, fine-tuning, RLHF, hingga deployment model siap pakai.</p>
                     <div class="tags">
